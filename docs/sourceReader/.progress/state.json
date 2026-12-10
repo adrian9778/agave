@@ -5,6 +5,10 @@
   "baseline": "edced10bf1f55b169ba72484804a39e5c3a891a1",
   "commits_between": 1492,
   "docs_total_planned": 28,
+  "docs_total_final": 27,
+  "plan_evolution": "计划中的 NEW 25-投票传输与BLS签名验证 / NEW 26-交易调度器与UnifiedScheduler / NEW 27-低层系统crate 未按计划名落地；最终为 25-AccountsDB SplitFile账户文件架构.md 与 26-高性能基础设施memory与worker-pool.md（README 2026-12-09 定稿 27 篇含此二篇，无 27 号文档）。相应主题按最终分册边界并入既有篇（并入映射为推断，以 README/12-源码索引覆盖矩阵为准）。",
+  "status": "completed",
+  "closed_at": "2026-12-10",
   "units_done": [
     {
       "doc": "16-共识Votor与Alpenglow.md",
@@ -14,34 +18,49 @@
       "lines": 841,
       "evidence": ".progress/evidence/16-consensus.md",
       "notes": "Tower 全链已删除；cross-links updated in 05/11/12/14/15/22/README"
+    },
+    {
+      "doc": "13,14,15,17,18,19,20,21,22,23,24（定点修复）",
+      "done_at": "2026-12-09",
+      "action": "逐篇漂移修复：已删除路径改写为否定式历史对照（S 桶）、裸名补全路径、@line 锚点转符号+偏移",
+      "evidence": ".progress/report-13..24.md.txt（12 份逐篇修复记录）+ .progress/evidence/",
+      "verify": "见 final_sweep（全库 fresh verify X/D=0）"
+    },
+    {
+      "doc": "25-AccountsDB SplitFile账户文件架构.md（新增）、26-高性能基础设施memory与worker-pool.md（新增）",
+      "done_at": "2026-12-09",
+      "action": "按最终分册边界新增两篇（对应计划演进后的 NEW 25/26）",
+      "evidence": "README 定稿篇目表（复核日期 2026-12-09）",
+      "verify": "见 final_sweep"
+    },
+    {
+      "doc": "轻单元 01-12 + README（逐篇复核）",
+      "done_at": "2026-12-09",
+      "action": "头部状态块/复核日期/基准提交刷新，交叉链接核对",
+      "evidence": "各篇头部 复核日期：2026-12-09",
+      "verify": "见 final_sweep"
+    },
+    {
+      "doc": "终验 sweep: 全库 verify + 双层结构门禁 + 链接/锚点检查",
+      "done_at": "2026-12-10",
+      "action": "fresh 全库重扫收口（本条即 2026-12-10 复核记录）",
+      "evidence": "final_sweep",
+      "verify": "X0 D0 S135 C7 F0 N951 M66 DOC450"
     }
   ],
-  "units_pending": [
-    "13-TPU交易处理流水线.md",
-    "14-TVU重放修复与窗口.md",
-    "15-PoH与出块.md",
-    "17-Gossip集群发现.md",
-    "18-Turbine广播.md",
-    "19-Ledger与Blockstore.md",
-    "20-AccountsDB账户存储.md",
-    "21-Runtime与Bank.md",
-    "22-SVM程序执行.md",
-    "23-RPC与Geyser.md",
-    "24-快照与启动引导.md",
-    "NEW 25-投票传输与BLS签名验证.md",
-    "NEW 26-交易调度器与UnifiedScheduler.md",
-    "NEW 27-低层系统crate.md",
-    "轻单元: 01+02",
-    "轻单元: 03+04",
-    "轻单元: 05+06",
-    "轻单元: 07+08",
-    "轻单元: 09+10",
-    "轻单元: 11",
-    "12-源码索引与覆盖矩阵.md + README.md",
-    "终验 sweep: 全库 verify + 双层结构门禁 + 链接/锚点检查"
-  ],
+  "final_sweep": {
+    "date": "2026-12-10",
+    "command": "python3 .progress/sr_tools.py verify *.md（在 docs/sourceReader 下执行）",
+    "result": "X0 D0 S135 C7 F0 N951 M66 DOC450",
+    "verdict": "全库闭环：X/D 归零，符合 tooling.verify_rule",
+    "structure_gate": "27 篇均含 头部状态块+快速摘要+架构总览+表格；25 篇含 mermaid 图（11 用 text 依赖树、23 用 text 装配树、README 为索引页，风格差异非缺陷，未改写以免锚点churn）",
+    "link_check": "450 条库内链接 0 失效（12-源码索引与覆盖矩阵.md L85 的 %20 空格编码为合法转义，unquote 后命中真实文件）；@line 残留锚点 0",
+    "residuals": "无"
+  },
+  "units_pending": [],
   "tooling": {
     "verify_rule": "X 或 D 非空 => 该篇未闭环；S=有意保留的已删除能力说明（须同行含否定词）",
     "note_2026_12_09": "verify 的否定词降级从仅 X 扩展到 X+D（历史对照章节合法引用已删除路径）"
-  }
+  },
+  "note_2026_12_10": "本文件此前 units_pending 未随逐篇闭环更新（units_done 只记录了 16），与磁盘实际进度脱节；2026-12-10 以 fresh verify + 逐篇报告 + README 定稿为准收口。docs 库已随 7bed0b62e6 提交。.progress/ 工具链（sr_tools.py/sr_drift.py/baseline_files.json/pathmap.json/index.json）保留作为下次刷新基线，不删。"
 }
