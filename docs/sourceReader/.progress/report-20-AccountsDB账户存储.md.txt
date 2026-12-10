@@ -1,0 +1,157 @@
+# DRIFT REPORT 20-AccountsDB账户存储.md  (914 lines)
+
+## headings
+  L1 # 20 AccountsDB 账户存储
+  L10 ## 快速摘要
+  L12 ### 架构总览（模块与依赖）
+  L25 ### 核心调用序列（逐步逻辑）
+  L37 ### 易错点与边界条件
+  L48 ## 目录
+  L75 ## 1. Why：为什么账户必须按 slot 版本存
+  L90 ## 2. 给新手的心智模型
+  L137 ## 3. Crate 边界与模块地图
+  L175 ## 4. 核心类型
+  L177 ### 4.1 `Accounts`：Bank 的同步门面
+  L190 ### 4.2 `AccountsDb`
+  L211 ### 4.3 `AccountInfo`（索引值，8 字节）
+  L223 ### 4.4 `AccountMapEntry`
+  L232 ## 5. 账户如何按 slot 版本存储
+  L234 ### 5.1 不变式
+  L242 ### 5.2 一个 pubkey 的生命周期（正常路径）
+  L263 ### 5.3 文件布局（只写代码里出现的）
+  L294 ### 5.4 Tombstone 与 Obsolete
+  L307 ## 6. Ancestors：fork 可见性
+  L337 ## 7. Index 查找
+  L339 ### 7.1 分桶
+  L350 ### 7.2 `latest_slot`：从 slot_list 选版本
+  L361 ### 7.3 upsert / replace / delete
+  L371 ### 7.4 二级索引
+  L381 ### 7.5 写缓存侧的辅助索引
+  L385 ## 8. 从 Bank 进来的 load / store
+  L387 ### 8.1 谁持有 AccountsDb
+  L396 ### 8.2 Store：交易提交
+  L432 ### 8.3 Load：SVM 与 RPC
+  L456 ### 8.4 `do_load` 逐步
+  L476 ### 8.5 加锁
+  L486 ## 9. 写缓存、root 与 flush
+  L488 ### 9.1 写缓存结构
+  L508 ### 9.2 flush 触发
+  L519 ### 9.3 `flush_slot_cache`
+  L534 ## 10. AppendVec 与 AccountsFile
+  L536 ### 10.1 并发模型
+  L546 ### 10.2 `AccountsFile` 枚举
+  L555 ### 10.3 从 storage 读账户
+  L564 ## 11. Clean、Shrink、Ancient
+  L568 ### 11.1 Clean：删掉索引里已死的旧版本
+  L585 ### 11.2 Shrink：把一个 slot 的活账户重写进更小的文件
+  L611 ### 11.3 Ancient：把很旧的 slot 合并
+  L622 ## 12. Scan
+  L626 ### 12.1 按 fork 扫全部可见账户
+  L642 ### 12.2 按单个 slot 扫
+  L651 ## 13. Hash 计算
+  L659 ### 13.1 单账户字节（必须与全网一致）
+  L673 ### 13.2 运行期：增量更新，不扫全库
+  L692 ### 13.3 启动时：从索引全量重算
+  L703 ## 14. Partitioned rewards 配置边界
+  L716 ## 15. 与 snapshot 的关系边界
+  L720 ### 15.1 拍快照时 AccountsDb 必须保证的
+  L735 ### 15.2 从快照恢复
+  L753 ### 15.3 Snapshot minimizer
+  L757 ## 16. bucket_map：磁盘索引底层
+  L774 ## 17. 并发、失败与副作用
+  L792 ## 18. 测试如何覆盖这些路径
+  L819 ## 19. 关键代码关系表
+  L861 ## 20. 必须保持的契约 vs 可替换实现
+  L883 ## 21. 源码阅读建议顺序
+  L898 ## 22. 重新实现检查清单
+
+## citations needing action
+  L7 [unknown] accounts_db.rs -> []  not in pathmap
+        ctx: > 源码范围：`accounts-db/src/**`（尤其 `accounts_db.rs`、`accounts.rs`、`accounts_index.rs`、`append_vec.rs`、`accounts_cache.rs`、`accounts_file.rs`、`ancestors.rs`、`accounts_hash.rs`
+  L7 [unknown] accounts.rs -> []  not in pathmap
+        ctx: > 源码范围：`accounts-db/src/**`（尤其 `accounts_db.rs`、`accounts.rs`、`accounts_index.rs`、`append_vec.rs`、`accounts_cache.rs`、`accounts_file.rs`、`ancestors.rs`、`accounts_hash.rs`
+  L7 [unknown] accounts_index.rs -> []  not in pathmap
+        ctx: > 源码范围：`accounts-db/src/**`（尤其 `accounts_db.rs`、`accounts.rs`、`accounts_index.rs`、`append_vec.rs`、`accounts_cache.rs`、`accounts_file.rs`、`ancestors.rs`、`accounts_hash.rs`
+  L7 [unknown] append_vec.rs -> []  not in pathmap
+        ctx: > 源码范围：`accounts-db/src/**`（尤其 `accounts_db.rs`、`accounts.rs`、`accounts_index.rs`、`append_vec.rs`、`accounts_cache.rs`、`accounts_file.rs`、`ancestors.rs`、`accounts_hash.rs`
+  L7 [unknown] accounts_cache.rs -> []  not in pathmap
+        ctx: > 源码范围：`accounts-db/src/**`（尤其 `accounts_db.rs`、`accounts.rs`、`accounts_index.rs`、`append_vec.rs`、`accounts_cache.rs`、`accounts_file.rs`、`ancestors.rs`、`accounts_hash.rs`
+  L7 [unknown] accounts_file.rs -> []  not in pathmap
+        ctx: > 源码范围：`accounts-db/src/**`（尤其 `accounts_db.rs`、`accounts.rs`、`accounts_index.rs`、`append_vec.rs`、`accounts_cache.rs`、`accounts_file.rs`、`ancestors.rs`、`accounts_hash.rs`
+  L7 [unknown] ancestors.rs -> []  not in pathmap
+        ctx: > 源码范围：`accounts-db/src/**`（尤其 `accounts_db.rs`、`accounts.rs`、`accounts_index.rs`、`append_vec.rs`、`accounts_cache.rs`、`accounts_file.rs`、`ancestors.rs`、`accounts_hash.rs`
+  L7 [unknown] accounts_hash.rs -> []  not in pathmap
+        ctx: > 源码范围：`accounts-db/src/**`（尤其 `accounts_db.rs`、`accounts.rs`、`accounts_index.rs`、`append_vec.rs`、`accounts_cache.rs`、`accounts_file.rs`、`ancestors.rs`、`accounts_hash.rs`
+  L7 [unknown] partitioned_rewards.rs -> []  not in pathmap
+        ctx: > 源码范围：`accounts-db/src/**`（尤其 `accounts_db.rs`、`accounts.rs`、`accounts_index.rs`、`append_vec.rs`、`accounts_cache.rs`、`accounts_file.rs`、`ancestors.rs`、`accounts_hash.rs`
+  L145 [moved] accounts_db/accounts_db_config.rs -> ['validator/src/commands/run/args/accounts_db_config.rs', 'accounts-db/src/accounts_db/accounts_db_config.rs']  (basename present: validator/src/commands/run/args/accounts_db_config.rs, accounts-db/src/accounts_db/accounts_db_config.rs)  same basename, new dir
+        ctx: | `accounts_db/accounts_db_config.rs` | `AccountsDbConfig` 与测试/bench 默认值 |
+  L147 [unknown] read_only_accounts_cache.rs -> []  not in pathmap
+        ctx: | `read_only_accounts_cache.rs` | 读缓存：分片 DashMap，高低水位淘汰 |
+  L149 [moved] accounts_index/in_mem_accounts_index.rs -> ['accounts-db/src/accounts_index/in_mem_accounts_index.rs']  (basename present: accounts-db/src/accounts_index/in_mem_accounts_index.rs)  same basename, new dir
+        ctx: | `accounts_index/in_mem_accounts_index.rs` | 单个 bin：内存 HashMap + 可选 disk bucket |
+  L150 [moved] accounts_index/bucket_map_holder.rs -> ['accounts-db/src/accounts_index/bucket_map_holder.rs']  (basename present: accounts-db/src/accounts_index/bucket_map_holder.rs)  same basename, new dir
+        ctx: | `accounts_index/bucket_map_holder.rs` | 把 `solana-bucket-map` 接到索引；age / flush / evict |
+  L151 [moved] accounts_index/account_map_entry.rs -> ['accounts-db/src/accounts_index/account_map_entry.rs']  (basename present: accounts-db/src/accounts_index/account_map_entry.rs)  same basename, new dir
+        ctx: | `accounts_index/account_map_entry.rs` | 一个 pubkey 的 `slot_list` + `ref_count` |
+  L152 [unknown] account_info.rs -> []  not in pathmap
+        ctx: | `account_info.rs` | 8 字节 `AccountInfo`：store_id + 压缩 offset + zero-lamport 位 |
+  L153 [unknown] account_storage.rs -> []  not in pathmap
+        ctx: | `account_storage.rs` | `slot → AccountStorageEntry`；shrink 期间的双 storage |
+  L154 [unknown] account_storage_entry.rs -> []  not in pathmap
+        ctx: | `account_storage_entry.rs` | 一个 storage：AppendVec + alive 计数 + tombstone + obsolete |
+  L156 [moved] append_vec/meta.rs -> ['accounts-db/src/split_file/meta.rs', 'accounts-db/src/append_vec/meta.rs', 'perf/src/packet/meta.rs']  (basename present: accounts-db/src/split_file/meta.rs, accounts-db/src/append_vec/meta.rs, perf/src/packet/meta.rs)  same basename, new dir
+        ctx: | `append_vec.rs` / `append_vec/meta.rs` | mmap 追加文件与 on-disk meta |
+  L159 [unknown] accounts_scan.rs -> []  not in pathmap
+        ctx: | `accounts_scan.rs` | `ScanGuard`、`ScanTracker`、`ScanError` |
+  L160 [unknown] storable_accounts.rs -> []  not in pathmap
+        ctx: | `storable_accounts.rs` | 把「要写入的账户列表」抽象成 trait，避免拷贝 |
+  L162 [unknown] account_locks.rs -> []  not in pathmap
+        ctx: | `account_locks.rs` | 交易级读写锁，防止并行 Banking 改同一账户 |
+  L163 [unknown] obsolete_accounts.rs -> []  not in pathmap
+        ctx: | `obsolete_accounts.rs` | 文件内已对索引不可见、但快照仍可能需要的账户 |
+  L164 [unknown] ancient_append_vecs.rs -> []  not in pathmap
+        ctx: | `ancient_append_vecs.rs` | 把超过约一个 epoch 的旧 storage 打包合并 |
+  L165 [unknown] accounts_update_notifier_interface.rs -> []  not in pathmap
+        ctx: | `accounts_update_notifier_interface.rs` | Geyser 通知 trait |
+  L317 [unknown] rolling_bit_field.rs -> []  not in pathmap
+        ctx: `RollingBitField`（`rolling_bit_field.rs`）是「滑动窗口上的 bitset」：slot 号持续增大，过旧的值从低端移出。窗口装不下的异常值进 `excess: IntSet`（测试里人为造大跨度才会走到）。
+  L474 [moved] accounts-db/tests/accounts_db.rs -> ['accounts-db/src/accounts_db.rs']  (basename present: accounts-db/src/accounts_db.rs)  same basename, new dir
+        ctx: 集成测试 `accounts-db/tests/accounts_db.rs::test_load_after_remove_unrooted_and_restore_to_same_slot` 覆盖「load 读到索引后、storage/cache 被 purge、同一 slot 又被 store 回来」的竞态。
+  L768 [unknown] index_entry.rs -> []  not in pathmap
+        ctx: `index_entry.rs` 描述 bucket 内 occupied header、`ref_count` 打包、按 pubkey 探测。`MaxSearch` 默认 32：插入时最多探测这么多槽位。空间不够返回 `BucketMapError::DataNoSpace` / `IndexNoSpace`，上层扩容。
+  L772 [unknown] in_mem_accounts_index.rs -> []  not in pathmap
+        ctx: 测试默认 `IndexLimit::InMemOnly`，单元测试通常不碰到磁盘索引。`in_mem_accounts_index.rs` 里有 `test_get_or_create_index_entry_for_pubkey_existing_on_disk`、`test_flush_internal_evicts_in_shoul
+  L798 [moved] tests/impl.rs -> ['accounts-db/src/accounts_db/tests/impl.rs']  (basename present: accounts-db/src/accounts_db/tests/impl.rs)  same basename, new dir
+        ctx: | `accounts-db/src/accounts_db/tests.rs` | 转调 `tests/impl.rs` 与 `tests/append_vec.rs` |
+  L798 [moved] tests/append_vec.rs -> ['accounts-db/src/append_vec.rs', 'accounts-db/src/accounts_db/tests/append_vec.rs']  (basename present: accounts-db/src/append_vec.rs, accounts-db/src/accounts_db/tests/append_vec.rs)  same basename, new dir
+        ctx: | `accounts-db/src/accounts_db/tests.rs` | 转调 `tests/impl.rs` 与 `tests/append_vec.rs` |
+  L815 [unknown] geyser_plugin_utils.rs -> []  not in pathmap
+        ctx: - Geyser 通知时序只在 `geyser_plugin_utils.rs` 用 mock。
+  L892 [unknown] impl.rs -> []  not in pathmap
+        ctx: 8. `clean_accounts` 与 `shrink_storage`，对照 `impl.rs` 里 zero-lamport / tombstone 测试。
+
+## bare-name cites (should be full paths per house style)
+  L7 accounts_db.rs -> accounts-db/src/accounts_db.rs
+  L7 accounts.rs -> accounts-db/src/accounts.rs
+  L7 accounts_index.rs -> accounts-db/src/accounts_index.rs, accounts-db/benches/accounts_index.rs
+  L7 append_vec.rs -> accounts-db/src/append_vec.rs, accounts-db/src/accounts_db/tests/append_vec.rs
+  L7 accounts_cache.rs -> accounts-db/src/accounts_cache.rs
+  L7 accounts_file.rs -> accounts-db/src/accounts_file.rs
+  L7 ancestors.rs -> accounts-db/src/ancestors.rs
+  L7 accounts_hash.rs -> accounts-db/src/accounts_hash.rs
+  L7 partitioned_rewards.rs -> accounts-db/src/partitioned_rewards.rs
+  L147 read_only_accounts_cache.rs -> accounts-db/tests/read_only_accounts_cache.rs, accounts-db/benches/read_only_accounts_cache.rs
+  L152 account_info.rs -> accounts-db/src/account_info.rs
+  L153 account_storage.rs -> accounts-db/src/account_storage.rs
+  L154 account_storage_entry.rs -> accounts-db/src/account_storage_entry.rs
+  L159 accounts_scan.rs -> accounts-db/src/accounts_scan.rs
+  L160 storable_accounts.rs -> accounts-db/src/storable_accounts.rs
+  L162 account_locks.rs -> accounts-db/src/account_locks.rs
+  L163 obsolete_accounts.rs -> accounts-db/src/obsolete_accounts.rs, runtime/src/serde_snapshot/obsolete_accounts.rs
+  L164 ancient_append_vecs.rs -> accounts-db/src/ancient_append_vecs.rs
+  L165 accounts_update_notifier_interface.rs -> accounts-db/src/accounts_update_notifier_interface.rs
+  L768 index_entry.rs -> bucket_map/src/index_entry.rs
+  L772 in_mem_accounts_index.rs -> accounts-db/src/accounts_index/in_mem_accounts_index.rs
+  L815 geyser_plugin_utils.rs -> accounts-db/src/accounts_db/geyser_plugin_utils.rs
+  L892 impl.rs -> accounts-db/src/accounts_db/tests/impl.rs

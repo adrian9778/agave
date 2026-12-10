@@ -1,0 +1,102 @@
+# DRIFT REPORT 15-PoH与出块.md  (915 lines)
+
+## headings
+  L1 # 15 PoH 与出块
+  L10 ## 快速摘要
+  L12 ### 架构总览（模块与依赖）
+  L25 ### 核心调用序列（逐步逻辑）
+  L51 ### 易错点与边界条件
+  L64 ## 目录
+  L85 ## 1. Why：PoH 为什么必须存在
+  L99 ## 2. What：tick、entry、模块边界
+  L101 ### 2.1 术语
+  L115 ### 2.2 tick vs entry：哈希规则
+  L141 ### 2.3 crate 与文件
+  L164 ## 3. 启动装配：Validator 如何把两条出块路径焊在一起
+  L168 ### 3.1 先造 recorder，再造两条服务
+  L194 ### 3.2 所有权一览
+  L207 ## 4. record_channels：不丢包的有界预约
+  L211 ### 4.1 打包的原子状态
+  L222 ### 4.2 `RecordSender::try_send`
+  L234 ### 4.3 `RecordReceiver` 的安全原语
+  L249 ## 5. BankingStage 如何 TransactionRecorder::record
+  L253 ### 5.1 克隆点
+  L264 ### 5.2 `Consumer` 热路径
+  L279 ### 5.3 `TransactionRecorder::record_transactions`
+  L300 ## 6. PohRecorder：working bank、tick cache、flush
+  L304 ### 6.1 关键字段
+  L322 ### 6.2 切换 working bank 的三条入口
+  L343 ### 6.3 `record` 与 `tick`
+  L357 ### 6.4 何时算「轮到我当 leader」
+  L375 ### 6.5 Alpenglow 专用 API
+  L385 ## 7. PohService 线程循环
+  L389 ### 7.1 `new` 的三条生命周期
+  L408 ### 7.2 `tick_producer` 内循环
+  L426 ### 7.3 处理 SetBank / Reset
+  L438 ## 8. PohController：Replay 如何切换 bank
+  L453 ## 9. Tower 路径：ReplayStage 何时开始出块
+  L472 ## 10. Alpenglow：BlockCreationLoop 如何接管
+  L476 ### 10.1 启动与独占
+  L488 ### 10.2 窗口选择：`bounded(7)` + optimistic parent
+  L501 ### 10.3 打开一个 leader bank
+  L522 ### 10.4 `record_and_complete_block`
+  L545 ### 10.5 Fast / sad leader handover
+  L562 ### 10.6 奖励证书子模块
+  L568 ## 11. 迁移握手与「不同时出块」
+  L589 ## 12. 关键调用表
+  L591 ### 12.1 装配与生命周期
+  L607 ### 12.2 Tower 出块
+  L622 ### 12.3 Alpenglow 出块
+  L640 ## 13. 图
+  L642 ### 13.1 组件与所有权
+  L688 ### 13.2 Tower 路径：执行到广播
+  L719 ### 13.3 Alpenglow：RecordReceiver 交接与窗口出块
+  L748 ### 13.4 working bank 状态
+  L762 ### 13.5 PohService `tick_producer` 控制流
+  L786 ## 14. 测试如何覆盖这些契约
+  L790 ### 14.1 `poh/src/record_channels.rs`
+  L800 ### 14.2 `poh/src/poh_recorder.rs`
+  L826 ### 14.3 `poh/src/poh_service.rs`
+  L834 ### 14.4 `core/src/block_creation_loop.rs`
+  L846 ### 14.5 `entry/src/poh.rs`（哈希不变量，poh crate 的前置契约）
+  L850 ### 14.6 覆盖缺口（推断）
+  L859 ## 15. 重新实现检查清单
+  L902 ## 16. 源码阅读建议顺序
+
+## citations needing action
+  L7 [unknown] poh_service.rs -> []  not in pathmap
+        ctx: > 源码范围：`poh/src/**`（`poh_service.rs`、`poh_recorder.rs`、`poh_controller.rs`、`record_channels.rs`、`transaction_recorder.rs`、`lib.rs`）、`core/src/block_creation_loop.rs`、`cor
+  L7 [unknown] poh_recorder.rs -> []  not in pathmap
+        ctx: > 源码范围：`poh/src/**`（`poh_service.rs`、`poh_recorder.rs`、`poh_controller.rs`、`record_channels.rs`、`transaction_recorder.rs`、`lib.rs`）、`core/src/block_creation_loop.rs`、`cor
+  L7 [unknown] poh_controller.rs -> []  not in pathmap
+        ctx: > 源码范围：`poh/src/**`（`poh_service.rs`、`poh_recorder.rs`、`poh_controller.rs`、`record_channels.rs`、`transaction_recorder.rs`、`lib.rs`）、`core/src/block_creation_loop.rs`、`cor
+  L7 [unknown] record_channels.rs -> []  not in pathmap
+        ctx: > 源码范围：`poh/src/**`（`poh_service.rs`、`poh_recorder.rs`、`poh_controller.rs`、`record_channels.rs`、`transaction_recorder.rs`、`lib.rs`）、`core/src/block_creation_loop.rs`、`cor
+  L7 [unknown] transaction_recorder.rs -> []  not in pathmap
+        ctx: > 源码范围：`poh/src/**`（`poh_service.rs`、`poh_recorder.rs`、`poh_controller.rs`、`record_channels.rs`、`transaction_recorder.rs`、`lib.rs`）、`core/src/block_creation_loop.rs`、`cor
+  L7 [unknown] lib.rs -> []  not in pathmap
+        ctx: > 源码范围：`poh/src/**`（`poh_service.rs`、`poh_recorder.rs`、`poh_controller.rs`、`record_channels.rs`、`transaction_recorder.rs`、`lib.rs`）、`core/src/block_creation_loop.rs`、`cor
+  L153 [unknown] validator.rs -> []  not in pathmap
+        ctx: ├── validator.rs              # 装配与 join 顺序
+  L154 [unknown] block_creation_loop.rs -> []  not in pathmap
+        ctx: ├── block_creation_loop.rs    # Alpenglow 出块主循环
+  L156 [unknown] stats.rs -> []  not in pathmap
+        ctx: ├── stats.rs
+  L387 [renamed] poh/src/poh_service.rs -> ['bls-sigverify/tests/bls_sigverifier.rs', 'vote/src/vote_state_view_mut.rs']  (basename present: bls-sigverify/tests/bls_sigverifier.rs, vote/src/vote_state_view_mut.rs)  name-similarity guess: VERIFY
+        ctx: 文件：`poh/src/poh_service.rs`。线程名 `solPohTickProd`。Linux 上可选 `set_cpu_affinity` 钉到 `poh_pinned_cpu_core`（默认核 0），失败则 panic——注释认为这对哈希速率是硬需求。
+  L440 [renamed] poh/src/poh_controller.rs -> ['ci/xtask/src/commands/publish_installer.rs', 'entry/src/block_component_parser.rs', 'program-runtime/src/program_cache/owner.rs']  (basename present: ci/xtask/src/commands/publish_installer.rs, entry/src/block_component_parser.rs, program-runtime/src/program_cache/owner.rs)  name-similarity guess: VERIFY
+        ctx: `poh/src/poh_controller.rs`：
+  L906 [unknown] consumer.rs -> []  not in pathmap
+        ctx: 3. `poh/src/transaction_recorder.rs`（短，对照 `consumer.rs` 里那一次调用）。
+  L912 [moved] banking_stage/decision_maker.rs -> ['core/src/banking_stage/decision_maker.rs']  (basename present: core/src/banking_stage/decision_maker.rs)  same basename, new dir
+        ctx: 9. 回到 `banking_stage/decision_maker.rs` 看 `SharedLeaderState` 如何决定 Consume vs Forward。
+
+## bare-name cites (should be full paths per house style)
+  L7 poh_recorder.rs -> poh/src/poh_recorder.rs
+  L7 record_channels.rs -> poh/src/record_channels.rs
+  L7 transaction_recorder.rs -> poh/src/transaction_recorder.rs
+  L7 lib.rs -> account-decoder/src/lib.rs, vote/src/lib.rs
+  L153 validator.rs -> core/src/validator.rs
+  L154 block_creation_loop.rs -> core/src/block_creation_loop.rs
+  L156 stats.rs -> accounts-db/src/accounts_index/stats.rs, votor/src/consensus_pool/stats.rs
+  L906 consumer.rs -> core/src/banking_stage/consumer.rs

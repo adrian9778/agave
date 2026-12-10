@@ -1,0 +1,123 @@
+# DRIFT REPORT 22-SVM程序执行.md  (1002 lines)
+
+## headings
+  L1 # 22 SVM 程序执行
+  L11 ## 快速摘要
+  L13 ### 架构总览（模块与依赖）
+  L40 ### 核心调用序列（逐步逻辑）
+  L54 ### 易错点与边界条件
+  L68 ## 目录
+  L91 ## 1. Why：为什么执行必须独立成 SVM
+  L106 ## 2. 给新手的执行心智模型
+  L110 ### 2.1 四层对象
+  L119 ### 2.2 三种「程序」
+  L127 ### 2.3 一笔交易的四种结局
+  L136 ### 2.4 小型输入输出例子
+  L151 ## 3. What：模块、类型与术语
+  L153 ### 3.1 Crate 地图
+  L171 ### 3.2 `TransactionBatchProcessor` 字段
+  L188 ### 3.3 加载结果类型
+  L199 ### 3.4 程序缓存条目
+  L214 ### 3.5 术语
+  L226 ## 4. How：从 execute_batch 到账户写回
+  L230 ### 4.1 上游如何进入 SVM
+  L247 ### 4.2 Bank 包一层检查，再把回调自己传进去
+  L257 ### 4.3 执行之后谁写盘
+  L274 ## 5. TransactionBatchProcessor 处理一批交易
+  L278 ### 5.1 进入循环之前
+  L285 ### 5.2 对每笔交易：加载账户 → 加载程序 → 执行 → 批内 commit/rollback
+  L289 #### 步骤 A：校验 nonce 与 fee payer
+  L299 #### 步骤 B：加载交易账户
+  L316 #### 步骤 C：加载程序
+  L335 #### 步骤 D：执行
+  L339 #### 步骤 E：批内 commit / rollback
+  L357 ## 6. InvokeContext 与 TransactionContext
+  L359 ### 6.1 谁创建、谁持有
+  L376 ### 6.2 TransactionContext 是什么
+  L387 ### 6.3 InvokeContext 如何跑一条消息
+  L409 ### 6.4 CPI
+  L420 ## 7. BPF loader：deploy 与 execute
+  L424 ### 7.1 入口分流 `process_instruction_inner`
+  L439 ### 7.2 Upgradeable loader 管理指令
+  L453 #### DeployWithMaxDataLen 逐步逻辑
+  L473 ### 7.3 `vm::execute`：一次 SBF 调用
+  L491 ## 8. Syscall 注册与 CPI
+  L493 ### 8.1 谁在何时注册
+  L501 ### 8.2 注册表（当前源码）
+  L542 ### 8.3 翻译与计量
+  L548 ## 9. Compute budget、手续费与执行的关系
+  L552 ### 9.1 交易想要多少 CU：`compute-budget-instruction`
+  L568 ### 9.2 类型与单价：`compute-budget` crate + `execution_budget`
+  L576 ### 9.3 链上 compute-budget 程序：几乎是空操作
+  L586 ### 9.4 手续费何时扣、扣多少
+  L598 ## 10. 内置程序 vs SBF 程序 vs 预编译
+  L600 ### 10.1 Builtin 注册真相源
+  L619 ### 10.2 System 与 Vote 做什么
+  L625 ### 10.3 对比表
+  L636 ### 10.4 预编译
+  L642 ## 11. 失败路径：InstructionError、账户缺失、CU 耗尽
+  L644 ### 11.1 错误如何分层
+  L662 ### 11.2 账户缺失
+  L675 ### 11.3 CU 耗尽
+  L684 ### 11.4 执行后不变量失败
+  L692 ### 11.5 整批失败
+  L702 ## 12. 关键调用表
+  L732 ## 13. 流程图与时序图
+  L734 ### 13.1 批处理状态机（加载账户 → 加载程序 → 执行 → commit/rollback）
+  L761 ### 13.2 一笔 SBF 交易的时序
+  L801 ### 13.3 程序缓存与 DelayVisibility
+  L819 ## 14. 测试如何证明这些行为
+  L823 ### 14.1 `svm/` 集成（最接近生产编排）
+  L840 ### 14.2 `svm-conformance/`
+  L844 ### 14.3 `program-test/`
+  L848 ### 14.4 程序与运行时
+  L855 ### 14.5 覆盖缺口（静态观察）
+  L863 ## 15. 必须保持的契约 vs 可替换实现
+  L887 ## 16. 重新实现检查清单
+  L891 ### 阶段 0：纯 builtin 单笔、内存账户
+  L899 ### 阶段 1：批处理与 SIMD-83
+  L905 ### 阶段 2：程序缓存与 BPF loader 部署
+  L912 ### 阶段 3：SBF VM 与 syscall
+  L919 ### 阶段 4：Budget、费用、预编译、vote
+  L927 ### 阶段 5：接到 Bank / 调度器
+  L934 ### 客观验收（阶段 5 完成时应全部为真）
+  L945 ## 17. 源码阅读建议顺序
+  L963 ## 18. 源码索引
+
+## citations needing action
+  L157 [unknown] transaction_processor.rs -> []  not in pathmap
+        ctx: | `svm/` | 批编排。主文件 `transaction_processor.rs`、`account_loader.rs`、`program_loader.rs` |
+  L157 [unknown] account_loader.rs -> []  not in pathmap
+        ctx: | `svm/` | 批编排。主文件 `transaction_processor.rs`、`account_loader.rs`、`program_loader.rs` |
+  L157 [unknown] program_loader.rs -> []  not in pathmap
+        ctx: | `svm/` | 批编排。主文件 `transaction_processor.rs`、`account_loader.rs`、`program_loader.rs` |
+  L201 [renamed] program-runtime/src/program_cache_entry.rs -> ['program-runtime/src/program_cache/entry.rs']  (basename present: program-runtime/src/program_cache/entry.rs)  git -M85
+        ctx: `program-runtime/src/program_cache_entry.rs:ProgramCacheEntryType`：
+  L416 [moved] program-test/tests/cpi.rs -> ['program-runtime/src/cpi.rs', 'syscalls/src/cpi.rs']  (basename present: program-runtime/src/cpi.rs, syscalls/src/cpi.rs)  same basename, new dir
+        ctx: `prepare_next_cpi_instruction` 强制：callee 的 writable/signer 不能超出 caller 已有权限或 PDA 派生签名，否则 `PrivilegeEscalation`；未知账户 `MissingAccount`。测试：`test_native_invoke_signed_*`、`tes
+  L499 [unknown] build.rs -> []  not in pathmap
+        ctx: `BuiltinProgram::new_loader(Config { ... })` 后逐个 `Foo::register(&mut result, "sol_...")`。`register_feature_gated_function!` 按 `SVMFeatureSet` 决定是否注册。`gen-syscall-list` 的 
+  L561 [unknown] builtin_programs_filter.rs -> []  not in pathmap
+        ctx: - 有普通指令但没设 limit：默认每条非 builtin 指令 `DEFAULT_INSTRUCTION_COMPUTE_UNIT_LIMIT = 200_000`，builtin 另有 SIMD-170 上限 `MAX_BUILTIN_ALLOCATION_COMPUTE_UNIT_LIMIT = 3_000`（过滤器在 `buil
+  L594 [renamed] program-test/tests/compute_units.rs -> ['accounts-db/src/split_file/common.rs', 'accounts-db/src/split_file/utils.rs', 'shred/wire-format/src/constants.rs']  (basename present: accounts-db/src/split_file/common.rs, accounts-db/src/split_file/utils.rs, shred/wire-format/src/constants.rs)  name-similarity guess: VERIFY
+        ctx: `program-test/tests/compute_units.rs`：`overflow_compute_units`、`max_compute_units`。SVM conformance：`test_execute_txn_cu_avail_choke_execution` 把可用 CU 掐死，断言执行失败。
+  L638 [unknown] invoke_context.rs -> []  not in pathmap
+        ctx: `precompiles/src/lib.rs:PRECOMPILES`：secp256k1、ed25519、secp256r1，均 `feature: None`（始终启用）。`Bank::process_precompile` 调 `Precompile::verify`。输入是本条指令 data + **整笔交易所有指令 data*
+  L838 [unknown] rollback_accounts.rs -> []  not in pathmap
+        ctx: 单元测试按文件：`transaction_processor.rs` 覆盖 fee payer/nonce/sysvar/builtin；`account_loader.rs` 覆盖加载失败与 SIMD-186 尺寸；`program_loader.rs` 覆盖四个 loader；`rollback_accounts.rs` 覆盖三种 r
+  L852 [unknown] cpi.rs -> []  not in pathmap
+        ctx: - `program-runtime`：栈深、CU、只读权限、预编译、CPI 账户翻译（`cpi.rs:test_translate_*`）、缓存驱逐与 prune（`loaded_programs.rs`）。
+  L852 [unknown] loaded_programs.rs -> []  not in pathmap
+        ctx: - `program-runtime`：栈深、CU、只读权限、预编译、CPI 账户翻译（`cpi.rs:test_translate_*`）、缓存驱逐与 prune（`loaded_programs.rs`）。
+  L975 [renamed] program-runtime/src/loaded_programs.rs -> ['programs/bpf_loader/tests/extend_program.rs', 'runtime/tests/bpf_loader.rs', 'runtime/tests/program_cache.rs']  (basename present: programs/bpf_loader/tests/extend_program.rs, runtime/tests/bpf_loader.rs, runtime/tests/program_cache.rs)  name-similarity guess: VERIFY
+        ctx: | `program-runtime/src/loaded_programs.rs` | `ProgramCache`、`ProgramCacheForTxBatch`、`ProgramRuntimeEnvironments` |
+
+## bare-name cites (should be full paths per house style)
+  L157 transaction_processor.rs -> svm/src/transaction_processor.rs
+  L157 account_loader.rs -> svm/src/account_loader.rs
+  L157 program_loader.rs -> svm/src/program_loader.rs
+  L499 build.rs -> version/build.rs, perf/build.rs
+  L561 builtin_programs_filter.rs -> compute-budget-instruction/src/builtin_programs_filter.rs
+  L638 invoke_context.rs -> program-runtime/src/invoke_context.rs
+  L838 rollback_accounts.rs -> svm/src/rollback_accounts.rs
+  L852 cpi.rs -> syscalls/src/cpi.rs, program-runtime/src/cpi.rs

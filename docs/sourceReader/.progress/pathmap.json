@@ -1,0 +1,7817 @@
+{
+ "runtime/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "runtime/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "01-架构总览.md",
+    7
+   ],
+   [
+    "21-Runtime与Bank.md",
+    140
+   ]
+  ]
+ },
+ "svm/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "svm/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "01-架构总览.md",
+    7
+   ]
+  ]
+ },
+ "ledger/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "ledger/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "01-架构总览.md",
+    7
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    29
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    161
+   ]
+  ]
+ },
+ "accounts-db/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "accounts-db/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "01-架构总览.md",
+    7
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    139
+   ]
+  ]
+ },
+ "gossip/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "gossip/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "01-架构总览.md",
+    7
+   ],
+   [
+    "17-Gossip集群发现.md",
+    123
+   ]
+  ]
+ },
+ "rpc/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "rpc/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "01-架构总览.md",
+    7
+   ]
+  ]
+ },
+ "votor/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "votor/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "01-架构总览.md",
+    7
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    218
+   ]
+  ]
+ },
+ "poh/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "poh/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "01-架构总览.md",
+    7
+   ]
+  ]
+ },
+ "turbine/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "turbine/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "01-架构总览.md",
+    7
+   ],
+   [
+    "18-Turbine广播.md",
+    92
+   ]
+  ]
+ },
+ "core/src/tpu.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/tpu.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "01-架构总览.md",
+    16
+   ],
+   [
+    "01-架构总览.md",
+    318
+   ],
+   [
+    "01-架构总览.md",
+    322
+   ],
+   [
+    "01-架构总览.md",
+    413
+   ],
+   [
+    "03-核心模块与类型关系.md",
+    183
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    249
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    438
+   ],
+   [
+    "11-从零重新实现指南.md",
+    318
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    177
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    206
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    7
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    15
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    175
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    201
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    1022
+   ],
+   [
+    "18-Turbine广播.md",
+    282
+   ],
+   [
+    "18-Turbine广播.md",
+    358
+   ],
+   [
+    "README.md",
+    228
+   ]
+  ]
+ },
+ "core/src/tvu.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/tvu.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "01-架构总览.md",
+    17
+   ],
+   [
+    "01-架构总览.md",
+    353
+   ],
+   [
+    "01-架构总览.md",
+    413
+   ],
+   [
+    "03-核心模块与类型关系.md",
+    200
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    441
+   ],
+   [
+    "11-从零重新实现指南.md",
+    315
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    178
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    7
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    137
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    831
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    7
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    587
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1134
+   ],
+   [
+    "17-Gossip集群发现.md",
+    820
+   ],
+   [
+    "18-Turbine广播.md",
+    290
+   ],
+   [
+    "18-Turbine广播.md",
+    361
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    215
+   ],
+   [
+    "README.md",
+    229
+   ]
+  ]
+ },
+ "validator/src/main.rs": {
+  "status": "exact",
+  "new": [
+   "validator/src/main.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "01-架构总览.md",
+    25
+   ],
+   [
+    "01-架构总览.md",
+    410
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    7
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    16
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    84
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    102
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    489
+   ],
+   [
+    "04-API命令事件与接口契约.md",
+    7
+   ],
+   [
+    "04-API命令事件与接口契约.md",
+    18
+   ],
+   [
+    "04-API命令事件与接口契约.md",
+    118
+   ],
+   [
+    "04-API命令事件与接口契约.md",
+    738
+   ],
+   [
+    "05-核心业务流程与调用链.md",
+    308
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    24
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    609
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    31
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    169
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    204
+   ],
+   [
+    "README.md",
+    30
+   ],
+   [
+    "README.md",
+    226
+   ]
+  ]
+ },
+ "validator/src/commands/run/execute.rs": {
+  "status": "exact",
+  "new": [
+   "validator/src/commands/run/execute.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "01-架构总览.md",
+    172
+   ],
+   [
+    "01-架构总览.md",
+    411
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    17
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    7
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    613
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    7
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    31
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    434
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    502
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    170
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    7
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    35
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    72
+   ],
+   [
+    "17-Gossip集群发现.md",
+    24
+   ],
+   [
+    "24-快照与启动引导.md",
+    327
+   ],
+   [
+    "README.md",
+    31
+   ]
+  ]
+ },
+ "core/src/validator.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/validator.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "01-架构总览.md",
+    240
+   ],
+   [
+    "01-架构总览.md",
+    412
+   ],
+   [
+    "01-架构总览.md",
+    420
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    7
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    18
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    337
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    479
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    493
+   ],
+   [
+    "03-核心模块与类型关系.md",
+    68
+   ],
+   [
+    "03-核心模块与类型关系.md",
+    367
+   ],
+   [
+    "06-数据模型持久化与状态机.md",
+    379
+   ],
+   [
+    "06-数据模型持久化与状态机.md",
+    424
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    7
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    113
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    114
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    399
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    614
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    135
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    435
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    492
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    499
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    101
+   ],
+   [
+    "11-从零重新实现指南.md",
+    66
+   ],
+   [
+    "11-从零重新实现指南.md",
+    313
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    174
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    175
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    176
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    7
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    35
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    266
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    1021
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    7
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    72
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    205
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    832
+   ],
+   [
+    "15-PoH与出块.md",
+    7
+   ],
+   [
+    "15-PoH与出块.md",
+    29
+   ],
+   [
+    "15-PoH与出块.md",
+    166
+   ],
+   [
+    "15-PoH与出块.md",
+    595
+   ],
+   [
+    "15-PoH与出块.md",
+    646
+   ],
+   [
+    "15-PoH与出块.md",
+    909
+   ],
+   [
+    "17-Gossip集群发现.md",
+    18
+   ],
+   [
+    "17-Gossip集群发现.md",
+    257
+   ],
+   [
+    "17-Gossip集群发现.md",
+    823
+   ],
+   [
+    "17-Gossip集群发现.md",
+    907
+   ],
+   [
+    "17-Gossip集群发现.md",
+    918
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    44
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    204
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    214
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    722
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    769
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    908
+   ],
+   [
+    "21-Runtime与Bank.md",
+    183
+   ],
+   [
+    "23-RPC与Geyser.md",
+    7
+   ],
+   [
+    "23-RPC与Geyser.md",
+    85
+   ],
+   [
+    "23-RPC与Geyser.md",
+    397
+   ],
+   [
+    "24-快照与启动引导.md",
+    7
+   ],
+   [
+    "24-快照与启动引导.md",
+    424
+   ],
+   [
+    "README.md",
+    33
+   ],
+   [
+    "README.md",
+    227
+   ]
+  ]
+ },
+ "runtime/src/bank.rs": {
+  "status": "exact",
+  "new": [
+   "runtime/src/bank.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "01-架构总览.md",
+    414
+   ],
+   [
+    "03-核心模块与类型关系.md",
+    164
+   ],
+   [
+    "06-数据模型持久化与状态机.md",
+    419
+   ],
+   [
+    "11-从零重新实现指南.md",
+    145
+   ],
+   [
+    "11-从零重新实现指南.md",
+    313
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    193
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    7
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    29
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    170
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    328
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    439
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    823
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    824
+   ],
+   [
+    "21-Runtime与Bank.md",
+    165
+   ],
+   [
+    "21-Runtime与Bank.md",
+    767
+   ],
+   [
+    "21-Runtime与Bank.md",
+    770
+   ],
+   [
+    "21-Runtime与Bank.md",
+    772
+   ],
+   [
+    "21-Runtime与Bank.md",
+    987
+   ],
+   [
+    "22-SVM程序执行.md",
+    7
+   ],
+   [
+    "22-SVM程序执行.md",
+    45
+   ],
+   [
+    "22-SVM程序执行.md",
+    249
+   ],
+   [
+    "22-SVM程序执行.md",
+    995
+   ]
+  ]
+ },
+ "validator/src/commands/mod.rs": {
+  "status": "exact",
+  "new": [
+   "validator/src/commands/mod.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "01-架构总览.md",
+    419
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    477
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    490
+   ],
+   [
+    "05-核心业务流程与调用链.md",
+    78
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    170
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    212
+   ],
+   [
+    "README.md",
+    137
+   ]
+  ]
+ },
+ "local-cluster/tests/local_cluster.rs": {
+  "status": "exact",
+  "new": [
+   "local-cluster/tests/local_cluster.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "01-架构总览.md",
+    421
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    481
+   ],
+   [
+    "05-核心业务流程与调用链.md",
+    94
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    22
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    112
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    159
+   ],
+   [
+    "11-从零重新实现指南.md",
+    250
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    214
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    7
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    138
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    768
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    844
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    7
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1147
+   ],
+   [
+    "README.md",
+    38
+   ],
+   [
+    "README.md",
+    254
+   ]
+  ]
+ },
+ "validator/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "validator/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    7
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    248
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    487
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    615
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    171
+   ]
+  ]
+ },
+ "validator/src/cli.rs": {
+  "status": "exact",
+  "new": [
+   "validator/src/cli.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    7
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    175
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    491
+   ],
+   [
+    "04-API命令事件与接口契约.md",
+    7
+   ],
+   [
+    "04-API命令事件与接口契约.md",
+    118
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    7
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    17
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    109
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    610
+   ]
+  ]
+ },
+ "validator/src/bootstrap.rs": {
+  "status": "exact",
+  "new": [
+   "validator/src/bootstrap.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    7
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    276
+   ],
+   [
+    "11-从零重新实现指南.md",
+    264
+   ],
+   [
+    "11-从零重新实现指南.md",
+    317
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    172
+   ],
+   [
+    "17-Gossip集群发现.md",
+    18
+   ],
+   [
+    "17-Gossip集群发现.md",
+    242
+   ],
+   [
+    "17-Gossip集群发现.md",
+    822
+   ],
+   [
+    "24-快照与启动引导.md",
+    7
+   ],
+   [
+    "24-快照与启动引导.md",
+    133
+   ],
+   [
+    "24-快照与启动引导.md",
+    423
+   ],
+   [
+    "README.md",
+    32
+   ]
+  ]
+ },
+ "validator/src/admin_rpc_service.rs": {
+  "status": "exact",
+  "new": [
+   "validator/src/admin_rpc_service.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    7
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    20
+   ],
+   [
+    "04-API命令事件与接口契约.md",
+    7
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    7
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    173
+   ],
+   [
+    "23-RPC与Geyser.md",
+    7
+   ],
+   [
+    "README.md",
+    22
+   ],
+   [
+    "README.md",
+    150
+   ]
+  ]
+ },
+ "src/main.rs": {
+  "status": "moved",
+  "new": [
+   "install/src/main.rs",
+   "validator/src/main.rs",
+   "faucet-cli/src/main.rs",
+   "ci/xtask/src/main.rs",
+   "gossip-cli/src/main.rs",
+   "stake-accounts/src/main.rs",
+   "cli/src/main.rs",
+   "watchtower/src/main.rs",
+   "rbpf-cli/src/main.rs",
+   "ledger-tool/src/main.rs",
+   "accounts-db/store-tool/src/main.rs",
+   "accounts-db/store-histogram/src/main.rs",
+   "poh-bench/src/main.rs",
+   "storage-bigtable/build-proto/src/main.rs",
+   "tokens/src/main.rs",
+   "genesis/src/main.rs",
+   "conformance/tests/gossip/main.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    80
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    285
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    7
+   ],
+   [
+    "README.md",
+    131
+   ]
+  ]
+ },
+ "cli/src/main.rs": {
+  "status": "exact",
+  "new": [
+   "cli/src/main.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    85
+   ]
+  ]
+ },
+ "ledger-tool/src/main.rs": {
+  "status": "exact",
+  "new": [
+   "ledger-tool/src/main.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    86
+   ]
+  ]
+ },
+ "genesis/src/main.rs": {
+  "status": "exact",
+  "new": [
+   "genesis/src/main.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    87
+   ]
+  ]
+ },
+ "faucet-cli/src/main.rs": {
+  "status": "exact",
+  "new": [
+   "faucet-cli/src/main.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    88
+   ]
+  ]
+ },
+ "keygen/src/main.rs": {
+  "status": "moved",
+  "new": [
+   "install/src/main.rs",
+   "validator/src/main.rs",
+   "faucet-cli/src/main.rs",
+   "ci/xtask/src/main.rs",
+   "gossip-cli/src/main.rs",
+   "stake-accounts/src/main.rs",
+   "cli/src/main.rs",
+   "watchtower/src/main.rs",
+   "rbpf-cli/src/main.rs",
+   "ledger-tool/src/main.rs",
+   "accounts-db/store-tool/src/main.rs",
+   "accounts-db/store-histogram/src/main.rs",
+   "poh-bench/src/main.rs",
+   "storage-bigtable/build-proto/src/main.rs",
+   "tokens/src/main.rs",
+   "genesis/src/main.rs",
+   "conformance/tests/gossip/main.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    89
+   ]
+  ]
+ },
+ "watchtower/src/main.rs": {
+  "status": "exact",
+  "new": [
+   "watchtower/src/main.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    90
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    311
+   ]
+  ]
+ },
+ "install/src/main.rs": {
+  "status": "exact",
+  "new": [
+   "install/src/main.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    91
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    254
+   ]
+  ]
+ },
+ "gossip-cli/src/main.rs": {
+  "status": "exact",
+  "new": [
+   "gossip-cli/src/main.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    92
+   ]
+  ]
+ },
+ "stake-accounts/src/main.rs": {
+  "status": "exact",
+  "new": [
+   "stake-accounts/src/main.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    93
+   ]
+  ]
+ },
+ "tokens/src/main.rs": {
+  "status": "exact",
+  "new": [
+   "tokens/src/main.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    94
+   ]
+  ]
+ },
+ "accounts-db/store-tool/src/main.rs": {
+  "status": "exact",
+  "new": [
+   "accounts-db/store-tool/src/main.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    95
+   ]
+  ]
+ },
+ "accounts-db/store-histogram/src/main.rs": {
+  "status": "exact",
+  "new": [
+   "accounts-db/store-histogram/src/main.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    96
+   ]
+  ]
+ },
+ "poh-bench/src/main.rs": {
+  "status": "exact",
+  "new": [
+   "poh-bench/src/main.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    97
+   ]
+  ]
+ },
+ "accounts-cluster-bench/src/main.rs": {
+  "status": "moved",
+  "new": [
+   "install/src/main.rs",
+   "validator/src/main.rs",
+   "faucet-cli/src/main.rs",
+   "ci/xtask/src/main.rs",
+   "gossip-cli/src/main.rs",
+   "stake-accounts/src/main.rs",
+   "cli/src/main.rs",
+   "watchtower/src/main.rs",
+   "rbpf-cli/src/main.rs",
+   "ledger-tool/src/main.rs",
+   "accounts-db/store-tool/src/main.rs",
+   "accounts-db/store-histogram/src/main.rs",
+   "poh-bench/src/main.rs",
+   "storage-bigtable/build-proto/src/main.rs",
+   "tokens/src/main.rs",
+   "genesis/src/main.rs",
+   "conformance/tests/gossip/main.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    98
+   ]
+  ]
+ },
+ "rbpf-cli/src/main.rs": {
+  "status": "exact",
+  "new": [
+   "rbpf-cli/src/main.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    99
+   ]
+  ]
+ },
+ "syscalls/gen-syscall-list/src/main.rs": {
+  "status": "moved",
+  "new": [
+   "install/src/main.rs",
+   "validator/src/main.rs",
+   "faucet-cli/src/main.rs",
+   "ci/xtask/src/main.rs",
+   "gossip-cli/src/main.rs",
+   "stake-accounts/src/main.rs",
+   "cli/src/main.rs",
+   "watchtower/src/main.rs",
+   "rbpf-cli/src/main.rs",
+   "ledger-tool/src/main.rs",
+   "accounts-db/store-tool/src/main.rs",
+   "accounts-db/store-histogram/src/main.rs",
+   "poh-bench/src/main.rs",
+   "storage-bigtable/build-proto/src/main.rs",
+   "tokens/src/main.rs",
+   "genesis/src/main.rs",
+   "conformance/tests/gossip/main.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    100
+   ]
+  ]
+ },
+ "commands/mod.rs": {
+  "status": "moved",
+  "new": [
+   "transaction-status/src/parse_token/extension/mod.rs",
+   "quic-client/src/nonblocking/mod.rs",
+   "core/src/banking_stage/transaction_scheduler/mod.rs",
+   "core/src/block_creation_loop/rewards/mod.rs",
+   "core/src/repair/mod.rs",
+   "validator/src/commands/mod.rs",
+   "validator/src/commands/wait_for_restart_window/mod.rs",
+   "validator/src/commands/blockstore/mod.rs",
+   "validator/src/commands/monitor/mod.rs",
+   "validator/src/commands/authorized_voter/mod.rs",
+   "validator/src/commands/plugin/mod.rs",
+   "validator/src/commands/set_public_address/mod.rs",
+   "validator/src/commands/set_identity/mod.rs",
+   "validator/src/commands/repair_whitelist/mod.rs",
+   "validator/src/commands/staked_nodes_overrides/mod.rs",
+   "validator/src/commands/contact_info/mod.rs",
+   "validator/src/commands/exit/mod.rs",
+   "validator/src/commands/repair_shred_from_peer/mod.rs",
+   "validator/src/commands/run/mod.rs",
+   "validator/src/commands/manage_block_production/mod.rs",
+   "validator/src/commands/set_log_filter/mod.rs",
+   "program-runtime/src/program_cache/mod.rs",
+   "runtime/src/bank/builtins/mod.rs",
+   "runtime/src/bank/builtins/core_bpf_migration/mod.rs",
+   "runtime/src/bank/partitioned_epoch_rewards/mod.rs",
+   "runtime/src/inflation_rewards/mod.rs",
+   "xdp/tests/common/mod.rs",
+   "xdp/src/gre/mod.rs",
+   "pubsub-client/src/nonblocking/mod.rs",
+   "connection-cache/src/nonblocking/mod.rs",
+   "rpc-client/src/nonblocking/mod.rs",
+   "svm/src/conformance/mod.rs",
+   "svm/src/conformance/txn/mod.rs",
+   "svm/src/conformance/instr/mod.rs",
+   "streamer/src/nonblocking/mod.rs",
+   "programs/vote/tests/common/mod.rs",
+   "programs/vote/src/vote_state/mod.rs",
+   "programs/bpf_loader/tests/common/mod.rs",
+   "clap-v3-utils/src/input_parsers/mod.rs",
+   "clap-v3-utils/src/keygen/mod.rs",
+   "rpc-client-nonce-utils/src/nonblocking/mod.rs",
+   "accounts-db/benches/utils/mod.rs",
+   "accounts-db/src/split_file/mod.rs",
+   "tpu-client/src/nonblocking/mod.rs",
+   "fs/src/io_uring/mod.rs",
+   "client/src/nonblocking/mod.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    183
+   ]
+  ]
+ },
+ "local-cluster/src/local_cluster.rs": {
+  "status": "exact",
+  "new": [
+   "local-cluster/src/local_cluster.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "02-运行入口与生命周期.md",
+    480
+   ],
+   [
+    "02-运行入口与生命周期.md",
+    496
+   ],
+   [
+    "05-核心业务流程与调用链.md",
+    93
+   ],
+   [
+    "05-核心业务流程与调用链.md",
+    337
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    292
+   ],
+   [
+    "README.md",
+    254
+   ]
+  ]
+ },
+ "ledger/src/blockstore.rs": {
+  "status": "exact",
+  "new": [
+   "ledger/src/blockstore.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "03-核心模块与类型关系.md",
+    7
+   ],
+   [
+    "03-核心模块与类型关系.md",
+    178
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    198
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    268
+   ]
+  ]
+ },
+ "turbine/src/broadcast_stage.rs": {
+  "status": "exact",
+  "new": [
+   "turbine/src/broadcast_stage.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "03-核心模块与类型关系.md",
+    7
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    178
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    281
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    191
+   ]
+  ]
+ },
+ "votor/src/vote_history_storage.rs": {
+  "status": "exact",
+  "new": [
+   "votor/src/vote_history_storage.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "03-核心模块与类型关系.md",
+    7
+   ],
+   [
+    "03-核心模块与类型关系.md",
+    279
+   ],
+   [
+    "06-数据模型持久化与状态机.md",
+    7
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    7
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    200
+   ]
+  ]
+ },
+ "runtime/src/bank_forks.rs": {
+  "status": "exact",
+  "new": [
+   "runtime/src/bank_forks.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "03-核心模块与类型关系.md",
+    154
+   ],
+   [
+    "06-数据模型持久化与状态机.md",
+    408
+   ],
+   [
+    "06-数据模型持久化与状态机.md",
+    420
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    194
+   ]
+  ]
+ },
+ "gossip/src/cluster_info.rs": {
+  "status": "exact",
+  "new": [
+   "gossip/src/cluster_info.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "03-核心模块与类型关系.md",
+    179
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    115
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    149
+   ],
+   [
+    "11-从零重新实现指南.md",
+    316
+   ]
+  ]
+ },
+ "consensus/tower_storage.rs": {
+  "status": "renamed",
+  "new": [
+   "entry/src/recorder_message.rs",
+   "programs/bpf_loader/tests/write.rs",
+   "validator/src/commands/run/storage.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "03-核心模块与类型关系.md",
+    272
+   ],
+   [
+    "03-核心模块与类型关系.md",
+    388
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    207
+   ]
+  ]
+ },
+ "rpc/src/rpc.rs": {
+  "status": "exact",
+  "new": [
+   "rpc/src/rpc.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    7
+   ],
+   [
+    "04-API命令事件与接口契约.md",
+    362
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    118
+   ],
+   [
+    "23-RPC与Geyser.md",
+    386
+   ],
+   [
+    "23-RPC与Geyser.md",
+    399
+   ],
+   [
+    "README.md",
+    149
+   ]
+  ]
+ },
+ "rpc/src/rpc_service.rs": {
+  "status": "exact",
+  "new": [
+   "rpc/src/rpc_service.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    7
+   ],
+   [
+    "04-API命令事件与接口契约.md",
+    362
+   ],
+   [
+    "04-API命令事件与接口契约.md",
+    741
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    203
+   ],
+   [
+    "23-RPC与Geyser.md",
+    131
+   ],
+   [
+    "23-RPC与Geyser.md",
+    385
+   ],
+   [
+    "23-RPC与Geyser.md",
+    398
+   ]
+  ]
+ },
+ "rpc/src/rpc_pubsub.rs": {
+  "status": "exact",
+  "new": [
+   "rpc/src/rpc_pubsub.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    7
+   ],
+   [
+    "04-API命令事件与接口契约.md",
+    742
+   ]
+  ]
+ },
+ "rpc/src/rpc_pubsub_service.rs": {
+  "status": "exact",
+  "new": [
+   "rpc/src/rpc_pubsub_service.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    7
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    118
+   ]
+  ]
+ },
+ "rpc-client-api/src/custom_error.rs": {
+  "status": "exact",
+  "new": [
+   "rpc-client-api/src/custom_error.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    7
+   ],
+   [
+    "04-API命令事件与接口契约.md",
+    376
+   ]
+  ]
+ },
+ "geyser-plugin-interface/src/geyser_plugin_interface.rs": {
+  "status": "deleted_symbol_survives",
+  "new": [
+   "./geyser-plugin-manager/src/transaction_notifier.rs",
+   "./geyser-plugin-manager/src/geyser_plugin_manager.rs",
+   "./geyser-plugin-manager/src/deshred_transaction_notifier.rs",
+   "./geyser-plugin-manager/src/entry_notifier.rs"
+  ],
+  "note": "file gone; symbol 'geyser_plugin_interface' now in these files",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    7
+   ],
+   [
+    "04-API命令事件与接口契约.md",
+    743
+   ],
+   [
+    "23-RPC与Geyser.md",
+    402
+   ]
+  ]
+ },
+ "commands/run/execute.rs": {
+  "status": "moved",
+  "new": [
+   "validator/src/commands/run/execute.rs",
+   "programs/bpf_loader/tests/execute.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    30
+   ],
+   [
+    "04-API命令事件与接口契约.md",
+    91
+   ],
+   [
+    "04-API命令事件与接口契约.md",
+    126
+   ],
+   [
+    "05-核心业务流程与调用链.md",
+    7
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    26
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    204
+   ]
+  ]
+ },
+ "commands/exit/mod.rs": {
+  "status": "moved",
+  "new": [
+   "transaction-status/src/parse_token/extension/mod.rs",
+   "quic-client/src/nonblocking/mod.rs",
+   "core/src/banking_stage/transaction_scheduler/mod.rs",
+   "core/src/block_creation_loop/rewards/mod.rs",
+   "core/src/repair/mod.rs",
+   "validator/src/commands/mod.rs",
+   "validator/src/commands/wait_for_restart_window/mod.rs",
+   "validator/src/commands/blockstore/mod.rs",
+   "validator/src/commands/monitor/mod.rs",
+   "validator/src/commands/authorized_voter/mod.rs",
+   "validator/src/commands/plugin/mod.rs",
+   "validator/src/commands/set_public_address/mod.rs",
+   "validator/src/commands/set_identity/mod.rs",
+   "validator/src/commands/repair_whitelist/mod.rs",
+   "validator/src/commands/staked_nodes_overrides/mod.rs",
+   "validator/src/commands/contact_info/mod.rs",
+   "validator/src/commands/exit/mod.rs",
+   "validator/src/commands/repair_shred_from_peer/mod.rs",
+   "validator/src/commands/run/mod.rs",
+   "validator/src/commands/manage_block_production/mod.rs",
+   "validator/src/commands/set_log_filter/mod.rs",
+   "program-runtime/src/program_cache/mod.rs",
+   "runtime/src/bank/builtins/mod.rs",
+   "runtime/src/bank/builtins/core_bpf_migration/mod.rs",
+   "runtime/src/bank/partitioned_epoch_rewards/mod.rs",
+   "runtime/src/inflation_rewards/mod.rs",
+   "xdp/tests/common/mod.rs",
+   "xdp/src/gre/mod.rs",
+   "pubsub-client/src/nonblocking/mod.rs",
+   "connection-cache/src/nonblocking/mod.rs",
+   "rpc-client/src/nonblocking/mod.rs",
+   "svm/src/conformance/mod.rs",
+   "svm/src/conformance/txn/mod.rs",
+   "svm/src/conformance/instr/mod.rs",
+   "streamer/src/nonblocking/mod.rs",
+   "programs/vote/tests/common/mod.rs",
+   "programs/vote/src/vote_state/mod.rs",
+   "programs/bpf_loader/tests/common/mod.rs",
+   "clap-v3-utils/src/input_parsers/mod.rs",
+   "clap-v3-utils/src/keygen/mod.rs",
+   "rpc-client-nonce-utils/src/nonblocking/mod.rs",
+   "accounts-db/benches/utils/mod.rs",
+   "accounts-db/src/split_file/mod.rs",
+   "tpu-client/src/nonblocking/mod.rs",
+   "fs/src/io_uring/mod.rs",
+   "client/src/nonblocking/mod.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    128
+   ]
+  ]
+ },
+ "commands/monitor/mod.rs": {
+  "status": "moved",
+  "new": [
+   "transaction-status/src/parse_token/extension/mod.rs",
+   "quic-client/src/nonblocking/mod.rs",
+   "core/src/banking_stage/transaction_scheduler/mod.rs",
+   "core/src/block_creation_loop/rewards/mod.rs",
+   "core/src/repair/mod.rs",
+   "validator/src/commands/mod.rs",
+   "validator/src/commands/wait_for_restart_window/mod.rs",
+   "validator/src/commands/blockstore/mod.rs",
+   "validator/src/commands/monitor/mod.rs",
+   "validator/src/commands/authorized_voter/mod.rs",
+   "validator/src/commands/plugin/mod.rs",
+   "validator/src/commands/set_public_address/mod.rs",
+   "validator/src/commands/set_identity/mod.rs",
+   "validator/src/commands/repair_whitelist/mod.rs",
+   "validator/src/commands/staked_nodes_overrides/mod.rs",
+   "validator/src/commands/contact_info/mod.rs",
+   "validator/src/commands/exit/mod.rs",
+   "validator/src/commands/repair_shred_from_peer/mod.rs",
+   "validator/src/commands/run/mod.rs",
+   "validator/src/commands/manage_block_production/mod.rs",
+   "validator/src/commands/set_log_filter/mod.rs",
+   "program-runtime/src/program_cache/mod.rs",
+   "runtime/src/bank/builtins/mod.rs",
+   "runtime/src/bank/builtins/core_bpf_migration/mod.rs",
+   "runtime/src/bank/partitioned_epoch_rewards/mod.rs",
+   "runtime/src/inflation_rewards/mod.rs",
+   "xdp/tests/common/mod.rs",
+   "xdp/src/gre/mod.rs",
+   "pubsub-client/src/nonblocking/mod.rs",
+   "connection-cache/src/nonblocking/mod.rs",
+   "rpc-client/src/nonblocking/mod.rs",
+   "svm/src/conformance/mod.rs",
+   "svm/src/conformance/txn/mod.rs",
+   "svm/src/conformance/instr/mod.rs",
+   "streamer/src/nonblocking/mod.rs",
+   "programs/vote/tests/common/mod.rs",
+   "programs/vote/src/vote_state/mod.rs",
+   "programs/bpf_loader/tests/common/mod.rs",
+   "clap-v3-utils/src/input_parsers/mod.rs",
+   "clap-v3-utils/src/keygen/mod.rs",
+   "rpc-client-nonce-utils/src/nonblocking/mod.rs",
+   "accounts-db/benches/utils/mod.rs",
+   "accounts-db/src/split_file/mod.rs",
+   "tpu-client/src/nonblocking/mod.rs",
+   "fs/src/io_uring/mod.rs",
+   "client/src/nonblocking/mod.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    129
+   ]
+  ]
+ },
+ "commands/contact_info/mod.rs": {
+  "status": "moved",
+  "new": [
+   "transaction-status/src/parse_token/extension/mod.rs",
+   "quic-client/src/nonblocking/mod.rs",
+   "core/src/banking_stage/transaction_scheduler/mod.rs",
+   "core/src/block_creation_loop/rewards/mod.rs",
+   "core/src/repair/mod.rs",
+   "validator/src/commands/mod.rs",
+   "validator/src/commands/wait_for_restart_window/mod.rs",
+   "validator/src/commands/blockstore/mod.rs",
+   "validator/src/commands/monitor/mod.rs",
+   "validator/src/commands/authorized_voter/mod.rs",
+   "validator/src/commands/plugin/mod.rs",
+   "validator/src/commands/set_public_address/mod.rs",
+   "validator/src/commands/set_identity/mod.rs",
+   "validator/src/commands/repair_whitelist/mod.rs",
+   "validator/src/commands/staked_nodes_overrides/mod.rs",
+   "validator/src/commands/contact_info/mod.rs",
+   "validator/src/commands/exit/mod.rs",
+   "validator/src/commands/repair_shred_from_peer/mod.rs",
+   "validator/src/commands/run/mod.rs",
+   "validator/src/commands/manage_block_production/mod.rs",
+   "validator/src/commands/set_log_filter/mod.rs",
+   "program-runtime/src/program_cache/mod.rs",
+   "runtime/src/bank/builtins/mod.rs",
+   "runtime/src/bank/builtins/core_bpf_migration/mod.rs",
+   "runtime/src/bank/partitioned_epoch_rewards/mod.rs",
+   "runtime/src/inflation_rewards/mod.rs",
+   "xdp/tests/common/mod.rs",
+   "xdp/src/gre/mod.rs",
+   "pubsub-client/src/nonblocking/mod.rs",
+   "connection-cache/src/nonblocking/mod.rs",
+   "rpc-client/src/nonblocking/mod.rs",
+   "svm/src/conformance/mod.rs",
+   "svm/src/conformance/txn/mod.rs",
+   "svm/src/conformance/instr/mod.rs",
+   "streamer/src/nonblocking/mod.rs",
+   "programs/vote/tests/common/mod.rs",
+   "programs/vote/src/vote_state/mod.rs",
+   "programs/bpf_loader/tests/common/mod.rs",
+   "clap-v3-utils/src/input_parsers/mod.rs",
+   "clap-v3-utils/src/keygen/mod.rs",
+   "rpc-client-nonce-utils/src/nonblocking/mod.rs",
+   "accounts-db/benches/utils/mod.rs",
+   "accounts-db/src/split_file/mod.rs",
+   "tpu-client/src/nonblocking/mod.rs",
+   "fs/src/io_uring/mod.rs",
+   "client/src/nonblocking/mod.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    130
+   ]
+  ]
+ },
+ "commands/set_identity/mod.rs": {
+  "status": "moved",
+  "new": [
+   "transaction-status/src/parse_token/extension/mod.rs",
+   "quic-client/src/nonblocking/mod.rs",
+   "core/src/banking_stage/transaction_scheduler/mod.rs",
+   "core/src/block_creation_loop/rewards/mod.rs",
+   "core/src/repair/mod.rs",
+   "validator/src/commands/mod.rs",
+   "validator/src/commands/wait_for_restart_window/mod.rs",
+   "validator/src/commands/blockstore/mod.rs",
+   "validator/src/commands/monitor/mod.rs",
+   "validator/src/commands/authorized_voter/mod.rs",
+   "validator/src/commands/plugin/mod.rs",
+   "validator/src/commands/set_public_address/mod.rs",
+   "validator/src/commands/set_identity/mod.rs",
+   "validator/src/commands/repair_whitelist/mod.rs",
+   "validator/src/commands/staked_nodes_overrides/mod.rs",
+   "validator/src/commands/contact_info/mod.rs",
+   "validator/src/commands/exit/mod.rs",
+   "validator/src/commands/repair_shred_from_peer/mod.rs",
+   "validator/src/commands/run/mod.rs",
+   "validator/src/commands/manage_block_production/mod.rs",
+   "validator/src/commands/set_log_filter/mod.rs",
+   "program-runtime/src/program_cache/mod.rs",
+   "runtime/src/bank/builtins/mod.rs",
+   "runtime/src/bank/builtins/core_bpf_migration/mod.rs",
+   "runtime/src/bank/partitioned_epoch_rewards/mod.rs",
+   "runtime/src/inflation_rewards/mod.rs",
+   "xdp/tests/common/mod.rs",
+   "xdp/src/gre/mod.rs",
+   "pubsub-client/src/nonblocking/mod.rs",
+   "connection-cache/src/nonblocking/mod.rs",
+   "rpc-client/src/nonblocking/mod.rs",
+   "svm/src/conformance/mod.rs",
+   "svm/src/conformance/txn/mod.rs",
+   "svm/src/conformance/instr/mod.rs",
+   "streamer/src/nonblocking/mod.rs",
+   "programs/vote/tests/common/mod.rs",
+   "programs/vote/src/vote_state/mod.rs",
+   "programs/bpf_loader/tests/common/mod.rs",
+   "clap-v3-utils/src/input_parsers/mod.rs",
+   "clap-v3-utils/src/keygen/mod.rs",
+   "rpc-client-nonce-utils/src/nonblocking/mod.rs",
+   "accounts-db/benches/utils/mod.rs",
+   "accounts-db/src/split_file/mod.rs",
+   "tpu-client/src/nonblocking/mod.rs",
+   "fs/src/io_uring/mod.rs",
+   "client/src/nonblocking/mod.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    131
+   ]
+  ]
+ },
+ "commands/set_log_filter/mod.rs": {
+  "status": "moved",
+  "new": [
+   "transaction-status/src/parse_token/extension/mod.rs",
+   "quic-client/src/nonblocking/mod.rs",
+   "core/src/banking_stage/transaction_scheduler/mod.rs",
+   "core/src/block_creation_loop/rewards/mod.rs",
+   "core/src/repair/mod.rs",
+   "validator/src/commands/mod.rs",
+   "validator/src/commands/wait_for_restart_window/mod.rs",
+   "validator/src/commands/blockstore/mod.rs",
+   "validator/src/commands/monitor/mod.rs",
+   "validator/src/commands/authorized_voter/mod.rs",
+   "validator/src/commands/plugin/mod.rs",
+   "validator/src/commands/set_public_address/mod.rs",
+   "validator/src/commands/set_identity/mod.rs",
+   "validator/src/commands/repair_whitelist/mod.rs",
+   "validator/src/commands/staked_nodes_overrides/mod.rs",
+   "validator/src/commands/contact_info/mod.rs",
+   "validator/src/commands/exit/mod.rs",
+   "validator/src/commands/repair_shred_from_peer/mod.rs",
+   "validator/src/commands/run/mod.rs",
+   "validator/src/commands/manage_block_production/mod.rs",
+   "validator/src/commands/set_log_filter/mod.rs",
+   "program-runtime/src/program_cache/mod.rs",
+   "runtime/src/bank/builtins/mod.rs",
+   "runtime/src/bank/builtins/core_bpf_migration/mod.rs",
+   "runtime/src/bank/partitioned_epoch_rewards/mod.rs",
+   "runtime/src/inflation_rewards/mod.rs",
+   "xdp/tests/common/mod.rs",
+   "xdp/src/gre/mod.rs",
+   "pubsub-client/src/nonblocking/mod.rs",
+   "connection-cache/src/nonblocking/mod.rs",
+   "rpc-client/src/nonblocking/mod.rs",
+   "svm/src/conformance/mod.rs",
+   "svm/src/conformance/txn/mod.rs",
+   "svm/src/conformance/instr/mod.rs",
+   "streamer/src/nonblocking/mod.rs",
+   "programs/vote/tests/common/mod.rs",
+   "programs/vote/src/vote_state/mod.rs",
+   "programs/bpf_loader/tests/common/mod.rs",
+   "clap-v3-utils/src/input_parsers/mod.rs",
+   "clap-v3-utils/src/keygen/mod.rs",
+   "rpc-client-nonce-utils/src/nonblocking/mod.rs",
+   "accounts-db/benches/utils/mod.rs",
+   "accounts-db/src/split_file/mod.rs",
+   "tpu-client/src/nonblocking/mod.rs",
+   "fs/src/io_uring/mod.rs",
+   "client/src/nonblocking/mod.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    132
+   ]
+  ]
+ },
+ "commands/authorized_voter/mod.rs": {
+  "status": "moved",
+  "new": [
+   "transaction-status/src/parse_token/extension/mod.rs",
+   "quic-client/src/nonblocking/mod.rs",
+   "core/src/banking_stage/transaction_scheduler/mod.rs",
+   "core/src/block_creation_loop/rewards/mod.rs",
+   "core/src/repair/mod.rs",
+   "validator/src/commands/mod.rs",
+   "validator/src/commands/wait_for_restart_window/mod.rs",
+   "validator/src/commands/blockstore/mod.rs",
+   "validator/src/commands/monitor/mod.rs",
+   "validator/src/commands/authorized_voter/mod.rs",
+   "validator/src/commands/plugin/mod.rs",
+   "validator/src/commands/set_public_address/mod.rs",
+   "validator/src/commands/set_identity/mod.rs",
+   "validator/src/commands/repair_whitelist/mod.rs",
+   "validator/src/commands/staked_nodes_overrides/mod.rs",
+   "validator/src/commands/contact_info/mod.rs",
+   "validator/src/commands/exit/mod.rs",
+   "validator/src/commands/repair_shred_from_peer/mod.rs",
+   "validator/src/commands/run/mod.rs",
+   "validator/src/commands/manage_block_production/mod.rs",
+   "validator/src/commands/set_log_filter/mod.rs",
+   "program-runtime/src/program_cache/mod.rs",
+   "runtime/src/bank/builtins/mod.rs",
+   "runtime/src/bank/builtins/core_bpf_migration/mod.rs",
+   "runtime/src/bank/partitioned_epoch_rewards/mod.rs",
+   "runtime/src/inflation_rewards/mod.rs",
+   "xdp/tests/common/mod.rs",
+   "xdp/src/gre/mod.rs",
+   "pubsub-client/src/nonblocking/mod.rs",
+   "connection-cache/src/nonblocking/mod.rs",
+   "rpc-client/src/nonblocking/mod.rs",
+   "svm/src/conformance/mod.rs",
+   "svm/src/conformance/txn/mod.rs",
+   "svm/src/conformance/instr/mod.rs",
+   "streamer/src/nonblocking/mod.rs",
+   "programs/vote/tests/common/mod.rs",
+   "programs/vote/src/vote_state/mod.rs",
+   "programs/bpf_loader/tests/common/mod.rs",
+   "clap-v3-utils/src/input_parsers/mod.rs",
+   "clap-v3-utils/src/keygen/mod.rs",
+   "rpc-client-nonce-utils/src/nonblocking/mod.rs",
+   "accounts-db/benches/utils/mod.rs",
+   "accounts-db/src/split_file/mod.rs",
+   "tpu-client/src/nonblocking/mod.rs",
+   "fs/src/io_uring/mod.rs",
+   "client/src/nonblocking/mod.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    133
+   ]
+  ]
+ },
+ "commands/plugin/mod.rs": {
+  "status": "moved",
+  "new": [
+   "transaction-status/src/parse_token/extension/mod.rs",
+   "quic-client/src/nonblocking/mod.rs",
+   "core/src/banking_stage/transaction_scheduler/mod.rs",
+   "core/src/block_creation_loop/rewards/mod.rs",
+   "core/src/repair/mod.rs",
+   "validator/src/commands/mod.rs",
+   "validator/src/commands/wait_for_restart_window/mod.rs",
+   "validator/src/commands/blockstore/mod.rs",
+   "validator/src/commands/monitor/mod.rs",
+   "validator/src/commands/authorized_voter/mod.rs",
+   "validator/src/commands/plugin/mod.rs",
+   "validator/src/commands/set_public_address/mod.rs",
+   "validator/src/commands/set_identity/mod.rs",
+   "validator/src/commands/repair_whitelist/mod.rs",
+   "validator/src/commands/staked_nodes_overrides/mod.rs",
+   "validator/src/commands/contact_info/mod.rs",
+   "validator/src/commands/exit/mod.rs",
+   "validator/src/commands/repair_shred_from_peer/mod.rs",
+   "validator/src/commands/run/mod.rs",
+   "validator/src/commands/manage_block_production/mod.rs",
+   "validator/src/commands/set_log_filter/mod.rs",
+   "program-runtime/src/program_cache/mod.rs",
+   "runtime/src/bank/builtins/mod.rs",
+   "runtime/src/bank/builtins/core_bpf_migration/mod.rs",
+   "runtime/src/bank/partitioned_epoch_rewards/mod.rs",
+   "runtime/src/inflation_rewards/mod.rs",
+   "xdp/tests/common/mod.rs",
+   "xdp/src/gre/mod.rs",
+   "pubsub-client/src/nonblocking/mod.rs",
+   "connection-cache/src/nonblocking/mod.rs",
+   "rpc-client/src/nonblocking/mod.rs",
+   "svm/src/conformance/mod.rs",
+   "svm/src/conformance/txn/mod.rs",
+   "svm/src/conformance/instr/mod.rs",
+   "streamer/src/nonblocking/mod.rs",
+   "programs/vote/tests/common/mod.rs",
+   "programs/vote/src/vote_state/mod.rs",
+   "programs/bpf_loader/tests/common/mod.rs",
+   "clap-v3-utils/src/input_parsers/mod.rs",
+   "clap-v3-utils/src/keygen/mod.rs",
+   "rpc-client-nonce-utils/src/nonblocking/mod.rs",
+   "accounts-db/benches/utils/mod.rs",
+   "accounts-db/src/split_file/mod.rs",
+   "tpu-client/src/nonblocking/mod.rs",
+   "fs/src/io_uring/mod.rs",
+   "client/src/nonblocking/mod.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    134
+   ]
+  ]
+ },
+ "commands/staked_nodes_overrides/mod.rs": {
+  "status": "moved",
+  "new": [
+   "transaction-status/src/parse_token/extension/mod.rs",
+   "quic-client/src/nonblocking/mod.rs",
+   "core/src/banking_stage/transaction_scheduler/mod.rs",
+   "core/src/block_creation_loop/rewards/mod.rs",
+   "core/src/repair/mod.rs",
+   "validator/src/commands/mod.rs",
+   "validator/src/commands/wait_for_restart_window/mod.rs",
+   "validator/src/commands/blockstore/mod.rs",
+   "validator/src/commands/monitor/mod.rs",
+   "validator/src/commands/authorized_voter/mod.rs",
+   "validator/src/commands/plugin/mod.rs",
+   "validator/src/commands/set_public_address/mod.rs",
+   "validator/src/commands/set_identity/mod.rs",
+   "validator/src/commands/repair_whitelist/mod.rs",
+   "validator/src/commands/staked_nodes_overrides/mod.rs",
+   "validator/src/commands/contact_info/mod.rs",
+   "validator/src/commands/exit/mod.rs",
+   "validator/src/commands/repair_shred_from_peer/mod.rs",
+   "validator/src/commands/run/mod.rs",
+   "validator/src/commands/manage_block_production/mod.rs",
+   "validator/src/commands/set_log_filter/mod.rs",
+   "program-runtime/src/program_cache/mod.rs",
+   "runtime/src/bank/builtins/mod.rs",
+   "runtime/src/bank/builtins/core_bpf_migration/mod.rs",
+   "runtime/src/bank/partitioned_epoch_rewards/mod.rs",
+   "runtime/src/inflation_rewards/mod.rs",
+   "xdp/tests/common/mod.rs",
+   "xdp/src/gre/mod.rs",
+   "pubsub-client/src/nonblocking/mod.rs",
+   "connection-cache/src/nonblocking/mod.rs",
+   "rpc-client/src/nonblocking/mod.rs",
+   "svm/src/conformance/mod.rs",
+   "svm/src/conformance/txn/mod.rs",
+   "svm/src/conformance/instr/mod.rs",
+   "streamer/src/nonblocking/mod.rs",
+   "programs/vote/tests/common/mod.rs",
+   "programs/vote/src/vote_state/mod.rs",
+   "programs/bpf_loader/tests/common/mod.rs",
+   "clap-v3-utils/src/input_parsers/mod.rs",
+   "clap-v3-utils/src/keygen/mod.rs",
+   "rpc-client-nonce-utils/src/nonblocking/mod.rs",
+   "accounts-db/benches/utils/mod.rs",
+   "accounts-db/src/split_file/mod.rs",
+   "tpu-client/src/nonblocking/mod.rs",
+   "fs/src/io_uring/mod.rs",
+   "client/src/nonblocking/mod.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    135
+   ]
+  ]
+ },
+ "commands/wait_for_restart_window/mod.rs": {
+  "status": "moved",
+  "new": [
+   "transaction-status/src/parse_token/extension/mod.rs",
+   "quic-client/src/nonblocking/mod.rs",
+   "core/src/banking_stage/transaction_scheduler/mod.rs",
+   "core/src/block_creation_loop/rewards/mod.rs",
+   "core/src/repair/mod.rs",
+   "validator/src/commands/mod.rs",
+   "validator/src/commands/wait_for_restart_window/mod.rs",
+   "validator/src/commands/blockstore/mod.rs",
+   "validator/src/commands/monitor/mod.rs",
+   "validator/src/commands/authorized_voter/mod.rs",
+   "validator/src/commands/plugin/mod.rs",
+   "validator/src/commands/set_public_address/mod.rs",
+   "validator/src/commands/set_identity/mod.rs",
+   "validator/src/commands/repair_whitelist/mod.rs",
+   "validator/src/commands/staked_nodes_overrides/mod.rs",
+   "validator/src/commands/contact_info/mod.rs",
+   "validator/src/commands/exit/mod.rs",
+   "validator/src/commands/repair_shred_from_peer/mod.rs",
+   "validator/src/commands/run/mod.rs",
+   "validator/src/commands/manage_block_production/mod.rs",
+   "validator/src/commands/set_log_filter/mod.rs",
+   "program-runtime/src/program_cache/mod.rs",
+   "runtime/src/bank/builtins/mod.rs",
+   "runtime/src/bank/builtins/core_bpf_migration/mod.rs",
+   "runtime/src/bank/partitioned_epoch_rewards/mod.rs",
+   "runtime/src/inflation_rewards/mod.rs",
+   "xdp/tests/common/mod.rs",
+   "xdp/src/gre/mod.rs",
+   "pubsub-client/src/nonblocking/mod.rs",
+   "connection-cache/src/nonblocking/mod.rs",
+   "rpc-client/src/nonblocking/mod.rs",
+   "svm/src/conformance/mod.rs",
+   "svm/src/conformance/txn/mod.rs",
+   "svm/src/conformance/instr/mod.rs",
+   "streamer/src/nonblocking/mod.rs",
+   "programs/vote/tests/common/mod.rs",
+   "programs/vote/src/vote_state/mod.rs",
+   "programs/bpf_loader/tests/common/mod.rs",
+   "clap-v3-utils/src/input_parsers/mod.rs",
+   "clap-v3-utils/src/keygen/mod.rs",
+   "rpc-client-nonce-utils/src/nonblocking/mod.rs",
+   "accounts-db/benches/utils/mod.rs",
+   "accounts-db/src/split_file/mod.rs",
+   "tpu-client/src/nonblocking/mod.rs",
+   "fs/src/io_uring/mod.rs",
+   "client/src/nonblocking/mod.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    136
+   ]
+  ]
+ },
+ "commands/repair_shred_from_peer/mod.rs": {
+  "status": "moved",
+  "new": [
+   "transaction-status/src/parse_token/extension/mod.rs",
+   "quic-client/src/nonblocking/mod.rs",
+   "core/src/banking_stage/transaction_scheduler/mod.rs",
+   "core/src/block_creation_loop/rewards/mod.rs",
+   "core/src/repair/mod.rs",
+   "validator/src/commands/mod.rs",
+   "validator/src/commands/wait_for_restart_window/mod.rs",
+   "validator/src/commands/blockstore/mod.rs",
+   "validator/src/commands/monitor/mod.rs",
+   "validator/src/commands/authorized_voter/mod.rs",
+   "validator/src/commands/plugin/mod.rs",
+   "validator/src/commands/set_public_address/mod.rs",
+   "validator/src/commands/set_identity/mod.rs",
+   "validator/src/commands/repair_whitelist/mod.rs",
+   "validator/src/commands/staked_nodes_overrides/mod.rs",
+   "validator/src/commands/contact_info/mod.rs",
+   "validator/src/commands/exit/mod.rs",
+   "validator/src/commands/repair_shred_from_peer/mod.rs",
+   "validator/src/commands/run/mod.rs",
+   "validator/src/commands/manage_block_production/mod.rs",
+   "validator/src/commands/set_log_filter/mod.rs",
+   "program-runtime/src/program_cache/mod.rs",
+   "runtime/src/bank/builtins/mod.rs",
+   "runtime/src/bank/builtins/core_bpf_migration/mod.rs",
+   "runtime/src/bank/partitioned_epoch_rewards/mod.rs",
+   "runtime/src/inflation_rewards/mod.rs",
+   "xdp/tests/common/mod.rs",
+   "xdp/src/gre/mod.rs",
+   "pubsub-client/src/nonblocking/mod.rs",
+   "connection-cache/src/nonblocking/mod.rs",
+   "rpc-client/src/nonblocking/mod.rs",
+   "svm/src/conformance/mod.rs",
+   "svm/src/conformance/txn/mod.rs",
+   "svm/src/conformance/instr/mod.rs",
+   "streamer/src/nonblocking/mod.rs",
+   "programs/vote/tests/common/mod.rs",
+   "programs/vote/src/vote_state/mod.rs",
+   "programs/bpf_loader/tests/common/mod.rs",
+   "clap-v3-utils/src/input_parsers/mod.rs",
+   "clap-v3-utils/src/keygen/mod.rs",
+   "rpc-client-nonce-utils/src/nonblocking/mod.rs",
+   "accounts-db/benches/utils/mod.rs",
+   "accounts-db/src/split_file/mod.rs",
+   "tpu-client/src/nonblocking/mod.rs",
+   "fs/src/io_uring/mod.rs",
+   "client/src/nonblocking/mod.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    137
+   ]
+  ]
+ },
+ "commands/repair_whitelist/mod.rs": {
+  "status": "moved",
+  "new": [
+   "transaction-status/src/parse_token/extension/mod.rs",
+   "quic-client/src/nonblocking/mod.rs",
+   "core/src/banking_stage/transaction_scheduler/mod.rs",
+   "core/src/block_creation_loop/rewards/mod.rs",
+   "core/src/repair/mod.rs",
+   "validator/src/commands/mod.rs",
+   "validator/src/commands/wait_for_restart_window/mod.rs",
+   "validator/src/commands/blockstore/mod.rs",
+   "validator/src/commands/monitor/mod.rs",
+   "validator/src/commands/authorized_voter/mod.rs",
+   "validator/src/commands/plugin/mod.rs",
+   "validator/src/commands/set_public_address/mod.rs",
+   "validator/src/commands/set_identity/mod.rs",
+   "validator/src/commands/repair_whitelist/mod.rs",
+   "validator/src/commands/staked_nodes_overrides/mod.rs",
+   "validator/src/commands/contact_info/mod.rs",
+   "validator/src/commands/exit/mod.rs",
+   "validator/src/commands/repair_shred_from_peer/mod.rs",
+   "validator/src/commands/run/mod.rs",
+   "validator/src/commands/manage_block_production/mod.rs",
+   "validator/src/commands/set_log_filter/mod.rs",
+   "program-runtime/src/program_cache/mod.rs",
+   "runtime/src/bank/builtins/mod.rs",
+   "runtime/src/bank/builtins/core_bpf_migration/mod.rs",
+   "runtime/src/bank/partitioned_epoch_rewards/mod.rs",
+   "runtime/src/inflation_rewards/mod.rs",
+   "xdp/tests/common/mod.rs",
+   "xdp/src/gre/mod.rs",
+   "pubsub-client/src/nonblocking/mod.rs",
+   "connection-cache/src/nonblocking/mod.rs",
+   "rpc-client/src/nonblocking/mod.rs",
+   "svm/src/conformance/mod.rs",
+   "svm/src/conformance/txn/mod.rs",
+   "svm/src/conformance/instr/mod.rs",
+   "streamer/src/nonblocking/mod.rs",
+   "programs/vote/tests/common/mod.rs",
+   "programs/vote/src/vote_state/mod.rs",
+   "programs/bpf_loader/tests/common/mod.rs",
+   "clap-v3-utils/src/input_parsers/mod.rs",
+   "clap-v3-utils/src/keygen/mod.rs",
+   "rpc-client-nonce-utils/src/nonblocking/mod.rs",
+   "accounts-db/benches/utils/mod.rs",
+   "accounts-db/src/split_file/mod.rs",
+   "tpu-client/src/nonblocking/mod.rs",
+   "fs/src/io_uring/mod.rs",
+   "client/src/nonblocking/mod.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    138
+   ]
+  ]
+ },
+ "commands/set_public_address/mod.rs": {
+  "status": "moved",
+  "new": [
+   "transaction-status/src/parse_token/extension/mod.rs",
+   "quic-client/src/nonblocking/mod.rs",
+   "core/src/banking_stage/transaction_scheduler/mod.rs",
+   "core/src/block_creation_loop/rewards/mod.rs",
+   "core/src/repair/mod.rs",
+   "validator/src/commands/mod.rs",
+   "validator/src/commands/wait_for_restart_window/mod.rs",
+   "validator/src/commands/blockstore/mod.rs",
+   "validator/src/commands/monitor/mod.rs",
+   "validator/src/commands/authorized_voter/mod.rs",
+   "validator/src/commands/plugin/mod.rs",
+   "validator/src/commands/set_public_address/mod.rs",
+   "validator/src/commands/set_identity/mod.rs",
+   "validator/src/commands/repair_whitelist/mod.rs",
+   "validator/src/commands/staked_nodes_overrides/mod.rs",
+   "validator/src/commands/contact_info/mod.rs",
+   "validator/src/commands/exit/mod.rs",
+   "validator/src/commands/repair_shred_from_peer/mod.rs",
+   "validator/src/commands/run/mod.rs",
+   "validator/src/commands/manage_block_production/mod.rs",
+   "validator/src/commands/set_log_filter/mod.rs",
+   "program-runtime/src/program_cache/mod.rs",
+   "runtime/src/bank/builtins/mod.rs",
+   "runtime/src/bank/builtins/core_bpf_migration/mod.rs",
+   "runtime/src/bank/partitioned_epoch_rewards/mod.rs",
+   "runtime/src/inflation_rewards/mod.rs",
+   "xdp/tests/common/mod.rs",
+   "xdp/src/gre/mod.rs",
+   "pubsub-client/src/nonblocking/mod.rs",
+   "connection-cache/src/nonblocking/mod.rs",
+   "rpc-client/src/nonblocking/mod.rs",
+   "svm/src/conformance/mod.rs",
+   "svm/src/conformance/txn/mod.rs",
+   "svm/src/conformance/instr/mod.rs",
+   "streamer/src/nonblocking/mod.rs",
+   "programs/vote/tests/common/mod.rs",
+   "programs/vote/src/vote_state/mod.rs",
+   "programs/bpf_loader/tests/common/mod.rs",
+   "clap-v3-utils/src/input_parsers/mod.rs",
+   "clap-v3-utils/src/keygen/mod.rs",
+   "rpc-client-nonce-utils/src/nonblocking/mod.rs",
+   "accounts-db/benches/utils/mod.rs",
+   "accounts-db/src/split_file/mod.rs",
+   "tpu-client/src/nonblocking/mod.rs",
+   "fs/src/io_uring/mod.rs",
+   "client/src/nonblocking/mod.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    139
+   ]
+  ]
+ },
+ "commands/manage_block_production/mod.rs": {
+  "status": "moved",
+  "new": [
+   "transaction-status/src/parse_token/extension/mod.rs",
+   "quic-client/src/nonblocking/mod.rs",
+   "core/src/banking_stage/transaction_scheduler/mod.rs",
+   "core/src/block_creation_loop/rewards/mod.rs",
+   "core/src/repair/mod.rs",
+   "validator/src/commands/mod.rs",
+   "validator/src/commands/wait_for_restart_window/mod.rs",
+   "validator/src/commands/blockstore/mod.rs",
+   "validator/src/commands/monitor/mod.rs",
+   "validator/src/commands/authorized_voter/mod.rs",
+   "validator/src/commands/plugin/mod.rs",
+   "validator/src/commands/set_public_address/mod.rs",
+   "validator/src/commands/set_identity/mod.rs",
+   "validator/src/commands/repair_whitelist/mod.rs",
+   "validator/src/commands/staked_nodes_overrides/mod.rs",
+   "validator/src/commands/contact_info/mod.rs",
+   "validator/src/commands/exit/mod.rs",
+   "validator/src/commands/repair_shred_from_peer/mod.rs",
+   "validator/src/commands/run/mod.rs",
+   "validator/src/commands/manage_block_production/mod.rs",
+   "validator/src/commands/set_log_filter/mod.rs",
+   "program-runtime/src/program_cache/mod.rs",
+   "runtime/src/bank/builtins/mod.rs",
+   "runtime/src/bank/builtins/core_bpf_migration/mod.rs",
+   "runtime/src/bank/partitioned_epoch_rewards/mod.rs",
+   "runtime/src/inflation_rewards/mod.rs",
+   "xdp/tests/common/mod.rs",
+   "xdp/src/gre/mod.rs",
+   "pubsub-client/src/nonblocking/mod.rs",
+   "connection-cache/src/nonblocking/mod.rs",
+   "rpc-client/src/nonblocking/mod.rs",
+   "svm/src/conformance/mod.rs",
+   "svm/src/conformance/txn/mod.rs",
+   "svm/src/conformance/instr/mod.rs",
+   "streamer/src/nonblocking/mod.rs",
+   "programs/vote/tests/common/mod.rs",
+   "programs/vote/src/vote_state/mod.rs",
+   "programs/bpf_loader/tests/common/mod.rs",
+   "clap-v3-utils/src/input_parsers/mod.rs",
+   "clap-v3-utils/src/keygen/mod.rs",
+   "rpc-client-nonce-utils/src/nonblocking/mod.rs",
+   "accounts-db/benches/utils/mod.rs",
+   "accounts-db/src/split_file/mod.rs",
+   "tpu-client/src/nonblocking/mod.rs",
+   "fs/src/io_uring/mod.rs",
+   "client/src/nonblocking/mod.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    140
+   ]
+  ]
+ },
+ "commands/blockstore/mod.rs": {
+  "status": "moved",
+  "new": [
+   "transaction-status/src/parse_token/extension/mod.rs",
+   "quic-client/src/nonblocking/mod.rs",
+   "core/src/banking_stage/transaction_scheduler/mod.rs",
+   "core/src/block_creation_loop/rewards/mod.rs",
+   "core/src/repair/mod.rs",
+   "validator/src/commands/mod.rs",
+   "validator/src/commands/wait_for_restart_window/mod.rs",
+   "validator/src/commands/blockstore/mod.rs",
+   "validator/src/commands/monitor/mod.rs",
+   "validator/src/commands/authorized_voter/mod.rs",
+   "validator/src/commands/plugin/mod.rs",
+   "validator/src/commands/set_public_address/mod.rs",
+   "validator/src/commands/set_identity/mod.rs",
+   "validator/src/commands/repair_whitelist/mod.rs",
+   "validator/src/commands/staked_nodes_overrides/mod.rs",
+   "validator/src/commands/contact_info/mod.rs",
+   "validator/src/commands/exit/mod.rs",
+   "validator/src/commands/repair_shred_from_peer/mod.rs",
+   "validator/src/commands/run/mod.rs",
+   "validator/src/commands/manage_block_production/mod.rs",
+   "validator/src/commands/set_log_filter/mod.rs",
+   "program-runtime/src/program_cache/mod.rs",
+   "runtime/src/bank/builtins/mod.rs",
+   "runtime/src/bank/builtins/core_bpf_migration/mod.rs",
+   "runtime/src/bank/partitioned_epoch_rewards/mod.rs",
+   "runtime/src/inflation_rewards/mod.rs",
+   "xdp/tests/common/mod.rs",
+   "xdp/src/gre/mod.rs",
+   "pubsub-client/src/nonblocking/mod.rs",
+   "connection-cache/src/nonblocking/mod.rs",
+   "rpc-client/src/nonblocking/mod.rs",
+   "svm/src/conformance/mod.rs",
+   "svm/src/conformance/txn/mod.rs",
+   "svm/src/conformance/instr/mod.rs",
+   "streamer/src/nonblocking/mod.rs",
+   "programs/vote/tests/common/mod.rs",
+   "programs/vote/src/vote_state/mod.rs",
+   "programs/bpf_loader/tests/common/mod.rs",
+   "clap-v3-utils/src/input_parsers/mod.rs",
+   "clap-v3-utils/src/keygen/mod.rs",
+   "rpc-client-nonce-utils/src/nonblocking/mod.rs",
+   "accounts-db/benches/utils/mod.rs",
+   "accounts-db/src/split_file/mod.rs",
+   "tpu-client/src/nonblocking/mod.rs",
+   "fs/src/io_uring/mod.rs",
+   "client/src/nonblocking/mod.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    141
+   ]
+  ]
+ },
+ "gossip/src/protocol.rs": {
+  "status": "exact",
+  "new": [
+   "gossip/src/protocol.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    599
+   ],
+   [
+    "04-API命令事件与接口契约.md",
+    744
+   ],
+   [
+    "17-Gossip集群发现.md",
+    526
+   ]
+  ]
+ },
+ "gossip/src/crds_data.rs": {
+  "status": "exact",
+  "new": [
+   "gossip/src/crds_data.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    625
+   ]
+  ]
+ },
+ "votor-messages/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "votor-messages/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    681
+   ]
+  ]
+ },
+ "exit/mod.rs": {
+  "status": "moved",
+  "new": [
+   "transaction-status/src/parse_token/extension/mod.rs",
+   "quic-client/src/nonblocking/mod.rs",
+   "core/src/banking_stage/transaction_scheduler/mod.rs",
+   "core/src/block_creation_loop/rewards/mod.rs",
+   "core/src/repair/mod.rs",
+   "validator/src/commands/mod.rs",
+   "validator/src/commands/wait_for_restart_window/mod.rs",
+   "validator/src/commands/blockstore/mod.rs",
+   "validator/src/commands/monitor/mod.rs",
+   "validator/src/commands/authorized_voter/mod.rs",
+   "validator/src/commands/plugin/mod.rs",
+   "validator/src/commands/set_public_address/mod.rs",
+   "validator/src/commands/set_identity/mod.rs",
+   "validator/src/commands/repair_whitelist/mod.rs",
+   "validator/src/commands/staked_nodes_overrides/mod.rs",
+   "validator/src/commands/contact_info/mod.rs",
+   "validator/src/commands/exit/mod.rs",
+   "validator/src/commands/repair_shred_from_peer/mod.rs",
+   "validator/src/commands/run/mod.rs",
+   "validator/src/commands/manage_block_production/mod.rs",
+   "validator/src/commands/set_log_filter/mod.rs",
+   "program-runtime/src/program_cache/mod.rs",
+   "runtime/src/bank/builtins/mod.rs",
+   "runtime/src/bank/builtins/core_bpf_migration/mod.rs",
+   "runtime/src/bank/partitioned_epoch_rewards/mod.rs",
+   "runtime/src/inflation_rewards/mod.rs",
+   "xdp/tests/common/mod.rs",
+   "xdp/src/gre/mod.rs",
+   "pubsub-client/src/nonblocking/mod.rs",
+   "connection-cache/src/nonblocking/mod.rs",
+   "rpc-client/src/nonblocking/mod.rs",
+   "svm/src/conformance/mod.rs",
+   "svm/src/conformance/txn/mod.rs",
+   "svm/src/conformance/instr/mod.rs",
+   "streamer/src/nonblocking/mod.rs",
+   "programs/vote/tests/common/mod.rs",
+   "programs/vote/src/vote_state/mod.rs",
+   "programs/bpf_loader/tests/common/mod.rs",
+   "clap-v3-utils/src/input_parsers/mod.rs",
+   "clap-v3-utils/src/keygen/mod.rs",
+   "rpc-client-nonce-utils/src/nonblocking/mod.rs",
+   "accounts-db/benches/utils/mod.rs",
+   "accounts-db/src/split_file/mod.rs",
+   "tpu-client/src/nonblocking/mod.rs",
+   "fs/src/io_uring/mod.rs",
+   "client/src/nonblocking/mod.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "04-API命令事件与接口契约.md",
+    739
+   ]
+  ]
+ },
+ "core/src/banking_stage.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/banking_stage.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "05-核心业务流程与调用链.md",
+    108
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    179
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    7
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    83
+   ],
+   [
+    "15-PoH与出块.md",
+    7
+   ],
+   [
+    "15-PoH与出块.md",
+    255
+   ],
+   [
+    "21-Runtime与Bank.md",
+    352
+   ]
+  ]
+ },
+ "core/src/consensus/fork_choice.rs": {
+  "status": "renamed",
+  "new": [
+   "bls-sigverify/src/rank_map_cache.rs",
+   "program-runtime/src/program_cache/fork_graph.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "05-核心业务流程与调用链.md",
+    282
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    558
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    33
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1100
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1125
+   ]
+  ]
+ },
+ "blockstore/column.rs": {
+  "status": "moved",
+  "new": [
+   "ledger/src/blockstore/column.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "06-数据模型持久化与状态机.md",
+    7
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    7
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    164
+   ]
+  ]
+ },
+ "replay_stage/dead_slots.rs": {
+  "status": "moved",
+  "new": [
+   "core/src/replay_stage/dead_slots.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "06-数据模型持久化与状态机.md",
+    7
+   ],
+   [
+    "06-数据模型持久化与状态机.md",
+    421
+   ]
+  ]
+ },
+ "core/src/replay_stage.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/replay_stage.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "06-数据模型持久化与状态机.md",
+    130
+   ],
+   [
+    "06-数据模型持久化与状态机.md",
+    421
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    183
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    7
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    148
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    841
+   ],
+   [
+    "15-PoH与出块.md",
+    7
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    7
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    30
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1133
+   ],
+   [
+    "21-Runtime与Bank.md",
+    767
+   ],
+   [
+    "21-Runtime与Bank.md",
+    769
+   ],
+   [
+    "21-Runtime与Bank.md",
+    771
+   ]
+  ]
+ },
+ "core/src/replay_stage/dead_slots.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/replay_stage/dead_slots.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "06-数据模型持久化与状态机.md",
+    171
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    149
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    842
+   ]
+  ]
+ },
+ "ledger/src/blockstore/column.rs": {
+  "status": "exact",
+  "new": [
+   "ledger/src/blockstore/column.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "06-数据模型持久化与状态机.md",
+    186
+   ],
+   [
+    "06-数据模型持久化与状态机.md",
+    422
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    224
+   ]
+  ]
+ },
+ "snapshots/src/paths.rs": {
+  "status": "exact",
+  "new": [
+   "snapshots/src/paths.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "06-数据模型持久化与状态机.md",
+    232
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    7
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    493
+   ]
+  ]
+ },
+ "runtime/src/bank/tests.rs": {
+  "status": "exact",
+  "new": [
+   "runtime/src/bank/tests.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "06-数据模型持久化与状态机.md",
+    291
+   ],
+   [
+    "06-数据模型持久化与状态机.md",
+    404
+   ],
+   [
+    "21-Runtime与Bank.md",
+    933
+   ]
+  ]
+ },
+ "ledger/src/bank_forks_utils.rs": {
+  "status": "exact",
+  "new": [
+   "ledger/src/bank_forks_utils.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "06-数据模型持久化与状态机.md",
+    336
+   ],
+   [
+    "06-数据模型持久化与状态机.md",
+    423
+   ],
+   [
+    "24-快照与启动引导.md",
+    287
+   ],
+   [
+    "24-快照与启动引导.md",
+    405
+   ],
+   [
+    "24-快照与启动引导.md",
+    418
+   ]
+  ]
+ },
+ "ledger/src/blockstore/tests.rs": {
+  "status": "exact",
+  "new": [
+   "ledger/src/blockstore/tests.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "06-数据模型持久化与状态机.md",
+    406
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    8
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    799
+   ]
+  ]
+ },
+ "core/src/replay_stage/tests.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/replay_stage/tests.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "06-数据模型持久化与状态机.md",
+    407
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    733
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    843
+   ]
+  ]
+ },
+ "snapshots/src/snapshot_config.rs": {
+  "status": "exact",
+  "new": [
+   "snapshots/src/snapshot_config.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "06-数据模型持久化与状态机.md",
+    409
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    116
+   ],
+   [
+    "24-快照与启动引导.md",
+    403
+   ],
+   [
+    "24-快照与启动引导.md",
+    416
+   ]
+  ]
+ },
+ "core/src/consensus/tower_storage.rs": {
+  "status": "renamed",
+  "new": [
+   "entry/src/recorder_message.rs",
+   "programs/bpf_loader/tests/write.rs",
+   "validator/src/commands/run/storage.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "06-数据模型持久化与状态机.md",
+    410
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    7
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    187
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1122
+   ]
+  ]
+ },
+ "validator/src/cli/thread_args.rs": {
+  "status": "exact",
+  "new": [
+   "validator/src/cli/thread_args.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "07-配置体系与环境依赖.md",
+    7
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    110
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    612
+   ]
+  ]
+ },
+ "validator/src/commands/run/args.rs": {
+  "status": "exact",
+  "new": [
+   "validator/src/commands/run/args.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "07-配置体系与环境依赖.md",
+    7
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    111
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    611
+   ]
+  ]
+ },
+ "accounts-db/src/utils.rs": {
+  "status": "exact",
+  "new": [
+   "accounts-db/src/utils.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "07-配置体系与环境依赖.md",
+    7
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    615
+   ]
+  ]
+ },
+ "validator/tests/cli.rs": {
+  "status": "exact",
+  "new": [
+   "validator/tests/cli.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "07-配置体系与环境依赖.md",
+    37
+   ],
+   [
+    "07-配置体系与环境依赖.md",
+    597
+   ]
+  ]
+ },
+ "commands/run/args.rs": {
+  "status": "moved",
+  "new": [
+   "validator/src/commands/run/args.rs",
+   "stake-accounts/src/args.rs",
+   "ledger-tool/src/args.rs",
+   "tokens/src/args.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "07-配置体系与环境依赖.md",
+    595
+   ]
+  ]
+ },
+ "poh/src/record_channels.rs": {
+  "status": "exact",
+  "new": [
+   "poh/src/record_channels.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "08-并发可靠性安全与可观测性.md",
+    7
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    123
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    293
+   ],
+   [
+    "15-PoH与出块.md",
+    209
+   ],
+   [
+    "15-PoH与出块.md",
+    790
+   ],
+   [
+    "15-PoH与出块.md",
+    905
+   ]
+  ]
+ },
+ "validator/src/commands/exit/mod.rs": {
+  "status": "exact",
+  "new": [
+   "validator/src/commands/exit/mod.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "08-并发可靠性安全与可观测性.md",
+    108
+   ]
+  ]
+ },
+ "metrics/src/metrics.rs": {
+  "status": "exact",
+  "new": [
+   "metrics/src/metrics.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "08-并发可靠性安全与可观测性.md",
+    139
+   ]
+  ]
+ },
+ "net-utils/src/ip_echo_server.rs": {
+  "status": "exact",
+  "new": [
+   "net-utils/src/ip_echo_server.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "08-并发可靠性安全与可观测性.md",
+    142
+   ]
+  ]
+ },
+ "turbine/src/sigverify_shreds.rs": {
+  "status": "exact",
+  "new": [
+   "turbine/src/sigverify_shreds.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "08-并发可靠性安全与可观测性.md",
+    187
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    7
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    139
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    834
+   ]
+  ]
+ },
+ "votor/src/event_handler.rs": {
+  "status": "exact",
+  "new": [
+   "votor/src/event_handler.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "08-并发可靠性安全与可观测性.md",
+    206
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    478
+   ]
+  ]
+ },
+ "streamer/src/streamer.rs": {
+  "status": "exact",
+  "new": [
+   "streamer/src/streamer.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "08-并发可靠性安全与可观测性.md",
+    241
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    444
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    500
+   ]
+  ]
+ },
+ "streamer/src/evicting_sender.rs": {
+  "status": "exact",
+  "new": [
+   "streamer/src/evicting_sender.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "08-并发可靠性安全与可观测性.md",
+    269
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    489
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    7
+   ]
+  ]
+ },
+ "streamer/src/nonblocking/qos.rs": {
+  "status": "exact",
+  "new": [
+   "streamer/src/nonblocking/qos.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "08-并发可靠性安全与可观测性.md",
+    304
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    488
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    100
+   ]
+  ]
+ },
+ "nonblocking/swqos.rs": {
+  "status": "moved",
+  "new": [
+   "streamer/examples/swqos.rs",
+   "streamer/src/nonblocking/swqos.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "08-并发可靠性安全与可观测性.md",
+    308
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    501
+   ]
+  ]
+ },
+ "nonblocking/simple_qos.rs": {
+  "status": "renamed",
+  "new": [
+   "accounts-db/src/split_file/utils.rs",
+   "memory/src/page_options.rs",
+   "programs/bpf_loader/tests/close.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "08-并发可靠性安全与可观测性.md",
+    309
+   ]
+  ]
+ },
+ "streamer/src/quic.rs": {
+  "status": "exact",
+  "new": [
+   "streamer/src/quic.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "08-并发可靠性安全与可观测性.md",
+    315
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    501
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    7
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    304
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    668
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    669
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    1024
+   ]
+  ]
+ },
+ "xdp/src/transmitter.rs": {
+  "status": "exact",
+  "new": [
+   "xdp/src/transmitter.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "08-并发可靠性安全与可观测性.md",
+    353
+   ]
+  ]
+ },
+ "validator/src/commands/repair_whitelist/mod.rs": {
+  "status": "exact",
+  "new": [
+   "validator/src/commands/repair_whitelist/mod.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "08-并发可靠性安全与可观测性.md",
+    367
+   ]
+  ]
+ },
+ "metrics/src/datapoint.rs": {
+  "status": "exact",
+  "new": [
+   "metrics/src/datapoint.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "08-并发可靠性安全与可观测性.md",
+    393
+   ],
+   [
+    "08-并发可靠性安全与可观测性.md",
+    491
+   ]
+  ]
+ },
+ "core/src/repair/serve_repair.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/repair/serve_repair.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "08-并发可靠性安全与可观测性.md",
+    503
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    143
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    837
+   ]
+  ]
+ },
+ "scripts/check-msrv.sh": {
+  "status": "exact",
+  "new": [
+   "scripts/check-msrv.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    16
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    128
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    179
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    302
+   ]
+  ]
+ },
+ "ci/test-checks.sh": {
+  "status": "exact",
+  "new": [
+   "ci/test-checks.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    17
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    34
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    171
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    303
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    337
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    27
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    218
+   ]
+  ]
+ },
+ "ci/stable/run-partition.sh": {
+  "status": "exact",
+  "new": [
+   "ci/stable/run-partition.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    17
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    35
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    193
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    304
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    337
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    39
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    237
+   ]
+  ]
+ },
+ ".github/workflows/release.yml": {
+  "status": "exact",
+  "new": [
+   ".github/workflows/release.yml"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    18
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    209
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    306
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    339
+   ]
+  ]
+ },
+ "ci/publish-tarball.sh": {
+  "status": "exact",
+  "new": [
+   "ci/publish-tarball.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    18
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    241
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    307
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    339
+   ]
+  ]
+ },
+ "net/net.sh": {
+  "status": "exact",
+  "new": [
+   "net/net.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    19
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    267
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    310
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    340
+   ]
+  ]
+ },
+ "ci/do-audit.sh": {
+  "status": "exact",
+  "new": [
+   "ci/do-audit.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    34
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    181
+   ]
+  ]
+ },
+ "ci/stable/run-local-cluster-partially.sh": {
+  "status": "exact",
+  "new": [
+   "ci/stable/run-local-cluster-partially.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    36
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    194
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    305
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    40
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    238
+   ]
+  ]
+ },
+ "ci/channel-info.sh": {
+  "status": "deleted",
+  "new": [],
+  "note": "file and symbol both gone",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    40
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    235
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    243
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    338
+   ]
+  ]
+ },
+ "scripts/create-release-tarball.sh": {
+  "status": "exact",
+  "new": [
+   "scripts/create-release-tarball.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    42
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    244
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    307
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    339
+   ]
+  ]
+ },
+ "ci/rust-version.sh": {
+  "status": "exact",
+  "new": [
+   "ci/rust-version.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    46
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    110
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    111
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    112
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    116
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    301
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    336
+   ]
+  ]
+ },
+ "ci/test.sh": {
+  "status": "exact",
+  "new": [
+   "ci/test.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    47
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    190
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    56
+   ]
+  ]
+ },
+ "ci/test-stable.sh": {
+  "status": "exact",
+  "new": [
+   "ci/test-stable.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    47
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    191
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    41
+   ]
+  ]
+ },
+ ".config/nextest.toml": {
+  "status": "exact",
+  "new": [
+   ".config/nextest.toml"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    96
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    159
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    337
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    7
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    33
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    34
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    55
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    288
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    217
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    224
+   ],
+   [
+    "README.md",
+    196
+   ]
+  ]
+ },
+ "scripts/coverage.sh": {
+  "status": "exact",
+  "new": [
+   "scripts/coverage.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    99
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    196
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    7
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    45
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    244
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    294
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    220
+   ],
+   [
+    "README.md",
+    196
+   ]
+  ]
+ },
+ "ci/test-xdp.sh": {
+  "status": "exact",
+  "new": [
+   "ci/test-xdp.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    146
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    201
+   ]
+  ]
+ },
+ "dev-bins/.config/nextest.toml": {
+  "status": "exact",
+  "new": [
+   "dev-bins/.config/nextest.toml"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    167
+   ]
+  ]
+ },
+ "scripts/cargo-for-all-lock-files.sh": {
+  "status": "exact",
+  "new": [
+   "scripts/cargo-for-all-lock-files.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    175
+   ]
+  ]
+ },
+ "scripts/check-dev-context-only-utils.sh": {
+  "status": "exact",
+  "new": [
+   "scripts/check-dev-context-only-utils.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    176
+   ]
+  ]
+ },
+ "scripts/cargo-clippy.sh": {
+  "status": "exact",
+  "new": [
+   "scripts/cargo-clippy.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    180
+   ]
+  ]
+ },
+ "ci/check-install-all.sh": {
+  "status": "exact",
+  "new": [
+   "ci/check-install-all.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    182
+   ]
+  ]
+ },
+ "ci/localnet-sanity.sh": {
+  "status": "exact",
+  "new": [
+   "ci/localnet-sanity.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    191
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    200
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    41
+   ]
+  ]
+ },
+ "ci/stable/run-all.sh": {
+  "status": "exact",
+  "new": [
+   "ci/stable/run-all.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    192
+   ]
+  ]
+ },
+ "ci/test-frozen-abi.sh": {
+  "status": "renamed",
+  "new": [
+   "ci/feature-check/test-feature-sbf.sh",
+   "ci/feature-check/test-feature-xtask.sh"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    195
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    25
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    224
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    245
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    294
+   ]
+  ]
+ },
+ "ci/test-coverage.sh": {
+  "status": "exact",
+  "new": [
+   "ci/test-coverage.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    196
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    220
+   ]
+  ]
+ },
+ "ci/test-shuttle.sh": {
+  "status": "exact",
+  "new": [
+   "ci/test-shuttle.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    197
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    23
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    196
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    294
+   ]
+  ]
+ },
+ "ci/test-miri.sh": {
+  "status": "exact",
+  "new": [
+   "ci/test-miri.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    198
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    198
+   ]
+  ]
+ },
+ "ci/nits.sh": {
+  "status": "exact",
+  "new": [
+   "ci/nits.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    199
+   ]
+  ]
+ },
+ ".github/workflows/cargo.yml": {
+  "status": "exact",
+  "new": [
+   ".github/workflows/cargo.yml"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    207
+   ]
+  ]
+ },
+ "scripts/spl-token-cli-version.sh": {
+  "status": "exact",
+  "new": [
+   "scripts/spl-token-cli-version.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    237
+   ]
+  ]
+ },
+ "scripts/cargo-build-sbf-version.sh": {
+  "status": "deleted",
+  "new": [],
+  "note": "file and symbol both gone",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    237
+   ]
+  ]
+ },
+ "ci/upload-github-release-asset.sh": {
+  "status": "exact",
+  "new": [
+   "ci/upload-github-release-asset.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    246
+   ]
+  ]
+ },
+ "install/agave-install-init.sh": {
+  "status": "exact",
+  "new": [
+   "install/agave-install-init.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    261
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    308
+   ]
+  ]
+ },
+ "ci/publish-installer.sh": {
+  "status": "renamed",
+  "new": [
+   "ci/xtask/src/commands/publish_installer.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    263
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    308
+   ]
+  ]
+ },
+ "net/README.md": {
+  "status": "exact",
+  "new": [
+   "net/README.md"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    267
+   ]
+  ]
+ },
+ "net/remote/remote-node.sh": {
+  "status": "exact",
+  "new": [
+   "net/remote/remote-node.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    278
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    310
+   ]
+  ]
+ },
+ "net/init-metrics.sh": {
+  "status": "exact",
+  "new": [
+   "net/init-metrics.sh"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    279
+   ]
+  ]
+ },
+ "watchtower/README.md": {
+  "status": "exact",
+  "new": [
+   "watchtower/README.md"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    285
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    340
+   ]
+  ]
+ },
+ "install/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "install/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "09-构建部署发布与运维.md",
+    309
+   ],
+   [
+    "09-构建部署发布与运维.md",
+    340
+   ]
+  ]
+ },
+ "validator/src/bin/solana-test-validator.rs": {
+  "status": "exact",
+  "new": [
+   "validator/src/bin/solana-test-validator.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "10-测试体系与质量保障.md",
+    21
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    120
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    151
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    291
+   ]
+  ]
+ },
+ "turbine/src/cluster_nodes.rs": {
+  "status": "exact",
+  "new": [
+   "turbine/src/cluster_nodes.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "10-测试体系与质量保障.md",
+    98
+   ],
+   [
+    "17-Gossip集群发现.md",
+    817
+   ],
+   [
+    "17-Gossip集群发现.md",
+    854
+   ]
+  ]
+ },
+ "turbine/src/broadcast_stage/standard_broadcast_run.rs": {
+  "status": "exact",
+  "new": [
+   "turbine/src/broadcast_stage/standard_broadcast_run.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "10-测试体系与质量保障.md",
+    99
+   ]
+  ]
+ },
+ "svm/src/transaction_processor.rs": {
+  "status": "exact",
+  "new": [
+   "svm/src/transaction_processor.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "10-测试体系与质量保障.md",
+    102
+   ],
+   [
+    "11-从零重新实现指南.md",
+    145
+   ],
+   [
+    "11-从零重新实现指南.md",
+    313
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    196
+   ],
+   [
+    "22-SVM程序执行.md",
+    36
+   ],
+   [
+    "22-SVM程序执行.md",
+    173
+   ],
+   [
+    "22-SVM程序执行.md",
+    949
+   ],
+   [
+    "22-SVM程序执行.md",
+    967
+   ]
+  ]
+ },
+ "gossip/tests/crds_gossip.rs": {
+  "status": "exact",
+  "new": [
+   "gossip/tests/crds_gossip.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "10-测试体系与质量保障.md",
+    115
+   ],
+   [
+    "17-Gossip集群发现.md",
+    187
+   ],
+   [
+    "17-Gossip集群发现.md",
+    903
+   ]
+  ]
+ },
+ "accounts-db/tests/accounts_db.rs": {
+  "status": "moved",
+  "new": [
+   "accounts-db/src/accounts_db.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "10-测试体系与质量保障.md",
+    116
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    474
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    805
+   ]
+  ]
+ },
+ "quic-client/tests/quic_client.rs": {
+  "status": "exact",
+  "new": [
+   "quic-client/tests/quic_client.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "10-测试体系与质量保障.md",
+    117
+   ]
+  ]
+ },
+ "program-test/src/lib.rs": {
+  "status": "moved",
+  "new": [
+   "transaction-status-client-types/src/lib.rs",
+   "vote/src/lib.rs",
+   "cost-model/src/lib.rs",
+   "transaction-status/src/lib.rs",
+   "metrics/src/lib.rs",
+   "account-decoder-client-types/src/lib.rs",
+   "wake-channel/src/lib.rs",
+   "reserved-account-keys/src/lib.rs",
+   "tpu-client-next/src/lib.rs",
+   "local-cluster/src/lib.rs",
+   "worker-pool/src/lib.rs",
+   "ledger/src/lib.rs",
+   "quic-client/src/lib.rs",
+   "banks-server/src/lib.rs",
+   "merkle-tree/src/lib.rs",
+   "install/src/lib.rs",
+   "svm-timings/src/lib.rs",
+   "geyser-plugin-manager/src/lib.rs",
+   "core/src/lib.rs",
+   "validator/src/lib.rs",
+   "logger/src/lib.rs",
+   "fee/src/lib.rs",
+   "memory/src/lib.rs",
+   "program-binaries/src/lib.rs",
+   "math-utils/src/lib.rs",
+   "notifier/src/lib.rs",
+   "snapshots/src/lib.rs",
+   "votor-messages/src/lib.rs",
+   "xdp-ebpf/src/lib.rs",
+   "precompiles/src/lib.rs",
+   "entry/src/lib.rs",
+   "download-utils/src/lib.rs",
+   "jemalloc/src/lib.rs",
+   "geyser-plugin-host/test-plugin/src/lib.rs",
+   "geyser-plugin-host/src/lib.rs",
+   "transaction-context/src/lib.rs",
+   "runtime-transaction/src/lib.rs",
+   "compute-budget/src/lib.rs",
+   "svm-log-collector/src/lib.rs",
+   "program-runtime/src/lib.rs",
+   "runtime/src/lib.rs",
+   "storage-proto/src/lib.rs",
+   "votor/src/lib.rs",
+   "gossip/src/lib.rs",
+   "svm-callback/src/lib.rs",
+   "send-transaction-service/src/lib.rs",
+   "xdp/src/lib.rs",
+   "rayon-threadlimit/src/lib.rs",
+   "genesis-utils/src/lib.rs",
+   "votor-transport/src/lib.rs",
+   "bloom/src/lib.rs",
+   "pubsub-client/src/lib.rs",
+   "cli/src/lib.rs",
+   "leader-schedule/src/lib.rs",
+   "connection-cache/src/lib.rs",
+   "builtins/src/lib.rs",
+   "bls-sigverify/src/lib.rs",
+   "feature-set/src/lib.rs",
+   "compute-budget-instruction/src/lib.rs",
+   "svm-conformance/src/lib.rs",
+   "rpc-client/src/lib.rs",
+   "svm/tests/example-programs/clock-sysvar/src/lib.rs",
+   "svm/tests/example-programs/simple-transfer/src/lib.rs",
+   "svm/tests/example-programs/complex-transfer/src/lib.rs",
+   "svm/tests/example-programs/write-to-account/src/lib.rs",
+   "svm/tests/example-programs/hello-solana/src/lib.rs",
+   "svm/tests/example-programs/transfer-from-account/src/lib.rs",
+   "svm/src/lib.rs",
+   "streamer/src/lib.rs",
+   "programs/vote/src/lib.rs",
+   "programs/zk-token-proof/src/lib.rs",
+   "programs/compute-budget/src/lib.rs",
+   "programs/bpf_loader/src/lib.rs",
+   "programs/system/src/lib.rs",
+   "programs/sbf/rust/many_args_dep/src/lib.rs",
+   "programs/sbf/rust/realloc_invoke/src/lib.rs",
+   "programs/sbf/rust/account_mem/src/lib.rs",
+   "programs/sbf/rust/ro_modify/src/lib.rs",
+   "programs/sbf/rust/sibling_inner_instructions/src/lib.rs",
+   "programs/sbf/rust/noop/src/lib.rs",
+   "programs/sbf/rust/direct_account_pointers_in_program_input/src/lib.rs",
+   "programs/sbf/rust/iter/src/lib.rs",
+   "programs/sbf/rust/dep_crate/src/lib.rs",
+   "programs/sbf/rust/caller_access/src/lib.rs",
+   "programs/sbf/rust/alloc/src/lib.rs",
+   "programs/sbf/rust/upgraded/src/lib.rs",
+   "programs/sbf/rust/divide_by_zero/src/lib.rs",
+   "programs/sbf/rust/r2_instruction_data_pointer/src/lib.rs",
+   "programs/sbf/rust/alt_bn128/src/lib.rs",
+   "programs/sbf/rust/mem_dep/src/lib.rs",
+   "programs/sbf/rust/invoke_and_error/src/lib.rs",
+   "programs/sbf/rust/syscall-get-epoch-stake/src/lib.rs",
+   "programs/sbf/rust/realloc/src/lib.rs",
+   "programs/sbf/rust/invoke_and_ok/src/lib.rs",
+   "programs/sbf/rust/invoke_dep/src/lib.rs",
+   "programs/sbf/rust/invoke_and_return/src/lib.rs",
+   "programs/sbf/rust/invoke_signed_v2/src/lib.rs",
+   "programs/sbf/rust/call_args/src/lib.rs",
+   "programs/sbf/rust/invoke/src/lib.rs",
+   "programs/sbf/rust/external_spend/src/lib.rs",
+   "programs/sbf/rust/spoof1_system/src/lib.rs",
+   "programs/sbf/rust/simulation/src/lib.rs",
+   "programs/sbf/rust/log_data/src/lib.rs",
+   "programs/sbf/rust/128bit/src/lib.rs",
+   "programs/sbf/rust/dup_accounts/src/lib.rs",
+   "programs/sbf/rust/big_mod_exp/src/lib.rs",
+   "programs/sbf/rust/account_mem_deprecated/src/lib.rs",
+   "programs/sbf/rust/param_passing_dep/src/lib.rs",
+   "programs/sbf/rust/remaining_compute_units/src/lib.rs",
+   "programs/sbf/rust/ro_account_modify/src/lib.rs",
+   "programs/sbf/rust/membuiltins/src/lib.rs",
+   "programs/sbf/rust/error_handling/src/lib.rs",
+   "programs/sbf/rust/sanity/src/lib.rs",
+   "programs/sbf/rust/128bit_dep/src/lib.rs",
+   "programs/sbf/rust/panic/src/lib.rs",
+   "programs/sbf/rust/sibling_instructions/src/lib.rs",
+   "programs/sbf/rust/param_passing/src/lib.rs",
+   "programs/sbf/rust/realloc_invoke_dep/src/lib.rs",
+   "programs/sbf/rust/sha/src/lib.rs",
+   "programs/sbf/rust/spoof1/src/lib.rs",
+   "programs/sbf/rust/poseidon/src/lib.rs",
+   "programs/sbf/rust/input_metadata_r3_r5/src/lib.rs",
+   "programs/sbf/rust/instruction_introspection/src/lib.rs",
+   "programs/sbf/rust/deprecated_loader/src/lib.rs",
+   "programs/sbf/rust/custom_heap/src/lib.rs",
+   "programs/sbf/rust/call_depth/src/lib.rs",
+   "programs/sbf/rust/rand/src/lib.rs",
+   "programs/sbf/rust/secp256k1_recover/src/lib.rs",
+   "programs/sbf/rust/many_args/src/lib.rs",
+   "programs/sbf/rust/upgradeable/src/lib.rs",
+   "programs/sbf/rust/curve25519/src/lib.rs",
+   "programs/sbf/rust/alt_bn128_compression/src/lib.rs",
+   "programs/sbf/rust/realloc_dep/src/lib.rs",
+   "programs/sbf/rust/invoked_dep/src/lib.rs",
+   "programs/sbf/rust/sysvar/src/lib.rs",
+   "programs/sbf/rust/inner_instruction_alignment_check/src/lib.rs",
+   "programs/sbf/rust/invoked/src/lib.rs",
+   "programs/sbf/rust/mem/src/lib.rs",
+   "programs/zk-elgamal-proof/src/lib.rs",
+   "test-validator/src/lib.rs",
+   "rpc-client-types/src/lib.rs",
+   "io-uring/src/lib.rs",
+   "account-decoder/src/lib.rs",
+   "banks-client/src/lib.rs",
+   "version/src/lib.rs",
+   "poh/src/lib.rs",
+   "clap-v3-utils/src/lib.rs",
+   "rpc-client-nonce-utils/src/lib.rs",
+   "bls-cert-verify/src/lib.rs",
+   "unified-scheduler-pool/src/lib.rs",
+   "measure/src/lib.rs",
+   "shred/wire-format/src/lib.rs",
+   "svm-measure/src/lib.rs",
+   "cli-output/src/lib.rs",
+   "faucet/src/lib.rs",
+   "bucket_map/src/lib.rs",
+   "tls-utils/src/lib.rs",
+   "accounts-db/src/lib.rs",
+   "random/src/lib.rs",
+   "storage-bigtable/src/lib.rs",
+   "builtins-default-costs/src/lib.rs",
+   "rpc/src/lib.rs",
+   "tpu-client/src/lib.rs",
+   "fs/src/lib.rs",
+   "perf/src/lib.rs",
+   "banks-interface/src/lib.rs",
+   "cli-config/src/lib.rs",
+   "tokens/src/lib.rs",
+   "client/src/lib.rs",
+   "unified-scheduler-logic/src/lib.rs",
+   "genesis/src/lib.rs",
+   "cpu-utils/src/lib.rs",
+   "svm-type-overrides/src/lib.rs",
+   "turbine/src/lib.rs",
+   "lattice-hash/src/lib.rs",
+   "banking-stage-ingress-types/src/lib.rs",
+   "net-utils/src/lib.rs",
+   "syscalls/src/lib.rs",
+   "rpc-client-api/src/lib.rs",
+   "scheduling-utils/src/lib.rs",
+   "clap-utils/src/lib.rs",
+   "remote-wallet/src/lib.rs",
+   "svm-feature-set/src/lib.rs",
+   "conformance/src/lib.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "10-测试体系与质量保障.md",
+    131
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    290
+   ]
+  ]
+ },
+ "test-validator/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "test-validator/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "10-测试体系与质量保障.md",
+    145
+   ],
+   [
+    "10-测试体系与质量保障.md",
+    291
+   ]
+  ]
+ },
+ "local-cluster/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "local-cluster/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "10-测试体系与质量保障.md",
+    157
+   ]
+  ]
+ },
+ "local-cluster/src/cluster_tests.rs": {
+  "status": "exact",
+  "new": [
+   "local-cluster/src/cluster_tests.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "10-测试体系与质量保障.md",
+    169
+   ]
+  ]
+ },
+ "ci/xtask/src/commands/conformance_table.rs": {
+  "status": "exact",
+  "new": [
+   "ci/xtask/src/commands/conformance_table.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "10-测试体系与质量保障.md",
+    180
+   ]
+  ]
+ },
+ ".github/workflows/conformance-dispatch.yml": {
+  "status": "exact",
+  "new": [
+   ".github/workflows/conformance-dispatch.yml"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "10-测试体系与质量保障.md",
+    192
+   ]
+  ]
+ },
+ "src/foo.rs": {
+  "status": "renamed",
+  "new": [
+   "accounts-db/src/split_file/mod.rs",
+   "program-runtime/src/program_cache/mod.rs",
+   "programs/bpf_loader/tests/common/mod.rs",
+   "programs/vote/tests/common/mod.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "10-测试体系与质量保障.md",
+    289
+   ]
+  ]
+ },
+ "program-test/tests/cpi.rs": {
+  "status": "moved",
+  "new": [
+   "program-runtime/src/cpi.rs",
+   "syscalls/src/cpi.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "10-测试体系与质量保障.md",
+    290
+   ],
+   [
+    "22-SVM程序执行.md",
+    416
+   ]
+  ]
+ },
+ "tests/local_cluster.rs": {
+  "status": "moved",
+  "new": [
+   "local-cluster/tests/local_cluster.rs",
+   "local-cluster/src/local_cluster.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "10-测试体系与质量保障.md",
+    292
+   ]
+  ]
+ },
+ "svm-conformance/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "svm-conformance/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "10-测试体系与质量保障.md",
+    293
+   ],
+   [
+    "22-SVM程序执行.md",
+    998
+   ]
+  ]
+ },
+ "programs/system/src/system_processor.rs": {
+  "status": "exact",
+  "new": [
+   "programs/system/src/system_processor.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "11-从零重新实现指南.md",
+    145
+   ],
+   [
+    "22-SVM程序执行.md",
+    621
+   ],
+   [
+    "22-SVM程序执行.md",
+    985
+   ]
+  ]
+ },
+ "poh/src/poh_recorder.rs": {
+  "status": "exact",
+  "new": [
+   "poh/src/poh_recorder.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "11-从零重新实现指南.md",
+    184
+   ],
+   [
+    "15-PoH与出块.md",
+    302
+   ],
+   [
+    "15-PoH与出块.md",
+    800
+   ],
+   [
+    "15-PoH与出块.md",
+    907
+   ]
+  ]
+ },
+ "poh/src/poh_service.rs": {
+  "status": "renamed",
+  "new": [
+   "bls-sigverify/tests/bls_sigverifier.rs",
+   "vote/src/vote_state_view_mut.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "11-从零重新实现指南.md",
+    184
+   ],
+   [
+    "15-PoH与出块.md",
+    387
+   ],
+   [
+    "15-PoH与出块.md",
+    826
+   ],
+   [
+    "15-PoH与出块.md",
+    908
+   ]
+  ]
+ },
+ "core/src/consensus.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/consensus.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "11-从零重新实现指南.md",
+    241
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    186
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    7
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    7
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    187
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    965
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1099
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1120
+   ]
+  ]
+ },
+ "src/lib.rs": {
+  "status": "moved",
+  "new": [
+   "transaction-status-client-types/src/lib.rs",
+   "vote/src/lib.rs",
+   "cost-model/src/lib.rs",
+   "transaction-status/src/lib.rs",
+   "metrics/src/lib.rs",
+   "account-decoder-client-types/src/lib.rs",
+   "wake-channel/src/lib.rs",
+   "reserved-account-keys/src/lib.rs",
+   "tpu-client-next/src/lib.rs",
+   "local-cluster/src/lib.rs",
+   "worker-pool/src/lib.rs",
+   "ledger/src/lib.rs",
+   "quic-client/src/lib.rs",
+   "banks-server/src/lib.rs",
+   "merkle-tree/src/lib.rs",
+   "install/src/lib.rs",
+   "svm-timings/src/lib.rs",
+   "geyser-plugin-manager/src/lib.rs",
+   "core/src/lib.rs",
+   "validator/src/lib.rs",
+   "logger/src/lib.rs",
+   "fee/src/lib.rs",
+   "memory/src/lib.rs",
+   "program-binaries/src/lib.rs",
+   "math-utils/src/lib.rs",
+   "notifier/src/lib.rs",
+   "snapshots/src/lib.rs",
+   "votor-messages/src/lib.rs",
+   "xdp-ebpf/src/lib.rs",
+   "precompiles/src/lib.rs",
+   "entry/src/lib.rs",
+   "download-utils/src/lib.rs",
+   "jemalloc/src/lib.rs",
+   "geyser-plugin-host/test-plugin/src/lib.rs",
+   "geyser-plugin-host/src/lib.rs",
+   "transaction-context/src/lib.rs",
+   "runtime-transaction/src/lib.rs",
+   "compute-budget/src/lib.rs",
+   "svm-log-collector/src/lib.rs",
+   "program-runtime/src/lib.rs",
+   "runtime/src/lib.rs",
+   "storage-proto/src/lib.rs",
+   "votor/src/lib.rs",
+   "gossip/src/lib.rs",
+   "svm-callback/src/lib.rs",
+   "send-transaction-service/src/lib.rs",
+   "xdp/src/lib.rs",
+   "rayon-threadlimit/src/lib.rs",
+   "genesis-utils/src/lib.rs",
+   "votor-transport/src/lib.rs",
+   "bloom/src/lib.rs",
+   "pubsub-client/src/lib.rs",
+   "cli/src/lib.rs",
+   "leader-schedule/src/lib.rs",
+   "connection-cache/src/lib.rs",
+   "builtins/src/lib.rs",
+   "bls-sigverify/src/lib.rs",
+   "feature-set/src/lib.rs",
+   "compute-budget-instruction/src/lib.rs",
+   "svm-conformance/src/lib.rs",
+   "rpc-client/src/lib.rs",
+   "svm/tests/example-programs/clock-sysvar/src/lib.rs",
+   "svm/tests/example-programs/simple-transfer/src/lib.rs",
+   "svm/tests/example-programs/complex-transfer/src/lib.rs",
+   "svm/tests/example-programs/write-to-account/src/lib.rs",
+   "svm/tests/example-programs/hello-solana/src/lib.rs",
+   "svm/tests/example-programs/transfer-from-account/src/lib.rs",
+   "svm/src/lib.rs",
+   "streamer/src/lib.rs",
+   "programs/vote/src/lib.rs",
+   "programs/zk-token-proof/src/lib.rs",
+   "programs/compute-budget/src/lib.rs",
+   "programs/bpf_loader/src/lib.rs",
+   "programs/system/src/lib.rs",
+   "programs/sbf/rust/many_args_dep/src/lib.rs",
+   "programs/sbf/rust/realloc_invoke/src/lib.rs",
+   "programs/sbf/rust/account_mem/src/lib.rs",
+   "programs/sbf/rust/ro_modify/src/lib.rs",
+   "programs/sbf/rust/sibling_inner_instructions/src/lib.rs",
+   "programs/sbf/rust/noop/src/lib.rs",
+   "programs/sbf/rust/direct_account_pointers_in_program_input/src/lib.rs",
+   "programs/sbf/rust/iter/src/lib.rs",
+   "programs/sbf/rust/dep_crate/src/lib.rs",
+   "programs/sbf/rust/caller_access/src/lib.rs",
+   "programs/sbf/rust/alloc/src/lib.rs",
+   "programs/sbf/rust/upgraded/src/lib.rs",
+   "programs/sbf/rust/divide_by_zero/src/lib.rs",
+   "programs/sbf/rust/r2_instruction_data_pointer/src/lib.rs",
+   "programs/sbf/rust/alt_bn128/src/lib.rs",
+   "programs/sbf/rust/mem_dep/src/lib.rs",
+   "programs/sbf/rust/invoke_and_error/src/lib.rs",
+   "programs/sbf/rust/syscall-get-epoch-stake/src/lib.rs",
+   "programs/sbf/rust/realloc/src/lib.rs",
+   "programs/sbf/rust/invoke_and_ok/src/lib.rs",
+   "programs/sbf/rust/invoke_dep/src/lib.rs",
+   "programs/sbf/rust/invoke_and_return/src/lib.rs",
+   "programs/sbf/rust/invoke_signed_v2/src/lib.rs",
+   "programs/sbf/rust/call_args/src/lib.rs",
+   "programs/sbf/rust/invoke/src/lib.rs",
+   "programs/sbf/rust/external_spend/src/lib.rs",
+   "programs/sbf/rust/spoof1_system/src/lib.rs",
+   "programs/sbf/rust/simulation/src/lib.rs",
+   "programs/sbf/rust/log_data/src/lib.rs",
+   "programs/sbf/rust/128bit/src/lib.rs",
+   "programs/sbf/rust/dup_accounts/src/lib.rs",
+   "programs/sbf/rust/big_mod_exp/src/lib.rs",
+   "programs/sbf/rust/account_mem_deprecated/src/lib.rs",
+   "programs/sbf/rust/param_passing_dep/src/lib.rs",
+   "programs/sbf/rust/remaining_compute_units/src/lib.rs",
+   "programs/sbf/rust/ro_account_modify/src/lib.rs",
+   "programs/sbf/rust/membuiltins/src/lib.rs",
+   "programs/sbf/rust/error_handling/src/lib.rs",
+   "programs/sbf/rust/sanity/src/lib.rs",
+   "programs/sbf/rust/128bit_dep/src/lib.rs",
+   "programs/sbf/rust/panic/src/lib.rs",
+   "programs/sbf/rust/sibling_instructions/src/lib.rs",
+   "programs/sbf/rust/param_passing/src/lib.rs",
+   "programs/sbf/rust/realloc_invoke_dep/src/lib.rs",
+   "programs/sbf/rust/sha/src/lib.rs",
+   "programs/sbf/rust/spoof1/src/lib.rs",
+   "programs/sbf/rust/poseidon/src/lib.rs",
+   "programs/sbf/rust/input_metadata_r3_r5/src/lib.rs",
+   "programs/sbf/rust/instruction_introspection/src/lib.rs",
+   "programs/sbf/rust/deprecated_loader/src/lib.rs",
+   "programs/sbf/rust/custom_heap/src/lib.rs",
+   "programs/sbf/rust/call_depth/src/lib.rs",
+   "programs/sbf/rust/rand/src/lib.rs",
+   "programs/sbf/rust/secp256k1_recover/src/lib.rs",
+   "programs/sbf/rust/many_args/src/lib.rs",
+   "programs/sbf/rust/upgradeable/src/lib.rs",
+   "programs/sbf/rust/curve25519/src/lib.rs",
+   "programs/sbf/rust/alt_bn128_compression/src/lib.rs",
+   "programs/sbf/rust/realloc_dep/src/lib.rs",
+   "programs/sbf/rust/invoked_dep/src/lib.rs",
+   "programs/sbf/rust/sysvar/src/lib.rs",
+   "programs/sbf/rust/inner_instruction_alignment_check/src/lib.rs",
+   "programs/sbf/rust/invoked/src/lib.rs",
+   "programs/sbf/rust/mem/src/lib.rs",
+   "programs/zk-elgamal-proof/src/lib.rs",
+   "test-validator/src/lib.rs",
+   "rpc-client-types/src/lib.rs",
+   "io-uring/src/lib.rs",
+   "account-decoder/src/lib.rs",
+   "banks-client/src/lib.rs",
+   "version/src/lib.rs",
+   "poh/src/lib.rs",
+   "clap-v3-utils/src/lib.rs",
+   "rpc-client-nonce-utils/src/lib.rs",
+   "bls-cert-verify/src/lib.rs",
+   "unified-scheduler-pool/src/lib.rs",
+   "measure/src/lib.rs",
+   "shred/wire-format/src/lib.rs",
+   "svm-measure/src/lib.rs",
+   "cli-output/src/lib.rs",
+   "faucet/src/lib.rs",
+   "bucket_map/src/lib.rs",
+   "tls-utils/src/lib.rs",
+   "accounts-db/src/lib.rs",
+   "random/src/lib.rs",
+   "storage-bigtable/src/lib.rs",
+   "builtins-default-costs/src/lib.rs",
+   "rpc/src/lib.rs",
+   "tpu-client/src/lib.rs",
+   "fs/src/lib.rs",
+   "perf/src/lib.rs",
+   "banks-interface/src/lib.rs",
+   "cli-config/src/lib.rs",
+   "tokens/src/lib.rs",
+   "client/src/lib.rs",
+   "unified-scheduler-logic/src/lib.rs",
+   "genesis/src/lib.rs",
+   "cpu-utils/src/lib.rs",
+   "svm-type-overrides/src/lib.rs",
+   "turbine/src/lib.rs",
+   "lattice-hash/src/lib.rs",
+   "banking-stage-ingress-types/src/lib.rs",
+   "net-utils/src/lib.rs",
+   "syscalls/src/lib.rs",
+   "rpc-client-api/src/lib.rs",
+   "scheduling-utils/src/lib.rs",
+   "clap-utils/src/lib.rs",
+   "remote-wallet/src/lib.rs",
+   "svm-feature-set/src/lib.rs",
+   "conformance/src/lib.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "12-源码索引与覆盖矩阵.md",
+    7
+   ],
+   [
+    "12-源码索引与覆盖矩阵.md",
+    28
+   ]
+  ]
+ },
+ "core/src/fetch_stage.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/fetch_stage.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "12-源码索引与覆盖矩阵.md",
+    181
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    7
+   ]
+  ]
+ },
+ "core/src/sigverify_stage.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/sigverify_stage.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "12-源码索引与覆盖矩阵.md",
+    182
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    7
+   ]
+  ]
+ },
+ "core/src/window_service.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/window_service.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "12-源码索引与覆盖矩阵.md",
+    184
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    7
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    141
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    836
+   ],
+   [
+    "17-Gossip集群发现.md",
+    819
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    37
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    430
+   ]
+  ]
+ },
+ "core/src/consensus/heaviest_subtree_fork_choice.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/consensus/heaviest_subtree_fork_choice.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "12-源码索引与覆盖矩阵.md",
+    188
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1124
+   ]
+  ]
+ },
+ "core/src/block_creation_loop.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/block_creation_loop.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "12-源码索引与覆盖矩阵.md",
+    189
+   ],
+   [
+    "15-PoH与出块.md",
+    7
+   ],
+   [
+    "15-PoH与出块.md",
+    474
+   ],
+   [
+    "15-PoH与出块.md",
+    834
+   ],
+   [
+    "21-Runtime与Bank.md",
+    768
+   ],
+   [
+    "README.md",
+    230
+   ]
+  ]
+ },
+ "runtime/src/accounts_background_service.rs": {
+  "status": "exact",
+  "new": [
+   "runtime/src/accounts_background_service.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "12-源码索引与覆盖矩阵.md",
+    195
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    7
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    172
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    809
+   ],
+   [
+    "24-快照与启动引导.md",
+    421
+   ]
+  ]
+ },
+ "program-runtime/src/invoke_context.rs": {
+  "status": "exact",
+  "new": [
+   "program-runtime/src/invoke_context.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "12-源码索引与覆盖矩阵.md",
+    197
+   ],
+   [
+    "22-SVM程序执行.md",
+    950
+   ],
+   [
+    "22-SVM程序执行.md",
+    974
+   ]
+  ]
+ },
+ "accounts-db/src/accounts_db.rs": {
+  "status": "exact",
+  "new": [
+   "accounts-db/src/accounts_db.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "12-源码索引与覆盖矩阵.md",
+    199
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    88
+   ]
+  ]
+ },
+ "votor/src/votor.rs": {
+  "status": "exact",
+  "new": [
+   "votor/src/votor.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "12-源码索引与覆盖矩阵.md",
+    201
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1135
+   ]
+  ]
+ },
+ "core/src/snapshot_packager_service.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/snapshot_packager_service.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "12-源码索引与覆盖矩阵.md",
+    204
+   ],
+   [
+    "24-快照与启动引导.md",
+    7
+   ],
+   [
+    "24-快照与启动引导.md",
+    254
+   ],
+   [
+    "24-快照与启动引导.md",
+    406
+   ],
+   [
+    "24-快照与启动引导.md",
+    422
+   ],
+   [
+    "README.md",
+    239
+   ]
+  ]
+ },
+ "core/src/sigverify.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/sigverify.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "13-TPU交易处理流水线.md",
+    7
+   ]
+  ]
+ },
+ "core/src/forwarding_stage.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/forwarding_stage.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "13-TPU交易处理流水线.md",
+    7
+   ]
+  ]
+ },
+ "core/src/cluster_info_vote_listener.rs": {
+  "status": "renamed",
+  "new": [
+   "bls-sigverify/src/unverified_votes_batch.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "13-TPU交易处理流水线.md",
+    7
+   ],
+   [
+    "17-Gossip集群发现.md",
+    813
+   ]
+  ]
+ },
+ "core/src/banking_trace.rs": {
+  "status": "renamed",
+  "new": [
+   "core/src/banking_channels.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "13-TPU交易处理流水线.md",
+    7
+   ]
+  ]
+ },
+ "streamer/src/nonblocking/quic.rs": {
+  "status": "exact",
+  "new": [
+   "streamer/src/nonblocking/quic.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "13-TPU交易处理流水线.md",
+    7
+   ]
+  ]
+ },
+ "banking-stage-ingress-types/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "banking-stage-ingress-types/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "13-TPU交易处理流水线.md",
+    7
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    242
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    1033
+   ]
+  ]
+ },
+ "validator/.../execute.rs": {
+  "status": "moved",
+  "new": [
+   "validator/src/commands/run/execute.rs",
+   "programs/bpf_loader/tests/execute.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "13-TPU交易处理流水线.md",
+    208
+   ]
+  ]
+ },
+ "nonblocking/quic.rs": {
+  "status": "moved",
+  "new": [
+   "streamer/src/quic.rs",
+   "streamer/src/nonblocking/quic.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "13-TPU交易处理流水线.md",
+    306
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    670
+   ],
+   [
+    "13-TPU交易处理流水线.md",
+    1024
+   ]
+  ]
+ },
+ "transaction_scheduler/receive_and_buffer.rs": {
+  "status": "moved",
+  "new": [
+   "core/src/banking_stage/transaction_scheduler/receive_and_buffer.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "13-TPU交易处理流水线.md",
+    1028
+   ]
+  ]
+ },
+ "core/src/shred_fetch_stage.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/shred_fetch_stage.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    7
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    138
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    833
+   ],
+   [
+    "18-Turbine广播.md",
+    362
+   ]
+  ]
+ },
+ "core/src/completed_data_sets_service.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/completed_data_sets_service.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    7
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    151
+   ]
+  ]
+ },
+ "core/src/cluster_slots_service.rs": {
+  "status": "deleted",
+  "new": [],
+  "note": "file and symbol both gone",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    7
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    152
+   ],
+   [
+    "17-Gossip集群发现.md",
+    768
+   ],
+   [
+    "17-Gossip集群发现.md",
+    815
+   ]
+  ]
+ },
+ "core/src/cost_update_service.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/cost_update_service.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    7
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    153
+   ]
+  ]
+ },
+ "core/src/drop_bank_service.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/drop_bank_service.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    7
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    154
+   ]
+  ]
+ },
+ "turbine/src/retransmit_stage.rs": {
+  "status": "exact",
+  "new": [
+   "turbine/src/retransmit_stage.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    7
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    140
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    835
+   ]
+  ]
+ },
+ "core/src/repair/repair_service.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/repair/repair_service.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    142
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    838
+   ]
+  ]
+ },
+ "core/src/repair/serve_repair_service.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/repair/serve_repair_service.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    144
+   ]
+  ]
+ },
+ "core/src/repair/ancestor_hashes_service.rs": {
+  "status": "deleted",
+  "new": [],
+  "note": "file and symbol both gone",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    145
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    839
+   ]
+  ]
+ },
+ "core/src/repair/block_id_repair_service.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/repair/block_id_repair_service.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    146
+   ],
+   [
+    "14-TVU重放修复与窗口.md",
+    840
+   ]
+  ]
+ },
+ "core/src/repair/cluster_slot_state_verifier.rs": {
+  "status": "renamed",
+  "new": [
+   "bls-sigverify/tests/bls_sigverifier.rs",
+   "validator/src/commands/set_event_filter.rs",
+   "vote/src/vote_state_view_mut.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    147
+   ]
+  ]
+ },
+ "core/src/replay_stage/update_parent.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/replay_stage/update_parent.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    150
+   ]
+  ]
+ },
+ "perf/src/packet.rs": {
+  "status": "exact",
+  "new": [
+   "perf/src/packet.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    261
+   ]
+  ]
+ },
+ "votor/src/event.rs": {
+  "status": "exact",
+  "new": [
+   "votor/src/event.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    478
+   ],
+   [
+    "15-PoH与出块.md",
+    499
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1105
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1136
+   ]
+  ]
+ },
+ "votor/src/consensus_pool_service.rs": {
+  "status": "exact",
+  "new": [
+   "votor/src/consensus_pool_service.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    478
+   ]
+  ]
+ },
+ "ledger/src/blockstore_processor.rs": {
+  "status": "exact",
+  "new": [
+   "ledger/src/blockstore_processor.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    534
+   ],
+   [
+    "21-Runtime与Bank.md",
+    30
+   ],
+   [
+    "21-Runtime与Bank.md",
+    778
+   ],
+   [
+    "21-Runtime与Bank.md",
+    990
+   ]
+  ]
+ },
+ "ledger/src/shred/filter.rs": {
+  "status": "exact",
+  "new": [
+   "ledger/src/shred/filter.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    764
+   ],
+   [
+    "18-Turbine广播.md",
+    7
+   ],
+   [
+    "18-Turbine广播.md",
+    27
+   ],
+   [
+    "18-Turbine广播.md",
+    259
+   ],
+   [
+    "18-Turbine广播.md",
+    365
+   ]
+  ]
+ },
+ "repair/outstanding_requests.rs": {
+  "status": "moved",
+  "new": [
+   "core/src/repair/outstanding_requests.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    847
+   ]
+  ]
+ },
+ "repair/repair_handler.rs": {
+  "status": "moved",
+  "new": [
+   "core/src/repair/repair_handler.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "14-TVU重放修复与窗口.md",
+    847
+   ]
+  ]
+ },
+ "core/src/banking_stage/consumer.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/banking_stage/consumer.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "15-PoH与出块.md",
+    7
+   ],
+   [
+    "15-PoH与出块.md",
+    266
+   ],
+   [
+    "21-Runtime与Bank.md",
+    31
+   ],
+   [
+    "21-Runtime与Bank.md",
+    781
+   ],
+   [
+    "21-Runtime与Bank.md",
+    994
+   ],
+   [
+    "22-SVM程序执行.md",
+    245
+   ]
+  ]
+ },
+ "votor-messages/src/migration.rs": {
+  "status": "exact",
+  "new": [
+   "votor-messages/src/migration.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "15-PoH与出块.md",
+    7
+   ],
+   [
+    "15-PoH与出块.md",
+    570
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    102
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    540
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1097
+   ]
+  ]
+ },
+ "entry/src/entry.rs": {
+  "status": "exact",
+  "new": [
+   "entry/src/entry.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "15-PoH与出块.md",
+    89
+   ],
+   [
+    "15-PoH与出块.md",
+    284
+   ],
+   [
+    "15-PoH与出块.md",
+    904
+   ]
+  ]
+ },
+ "entry/src/poh.rs": {
+  "status": "exact",
+  "new": [
+   "entry/src/poh.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "15-PoH与出块.md",
+    117
+   ],
+   [
+    "15-PoH与出块.md",
+    132
+   ],
+   [
+    "15-PoH与出块.md",
+    666
+   ],
+   [
+    "15-PoH与出块.md",
+    846
+   ],
+   [
+    "15-PoH与出块.md",
+    863
+   ],
+   [
+    "15-PoH与出块.md",
+    904
+   ]
+  ]
+ },
+ "core/src/banking_stage/decision_maker.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/banking_stage/decision_maker.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "15-PoH与出块.md",
+    262
+   ]
+  ]
+ },
+ "poh/src/transaction_recorder.rs": {
+  "status": "exact",
+  "new": [
+   "poh/src/transaction_recorder.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "15-PoH与出块.md",
+    281
+   ],
+   [
+    "15-PoH与出块.md",
+    906
+   ]
+  ]
+ },
+ "poh/src/poh_controller.rs": {
+  "status": "renamed",
+  "new": [
+   "ci/xtask/src/commands/publish_installer.rs",
+   "entry/src/block_component_parser.rs",
+   "program-runtime/src/program_cache/owner.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "15-PoH与出块.md",
+    440
+   ],
+   [
+    "15-PoH与出块.md",
+    908
+   ]
+  ]
+ },
+ "banking_stage/decision_maker.rs": {
+  "status": "moved",
+  "new": [
+   "core/src/banking_stage/decision_maker.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "15-PoH与出块.md",
+    912
+   ]
+  ]
+ },
+ "core/src/voting_service.rs": {
+  "status": "moved",
+  "new": [
+   "votor/src/voting_service.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    7
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    518
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1103
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1130
+   ],
+   [
+    "17-Gossip集群发现.md",
+    814
+   ]
+  ]
+ },
+ "core/src/commitment_service.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/commitment_service.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    7
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1131
+   ],
+   [
+    "21-Runtime与Bank.md",
+    545
+   ],
+   [
+    "21-Runtime与Bank.md",
+    995
+   ]
+  ]
+ },
+ "core/src/optimistic_confirmation_verifier.rs": {
+  "status": "deleted",
+  "new": [],
+  "note": "file and symbol both gone",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    7
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1132
+   ]
+  ]
+ },
+ "replay_stage/tests.rs": {
+  "status": "moved",
+  "new": [
+   "ledger/src/blockstore/tests.rs",
+   "core/src/replay_stage/tests.rs",
+   "runtime/src/serde_snapshot/tests.rs",
+   "runtime/src/bank/tests.rs",
+   "accounts-db/src/accounts_db/tests.rs",
+   "conformance/tests/gossip/tests.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    7
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    986
+   ]
+  ]
+ },
+ "runtime/src/commitment.rs": {
+  "status": "exact",
+  "new": [
+   "runtime/src/commitment.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    99
+   ],
+   [
+    "21-Runtime与Bank.md",
+    545
+   ]
+  ]
+ },
+ "consensus/tower_vote_state.rs": {
+  "status": "renamed",
+  "new": [
+   "bls-sigverify/src/unverified_votes_batch.rs",
+   "entry/src/recorder_message.rs",
+   "vote/src/vote_state_view_mut.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    206
+   ]
+  ]
+ },
+ "consensus/heaviest_subtree_fork_choice.rs": {
+  "status": "moved",
+  "new": [
+   "core/src/consensus/heaviest_subtree_fork_choice.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    208
+   ]
+  ]
+ },
+ "consensus/fork_choice.rs": {
+  "status": "renamed",
+  "new": [
+   "bls-sigverify/src/rank_map_cache.rs",
+   "program-runtime/src/program_cache/fork_graph.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    209
+   ]
+  ]
+ },
+ "consensus/progress_map.rs": {
+  "status": "moved",
+  "new": [
+   "core/src/consensus/progress_map.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    210
+   ]
+  ]
+ },
+ "consensus/latest_validator_votes_for_frozen_banks.rs": {
+  "status": "unknown",
+  "new": [],
+  "note": "",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    211
+   ]
+  ]
+ },
+ "consensus/tree_diff.rs": {
+  "status": "moved",
+  "new": [
+   "core/src/consensus/tree_diff.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    212
+   ]
+  ]
+ },
+ "consensus/vote_stake_tracker.rs": {
+  "status": "renamed",
+  "new": [
+   "vote/src/vote_state_view_mut.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    213
+   ]
+  ]
+ },
+ "consensus/tower1_7_14.rs": {
+  "status": "renamed",
+  "new": [
+   "program-runtime/src/program_cache/owner.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    214
+   ]
+  ]
+ },
+ "local-cluster/src/integration_tests.rs": {
+  "status": "exact",
+  "new": [
+   "local-cluster/src/integration_tests.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    338
+   ]
+  ]
+ },
+ "timer_manager/timers.rs": {
+  "status": "moved",
+  "new": [
+   "votor/src/timer_manager/timers.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    632
+   ]
+  ]
+ },
+ "turbine/broadcast_stage/broadcast_utils.rs": {
+  "status": "moved",
+  "new": [
+   "turbine/src/broadcast_stage/broadcast_utils.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    729
+   ]
+  ]
+ },
+ "core/src/consensus/tower_vote_state.rs": {
+  "status": "renamed",
+  "new": [
+   "bls-sigverify/src/unverified_votes_batch.rs",
+   "entry/src/recorder_message.rs",
+   "vote/src/vote_state_view_mut.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1098
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1121
+   ]
+  ]
+ },
+ "votor/src/voting_service.rs": {
+  "status": "exact",
+  "new": [
+   "votor/src/voting_service.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1108
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1139
+   ]
+  ]
+ },
+ "bls-sigverify/src/bls_sigverifier.rs": {
+  "status": "exact",
+  "new": [
+   "bls-sigverify/src/bls_sigverifier.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1109
+   ]
+  ]
+ },
+ "bls-cert-verify/src/cert_verify.rs": {
+  "status": "exact",
+  "new": [
+   "bls-cert-verify/src/cert_verify.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1109
+   ],
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1146
+   ]
+  ]
+ },
+ "core/src/consensus/tower1_7_14.rs": {
+  "status": "renamed",
+  "new": [
+   "program-runtime/src/program_cache/owner.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1123
+   ]
+  ]
+ },
+ "core/src/consensus/progress_map.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/consensus/progress_map.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1126
+   ]
+  ]
+ },
+ "core/src/consensus/latest_validator_votes_for_frozen_banks.rs": {
+  "status": "deleted",
+  "new": [],
+  "note": "file and symbol both gone",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1127
+   ]
+  ]
+ },
+ "core/src/consensus/tree_diff.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/consensus/tree_diff.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1128
+   ]
+  ]
+ },
+ "core/src/consensus/vote_stake_tracker.rs": {
+  "status": "renamed",
+  "new": [
+   "vote/src/vote_state_view_mut.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1129
+   ]
+  ]
+ },
+ "votor/src/vote_history.rs": {
+  "status": "exact",
+  "new": [
+   "votor/src/vote_history.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1137
+   ]
+  ]
+ },
+ "votor/src/peer_list_updater.rs": {
+  "status": "exact",
+  "new": [
+   "votor/src/peer_list_updater.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1140
+   ]
+  ]
+ },
+ "votor/src/timer_manager.rs": {
+  "status": "exact",
+  "new": [
+   "votor/src/timer_manager.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1141
+   ]
+  ]
+ },
+ "votor/src/common.rs": {
+  "status": "exact",
+  "new": [
+   "votor/src/common.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "16-共识Tower分叉选择与Votor.md",
+    1142
+   ]
+  ]
+ },
+ "gossip/src/crds.rs": {
+  "status": "exact",
+  "new": [
+   "gossip/src/crds.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "17-Gossip集群发现.md",
+    101
+   ]
+  ]
+ },
+ "gossip/tests/gossip.rs": {
+  "status": "exact",
+  "new": [
+   "gossip/tests/gossip.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "17-Gossip集群发现.md",
+    167
+   ],
+   [
+    "17-Gossip集群发现.md",
+    902
+   ],
+   [
+    "17-Gossip集群发现.md",
+    916
+   ]
+  ]
+ },
+ "gossip/src/node.rs": {
+  "status": "exact",
+  "new": [
+   "gossip/src/node.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "17-Gossip集群发现.md",
+    428
+   ]
+  ]
+ },
+ "core/src/snapshot_packager_service/snapshot_gossip_manager.rs": {
+  "status": "exact",
+  "new": [
+   "core/src/snapshot_packager_service/snapshot_gossip_manager.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "17-Gossip集群发现.md",
+    816
+   ]
+  ]
+ },
+ "core/src/next_leader.rs": {
+  "status": "renamed",
+  "new": [
+   "programs/bpf_loader/tests/execute.rs",
+   "runtime/tests/bpf_loader.rs",
+   "shred/wire-format/src/headers.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "17-Gossip集群发现.md",
+    821
+   ]
+  ]
+ },
+ "gossip/src/gossip_service.rs": {
+  "status": "exact",
+  "new": [
+   "gossip/src/gossip_service.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "17-Gossip集群发现.md",
+    917
+   ]
+  ]
+ },
+ "blockstore/blockstore_purge.rs": {
+  "status": "moved",
+  "new": [
+   "ledger/src/blockstore/blockstore_purge.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "19-Ledger与Blockstore.md",
+    7
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    167
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    567
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    907
+   ]
+  ]
+ },
+ "blockstore/cleanup_service.rs": {
+  "status": "moved",
+  "new": [
+   "ledger/src/blockstore/cleanup_service.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "19-Ledger与Blockstore.md",
+    7
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    168
+   ]
+  ]
+ },
+ "blockstore/error.rs": {
+  "status": "moved",
+  "new": [
+   "tpu-client-next/src/quic_networking/error.rs",
+   "ledger/src/blockstore/error.rs",
+   "snapshots/src/error.rs",
+   "runtime/src/bank/builtins/core_bpf_migration/error.rs",
+   "votor-transport/src/error.rs",
+   "banks-client/src/error.rs",
+   "ledger-tool/src/error.rs",
+   "shred/wire-format/src/error.rs",
+   "accounts-db/src/split_file/error.rs",
+   "scheduling-utils/src/error.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "19-Ledger与Blockstore.md",
+    169
+   ]
+  ]
+ },
+ "ledger/src/blockstore_options.rs": {
+  "status": "exact",
+  "new": [
+   "ledger/src/blockstore_options.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "19-Ledger与Blockstore.md",
+    182
+   ]
+  ]
+ },
+ "ledger/src/shredder.rs": {
+  "status": "exact",
+  "new": [
+   "ledger/src/shredder.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "19-Ledger与Blockstore.md",
+    359
+   ]
+  ]
+ },
+ "shred/merkle.rs": {
+  "status": "moved",
+  "new": [
+   "ledger/src/shred/merkle.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "19-Ledger与Blockstore.md",
+    381
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    905
+   ]
+  ]
+ },
+ "ledger/tests/shred.rs": {
+  "status": "exact",
+  "new": [
+   "ledger/tests/shred.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "19-Ledger与Blockstore.md",
+    420
+   ]
+  ]
+ },
+ "blockstore/tests.rs": {
+  "status": "moved",
+  "new": [
+   "ledger/src/blockstore/tests.rs",
+   "core/src/replay_stage/tests.rs",
+   "runtime/src/serde_snapshot/tests.rs",
+   "runtime/src/bank/tests.rs",
+   "accounts-db/src/accounts_db/tests.rs",
+   "conformance/tests/gossip/tests.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "19-Ledger与Blockstore.md",
+    432
+   ],
+   [
+    "19-Ledger与Blockstore.md",
+    901
+   ]
+  ]
+ },
+ "shred/filter.rs": {
+  "status": "moved",
+  "new": [
+   "ledger/src/shred/filter.rs",
+   "rpc-client-types/src/filter.rs",
+   "rpc/src/filter.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "19-Ledger与Blockstore.md",
+    911
+   ]
+  ]
+ },
+ "runtime/src/serde_snapshot.rs": {
+  "status": "exact",
+  "new": [
+   "runtime/src/serde_snapshot.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    7
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    173
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    737
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    895
+   ]
+  ]
+ },
+ "accounts_db/accounts_db_config.rs": {
+  "status": "moved",
+  "new": [
+   "validator/src/commands/run/args/accounts_db_config.rs",
+   "accounts-db/src/accounts_db/accounts_db_config.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    145
+   ]
+  ]
+ },
+ "accounts_index/in_mem_accounts_index.rs": {
+  "status": "moved",
+  "new": [
+   "accounts-db/src/accounts_index/in_mem_accounts_index.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    149
+   ]
+  ]
+ },
+ "accounts_index/bucket_map_holder.rs": {
+  "status": "moved",
+  "new": [
+   "accounts-db/src/accounts_index/bucket_map_holder.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    150
+   ]
+  ]
+ },
+ "accounts_index/account_map_entry.rs": {
+  "status": "moved",
+  "new": [
+   "accounts-db/src/accounts_index/account_map_entry.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    151
+   ]
+  ]
+ },
+ "append_vec/meta.rs": {
+  "status": "moved",
+  "new": [
+   "accounts-db/src/split_file/meta.rs",
+   "accounts-db/src/append_vec/meta.rs",
+   "perf/src/packet/meta.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    156
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    273
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    890
+   ]
+  ]
+ },
+ "runtime/src/bank/accounts_lt_hash.rs": {
+  "status": "exact",
+  "new": [
+   "runtime/src/bank/accounts_lt_hash.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    171
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    690
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    807
+   ],
+   [
+    "20-AccountsDB账户存储.md",
+    894
+   ]
+  ]
+ },
+ "svm/src/account_loader.rs": {
+  "status": "exact",
+  "new": [
+   "svm/src/account_loader.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    437
+   ],
+   [
+    "22-SVM程序执行.md",
+    190
+   ],
+   [
+    "22-SVM程序执行.md",
+    968
+   ]
+  ]
+ },
+ "accounts-db/src/accounts_db/tests.rs": {
+  "status": "exact",
+  "new": [
+   "accounts-db/src/accounts_db/tests.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    798
+   ]
+  ]
+ },
+ "tests/impl.rs": {
+  "status": "moved",
+  "new": [
+   "accounts-db/src/accounts_db/tests/impl.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    798
+   ]
+  ]
+ },
+ "tests/append_vec.rs": {
+  "status": "moved",
+  "new": [
+   "accounts-db/src/append_vec.rs",
+   "accounts-db/src/accounts_db/tests/append_vec.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    798
+   ]
+  ]
+ },
+ "accounts-db/src/accounts_db/tests/impl.rs": {
+  "status": "exact",
+  "new": [
+   "accounts-db/src/accounts_db/tests/impl.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    799
+   ]
+  ]
+ },
+ "accounts-db/src/accounts.rs": {
+  "status": "exact",
+  "new": [
+   "accounts-db/src/accounts.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    800
+   ]
+  ]
+ },
+ "accounts-db/src/accounts_cache.rs": {
+  "status": "exact",
+  "new": [
+   "accounts-db/src/accounts_cache.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    801
+   ]
+  ]
+ },
+ "accounts-db/src/accounts_index.rs": {
+  "status": "exact",
+  "new": [
+   "accounts-db/src/accounts_index.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    802
+   ]
+  ]
+ },
+ "accounts-db/src/append_vec.rs": {
+  "status": "exact",
+  "new": [
+   "accounts-db/src/append_vec.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    803
+   ]
+  ]
+ },
+ "accounts-db/src/accounts_scan.rs": {
+  "status": "exact",
+  "new": [
+   "accounts-db/src/accounts_scan.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    804
+   ]
+  ]
+ },
+ "accounts-db/tests/read_only_accounts_cache.rs": {
+  "status": "exact",
+  "new": [
+   "accounts-db/tests/read_only_accounts_cache.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    806
+   ]
+  ]
+ },
+ "runtime/src/serde_snapshot/tests.rs": {
+  "status": "exact",
+  "new": [
+   "runtime/src/serde_snapshot/tests.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "20-AccountsDB账户存储.md",
+    808
+   ]
+  ]
+ },
+ "bank/check_transactions.rs": {
+  "status": "moved",
+  "new": [
+   "runtime/src/bank/check_transactions.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "21-Runtime与Bank.md",
+    156
+   ],
+   [
+    "21-Runtime与Bank.md",
+    455
+   ]
+  ]
+ },
+ "runtime/src/transaction_execution.rs": {
+  "status": "exact",
+  "new": [
+   "runtime/src/transaction_execution.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "21-Runtime与Bank.md",
+    537
+   ],
+   [
+    "21-Runtime与Bank.md",
+    779
+   ],
+   [
+    "22-SVM程序执行.md",
+    7
+   ],
+   [
+    "22-SVM程序执行.md",
+    44
+   ],
+   [
+    "22-SVM程序执行.md",
+    236
+   ],
+   [
+    "22-SVM程序执行.md",
+    706
+   ],
+   [
+    "22-SVM程序执行.md",
+    956
+   ],
+   [
+    "22-SVM程序执行.md",
+    993
+   ]
+  ]
+ },
+ "core/tests/unified_scheduler.rs": {
+  "status": "exact",
+  "new": [
+   "core/tests/unified_scheduler.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "21-Runtime与Bank.md",
+    618
+   ],
+   [
+    "21-Runtime与Bank.md",
+    974
+   ]
+  ]
+ },
+ "bank/accounts_lt_hash.rs": {
+  "status": "moved",
+  "new": [
+   "runtime/src/bank/accounts_lt_hash.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "21-Runtime与Bank.md",
+    643
+   ]
+  ]
+ },
+ "runtime/tests/vote_account.rs": {
+  "status": "exact",
+  "new": [
+   "runtime/tests/vote_account.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "21-Runtime与Bank.md",
+    698
+   ]
+  ]
+ },
+ "ledger/.../blockstore_processor.rs": {
+  "status": "moved",
+  "new": [
+   "ledger/src/blockstore_processor.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "21-Runtime与Bank.md",
+    973
+   ]
+  ]
+ },
+ "bank/tests.rs": {
+  "status": "moved",
+  "new": [
+   "ledger/src/blockstore/tests.rs",
+   "core/src/replay_stage/tests.rs",
+   "runtime/src/serde_snapshot/tests.rs",
+   "runtime/src/bank/tests.rs",
+   "accounts-db/src/accounts_db/tests.rs",
+   "conformance/tests/gossip/tests.rs"
+  ],
+  "note": "same basename, new dir",
+  "cited_in": [
+   [
+    "21-Runtime与Bank.md",
+    988
+   ]
+  ]
+ },
+ "unified-scheduler-pool/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "unified-scheduler-pool/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "21-Runtime与Bank.md",
+    991
+   ],
+   [
+    "22-SVM程序执行.md",
+    44
+   ],
+   [
+    "22-SVM程序执行.md",
+    235
+   ],
+   [
+    "22-SVM程序执行.md",
+    957
+   ],
+   [
+    "22-SVM程序执行.md",
+    992
+   ]
+  ]
+ },
+ "runtime-transaction/src/runtime_transaction.rs": {
+  "status": "exact",
+  "new": [
+   "runtime-transaction/src/runtime_transaction.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "21-Runtime与Bank.md",
+    997
+   ]
+  ]
+ },
+ "runtime/src/account_saver.rs": {
+  "status": "exact",
+  "new": [
+   "runtime/src/account_saver.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    7
+   ],
+   [
+    "22-SVM程序执行.md",
+    52
+   ],
+   [
+    "22-SVM程序执行.md",
+    261
+   ],
+   [
+    "22-SVM程序执行.md",
+    956
+   ],
+   [
+    "22-SVM程序执行.md",
+    994
+   ]
+  ]
+ },
+ "program-runtime/src/vm.rs": {
+  "status": "exact",
+  "new": [
+   "program-runtime/src/vm.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    38
+   ],
+   [
+    "22-SVM程序执行.md",
+    475
+   ],
+   [
+    "22-SVM程序执行.md",
+    952
+   ],
+   [
+    "22-SVM程序执行.md",
+    977
+   ]
+  ]
+ },
+ "svm/tests/integration_test.rs": {
+  "status": "exact",
+  "new": [
+   "svm/tests/integration_test.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    42
+   ],
+   [
+    "22-SVM程序执行.md",
+    97
+   ],
+   [
+    "22-SVM程序执行.md",
+    437
+   ],
+   [
+    "22-SVM程序执行.md",
+    825
+   ],
+   [
+    "22-SVM程序执行.md",
+    948
+   ],
+   [
+    "22-SVM程序执行.md",
+    997
+   ]
+  ]
+ },
+ "svm/src/transaction_processing_result.rs": {
+  "status": "exact",
+  "new": [
+   "svm/src/transaction_processing_result.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    129
+   ],
+   [
+    "22-SVM程序执行.md",
+    947
+   ],
+   [
+    "22-SVM程序执行.md",
+    971
+   ]
+  ]
+ },
+ "program-runtime/src/program_cache_entry.rs": {
+  "status": "renamed",
+  "new": [
+   "program-runtime/src/program_cache/entry.rs"
+  ],
+  "note": "git -M85",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    201
+   ],
+   [
+    "22-SVM程序执行.md",
+    976
+   ]
+  ]
+ },
+ "svm/src/program_loader.rs": {
+  "status": "exact",
+  "new": [
+   "svm/src/program_loader.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    324
+   ],
+   [
+    "22-SVM程序执行.md",
+    969
+   ]
+  ]
+ },
+ "transaction-context/src/transaction.rs": {
+  "status": "exact",
+  "new": [
+   "transaction-context/src/transaction.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    378
+   ],
+   [
+    "22-SVM程序执行.md",
+    981
+   ]
+  ]
+ },
+ "transaction-context/src/transaction_accounts.rs": {
+  "status": "exact",
+  "new": [
+   "transaction-context/src/transaction_accounts.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    385
+   ]
+  ]
+ },
+ "syscalls/src/cpi.rs": {
+  "status": "exact",
+  "new": [
+   "syscalls/src/cpi.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    413
+   ],
+   [
+    "22-SVM程序执行.md",
+    953
+   ],
+   [
+    "22-SVM程序执行.md",
+    983
+   ]
+  ]
+ },
+ "program-runtime/src/cpi.rs": {
+  "status": "exact",
+  "new": [
+   "program-runtime/src/cpi.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    413
+   ],
+   [
+    "22-SVM程序执行.md",
+    953
+   ],
+   [
+    "22-SVM程序执行.md",
+    978
+   ]
+  ]
+ },
+ "programs/bpf_loader/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "programs/bpf_loader/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    422
+   ],
+   [
+    "22-SVM程序执行.md",
+    951
+   ],
+   [
+    "22-SVM程序执行.md",
+    984
+   ]
+  ]
+ },
+ "program-runtime/src/deploy.rs": {
+  "status": "exact",
+  "new": [
+   "program-runtime/src/deploy.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    463
+   ],
+   [
+    "22-SVM程序执行.md",
+    979
+   ]
+  ]
+ },
+ "syscalls/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "syscalls/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    495
+   ],
+   [
+    "22-SVM程序执行.md",
+    540
+   ],
+   [
+    "22-SVM程序执行.md",
+    952
+   ],
+   [
+    "22-SVM程序执行.md",
+    959
+   ],
+   [
+    "22-SVM程序执行.md",
+    982
+   ]
+  ]
+ },
+ "svm-conformance/src/syscall.rs": {
+  "status": "exact",
+  "new": [
+   "svm-conformance/src/syscall.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    540
+   ]
+  ]
+ },
+ "compute-budget-instruction/src/instructions_processor.rs": {
+  "status": "exact",
+  "new": [
+   "compute-budget-instruction/src/instructions_processor.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    554
+   ],
+   [
+    "22-SVM程序执行.md",
+    954
+   ],
+   [
+    "22-SVM程序执行.md",
+    990
+   ]
+  ]
+ },
+ "compute-budget/src/compute_budget.rs": {
+  "status": "exact",
+  "new": [
+   "compute-budget/src/compute_budget.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    570
+   ]
+  ]
+ },
+ "programs/compute-budget/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "programs/compute-budget/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    578
+   ],
+   [
+    "22-SVM程序执行.md",
+    954
+   ],
+   [
+    "22-SVM程序执行.md",
+    987
+   ]
+  ]
+ },
+ "program-test/tests/compute_units.rs": {
+  "status": "renamed",
+  "new": [
+   "accounts-db/src/split_file/common.rs",
+   "accounts-db/src/split_file/utils.rs",
+   "shred/wire-format/src/constants.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    594
+   ]
+  ]
+ },
+ "builtins/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "builtins/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    602
+   ],
+   [
+    "22-SVM程序执行.md",
+    955
+   ],
+   [
+    "22-SVM程序执行.md",
+    988
+   ]
+  ]
+ },
+ "programs/vote/src/vote_processor.rs": {
+  "status": "exact",
+  "new": [
+   "programs/vote/src/vote_processor.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    623
+   ],
+   [
+    "22-SVM程序执行.md",
+    986
+   ]
+  ]
+ },
+ "precompiles/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "precompiles/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    638
+   ],
+   [
+    "22-SVM程序执行.md",
+    989
+   ]
+  ]
+ },
+ "svm/tests/concurrent_tests.rs": {
+  "status": "exact",
+  "new": [
+   "svm/tests/concurrent_tests.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    836
+   ]
+  ]
+ },
+ "svm/src/rollback_accounts.rs": {
+  "status": "exact",
+  "new": [
+   "svm/src/rollback_accounts.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    970
+   ]
+  ]
+ },
+ "svm/src/transaction_execution_result.rs": {
+  "status": "exact",
+  "new": [
+   "svm/src/transaction_execution_result.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    972
+   ]
+  ]
+ },
+ "svm/src/transaction_account_state_info.rs": {
+  "status": "exact",
+  "new": [
+   "svm/src/transaction_account_state_info.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    973
+   ]
+  ]
+ },
+ "program-runtime/src/loaded_programs.rs": {
+  "status": "renamed",
+  "new": [
+   "programs/bpf_loader/tests/extend_program.rs",
+   "runtime/tests/bpf_loader.rs",
+   "runtime/tests/program_cache.rs"
+  ],
+  "note": "name-similarity guess: VERIFY",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    975
+   ]
+  ]
+ },
+ "program-runtime/src/execution_budget.rs": {
+  "status": "exact",
+  "new": [
+   "program-runtime/src/execution_budget.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    980
+   ]
+  ]
+ },
+ "compute-budget/src/compute_budget_limits.rs": {
+  "status": "exact",
+  "new": [
+   "compute-budget/src/compute_budget_limits.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    991
+   ]
+  ]
+ },
+ "runtime/src/bank/check_transactions.rs": {
+  "status": "exact",
+  "new": [
+   "runtime/src/bank/check_transactions.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "22-SVM程序执行.md",
+    996
+   ]
+  ]
+ },
+ "send-transaction-service/src/send_transaction_service.rs": {
+  "status": "exact",
+  "new": [
+   "send-transaction-service/src/send_transaction_service.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "23-RPC与Geyser.md",
+    254
+   ],
+   [
+    "23-RPC与Geyser.md",
+    400
+   ]
+  ]
+ },
+ "rpc/src/rpc_subscriptions.rs": {
+  "status": "exact",
+  "new": [
+   "rpc/src/rpc_subscriptions.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "23-RPC与Geyser.md",
+    401
+   ]
+  ]
+ },
+ "geyser-plugin-manager/src/geyser_plugin_service.rs": {
+  "status": "exact",
+  "new": [
+   "geyser-plugin-manager/src/geyser_plugin_service.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "23-RPC与Geyser.md",
+    403
+   ]
+  ]
+ },
+ "snapshots/src/lib.rs": {
+  "status": "exact",
+  "new": [
+   "snapshots/src/lib.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "24-快照与启动引导.md",
+    90
+   ]
+  ]
+ },
+ "ledger/src/use_snapshot_archives_at_startup.rs": {
+  "status": "exact",
+  "new": [
+   "ledger/src/use_snapshot_archives_at_startup.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "24-快照与启动引导.md",
+    179
+   ],
+   [
+    "24-快照与启动引导.md",
+    417
+   ]
+  ]
+ },
+ "runtime/src/snapshot_controller.rs": {
+  "status": "exact",
+  "new": [
+   "runtime/src/snapshot_controller.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "24-快照与启动引导.md",
+    223
+   ],
+   [
+    "24-快照与启动引导.md",
+    419
+   ]
+  ]
+ },
+ "runtime/src/snapshot_bank_utils.rs": {
+  "status": "exact",
+  "new": [
+   "runtime/src/snapshot_bank_utils.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "24-快照与启动引导.md",
+    309
+   ]
+  ]
+ },
+ "runtime/src/snapshot_package.rs": {
+  "status": "exact",
+  "new": [
+   "runtime/src/snapshot_package.rs"
+  ],
+  "note": "",
+  "cited_in": [
+   [
+    "24-快照与启动引导.md",
+    420
+   ]
+  ]
+ }
+}

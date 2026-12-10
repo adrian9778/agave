@@ -1,0 +1,147 @@
+# DRIFT REPORT 13-TPU交易处理流水线.md  (1037 lines)
+
+## headings
+  L1 # 13 TPU 交易处理流水线
+  L11 ## 快速摘要
+  L13 ### 架构总览（模块与依赖）
+  L33 ### 核心调用序列（逐步逻辑）
+  L43 ### 易错点与边界条件
+  L58 ## 目录
+  L79 ## 1. 先读测试：行为契约
+  L83 ### 1.1 `core/src/banking_stage.rs` 模块测试
+  L95 ### 1.2 `banking_stage/` 子模块测试（按行为主题）
+  L127 ### 1.3 SigVerify / Forwarding
+  L132 ### 1.4 `local-cluster` 中与出块、TPU 相关的测试名称
+  L149 ## 2. Why：为什么 TPU 必须是多 stage 流水线
+  L171 ## 3. What：组件、通道与路径分流
+  L173 ### 3.1 `Tpu` 持有什么
+  L199 ### 3.2 Channel 容量（必须按这些数字实现）
+  L227 ### 3.3 Vote 与 non-vote 路径对照
+  L240 ### 3.4 `SchedulerPriorityFloor`
+  L262 ## 4. How：从 `Tpu::new_with_client` 串到 BroadcastStage
+  L264 ### 4.1 谁创建 `Tpu`
+  L276 ### 4.2 `Tpu::new_with_client` 逐步装配
+  L302 ### 4.3 QUIC streamer 如何把字节变成 `PacketBatch`
+  L316 ### 4.4 `FetchStage` 在 QUIC 时代还做什么
+  L332 ### 4.5 与 PoH / Broadcast 的接口（边界，细节见 15）
+  L347 ## 5. How：SigVerify 与 `SchedulerPriorityFloor`
+  L349 ### 5.1 结构
+  L361 ### 5.2 `run_transaction_task` 逐步逻辑
+  L384 ### 5.3 优先级地板与 scheduler 的闭合回路
+  L402 ## 6. How：`BankingStage::new_num_threads` 内部四类 worker
+  L404 ### 6.1 管理线程
+  L421 ### 6.2 `spawn_internal_central` 创建的线程
+  L441 ### 6.3 check_worker
+  L462 ### 6.4 SchedulerController 主循环
+  L484 ### 6.5 GreedyScheduler
+  L503 ### 6.6 ConsumeWorker
+  L514 ### 6.7 Consumer：执行 → 记 PoH → 提交 Bank
+  L530 ### 6.8 VoteWorker
+  L555 ## 7. How：vote 与 non-vote 两条路径
+  L594 ## 8. How：非 leader 时 `ForwardingStage` 如何转发
+  L596 ### 8.1 启动
+  L606 ### 8.2 主循环
+  L625 ### 8.3 与 BankingStage「Forward」决策的关系（易错）
+  L641 ## 9. How：Gossip 投票监听与确认
+  L663 ## 10. 关键代码关系表
+  L708 ## 11. 调用时序与决策流程
+  L710 ### 11.1 领导者出块时序（非投票）
+  L756 ### 11.2 投票路径时序
+  L788 ### 11.3 非 leader 转发时序
+  L816 ### 11.4 DecisionMaker 与两套处理
+  L840 ### 11.5 优先级地板状态
+  L853 ### 11.6 Consumer 提交闸门
+  L874 ## 12. 并发、背压、关闭语义
+  L876 ### 12.1 线程清单（一个 Validator 的 TPU 侧）
+  L895 ### 12.2 背压策略汇总
+  L908 ### 12.3 关闭
+  L918 ## 13. 可观测性
+  L937 ## 14. 测试覆盖与缺口
+  L960 ## 15. 重新实现检查清单
+  L964 ### 15.1 必须保持的行为契约
+  L985 ### 15.2 可以替换的技术实现
+  L993 ### 15.3 建议实现顺序与每阶段闭环
+  L1005 ### 15.4 客观验收条件
+  L1016 ## 16. 源码阅读建议顺序
+
+## citations needing action
+  L7 [renamed] core/src/cluster_info_vote_listener.rs -> ['bls-sigverify/src/unverified_votes_batch.rs']  (basename present: bls-sigverify/src/unverified_votes_batch.rs)  name-similarity guess: VERIFY
+        ctx: > 源码范围：`core/src/tpu.rs`、`core/src/fetch_stage.rs`、`core/src/sigverify.rs`、`core/src/sigverify_stage.rs`、`core/src/banking_stage.rs`、`core/src/banking_stage/`、`core/src/f
+  L7 [renamed] core/src/banking_trace.rs -> ['core/src/banking_channels.rs']  (basename present: core/src/banking_channels.rs)  name-similarity guess: VERIFY
+        ctx: > 源码范围：`core/src/tpu.rs`、`core/src/fetch_stage.rs`、`core/src/sigverify.rs`、`core/src/sigverify_stage.rs`、`core/src/banking_stage.rs`、`core/src/banking_stage/`、`core/src/f
+  L99 [unknown] decision_maker.rs -> []  not in pathmap
+        ctx: - `decision_maker.rs`：`test_make_consume_or_forward_decision`
+  L109 [unknown] scheduler_controller.rs -> []  not in pathmap
+        ctx: - `scheduler_controller.rs`：`test_schedule_consume_single_threaded_no_conflicts` / `_conflict` / `_multi_batch` / `_thread_selection` / `_retryable`。契约：无账户冲突可并行；冲突必须落到能拿到
+  L110 [unknown] greedy_scheduler.rs -> []  not in pathmap
+        ctx: - `greedy_scheduler.rs`：预算、扫描上限、batch 大小、entry bytes 目标、本地费市场（`test_schedule_local_fee_markets`）。默认 `target_scheduled_cus = MAX_BLOCK_UNITS / 4`。
+  L111 [unknown] check_worker.rs -> []  not in pathmap
+        ctx: - `check_worker.rs`：`bounded_result_queue_does_not_drop_results`。结果队列满时 worker **阻塞发送**，不丢已接收的预检结果。
+  L112 [unknown] receive_and_buffer.rs -> []  not in pathmap
+        ctx: - `receive_and_buffer.rs`：断开 channel、discard、非法格式、过期 blockhash、fee payer 没钱、ALT 解析失败、容量溢出、nonce 去重/驱逐、filter_keys。`Forward` 决策下不应 hold 包（测试注释 `no packets should be held`）
+  L116 [unknown] consumer.rs -> []  not in pathmap
+        ctx: - `consumer.rs`：`test_bank_process_and_record_transactions` 系列。覆盖成功执行、全部未执行、cost tracker 记账与回滚、`AccountInUse`、instruction error、未处理交易返回、状态/loaded addresses 持久化。
+  L117 [unknown] consume_worker.rs -> []  not in pathmap
+        ctx: - `consume_worker.rs`：无 bank 时 drain 队列并 retry、自冲突、TTL、backoff、`max_working_slot` 超限、stale blockhash、all-or-nothing 翻译失败。
+  L118 [unknown] qos_service.rs -> []  not in pathmap
+        ctx: - `qos_service.rs`：成本计算、按 block cost 挑选、提交后更新/未提交回滚、至少 1 page loaded-accounts 成本。
+  L122 [unknown] vote_storage.rs -> []  not in pathmap
+        ctx: - `vote_storage.rs`：只保留每个 vote pubkey 的最新票、epoch 边界驱逐过期 authorized voter、无质押票丢弃、`reinsert_packets`。
+  L123 [unknown] vote_packet_receiver.rs -> []  not in pathmap
+        ctx: - `vote_packet_receiver.rs`：`filter_keys` 命中则丢，未命中则缓冲。
+  L124 [unknown] vote_worker.rs -> []  not in pathmap
+        ctx: - `vote_worker.rs`：pending filter、valid indexes、end-of-slot、是否还应继续处理。
+  L125 [unknown] latest_validator_vote_packet.rs -> []  not in pathmap
+        ctx: - `latest_validator_vote_packet.rs`：反序列化；feature `deprecate_legacy_vote_ixs` 只接受 `TowerSync` / `TowerSyncSwitch`。
+  L129 [unknown] sigverify_stage.rs -> []  not in pathmap
+        ctx: - `sigverify_stage.rs`：`test_sigverify_stage_with_same_tx` 断言 Bloom 去重后 1920 个相同交易只放出 1 个有效包；`without_same_tx` 放出全部 1920。`test_sigverify_stage_tx_v1_feature_gate`：`enable
+  L130 [unknown] forwarding_stage.rs -> []  not in pathmap
+        ctx: - `forwarding_stage.rs`：`test_initial_packet_meta_filter` 只允许 `FROM_STAKED_NODE` 且非 `DISCARD`、非 `FORWARDED`。`test_forwarding` 用 MockClient 证明 vote / non-vote 分通道发送，discar
+  L205 [unknown] tpu.rs -> []  not in pathmap
+        ctx: | `TPU_CHANNEL_SIZE` | **50_000** | `tpu.rs` | QUIC TPU 与 FetchStage 转发线程 → SigVerify 非投票 `packet_receiver`。streamer `try_send`，满则丢。注释：按主网高负载观测取保守上限。 |
+  L208 [moved] validator/.../execute.rs -> ['validator/src/commands/run/execute.rs', 'programs/bpf_loader/tests/execute.rs']  (basename present: validator/src/commands/run/execute.rs, programs/bpf_loader/tests/execute.rs)  same basename, new dir
+        ctx: | `MAX_VOTES_PER_SECOND` | **20** | `tpu.rs`，`pub` | 「每个验证者保守 20 TPS」。注入 `SimpleQosConfig.max_streams_per_second`（`validator/.../execute.rs`），限制投票 QUIC 流速率。 |
+  L210 [unknown] sigverify.rs -> []  not in pathmap
+        ctx: | `SIGVERIFY_GOSSIP_VOTE_WORK_CHANNEL_SIZE` | **50_000** | `sigverify.rs` | Gossip 投票进入验签 worker 的任务队列。满则丢掉剩余未入队的票。 |
+  L211 [unknown] banking_trace.rs -> []  not in pathmap
+        ctx: | `NON_VOTE_CHANNEL_CAPACITY` | **16_384**（`1024 * 16`） | `banking_trace.rs` | SigVerify → BankingStage 非投票。`EvictingSender`：满则挤掉最旧 batch。 |
+  L213 [unknown] banking_stage.rs -> []  not in pathmap
+        ctx: | scheduler/worker `CHANNEL_CAPACITY` | **10_000** | `banking_stage.rs:spawn_internal_central` | check 工作/结果、每个 consume worker 的 `ConsumeWork`。结果回程容量为 `num_workers * 10_0
+  L306 [moved] nonblocking/quic.rs -> ['streamer/src/quic.rs', 'streamer/src/nonblocking/quic.rs']  (basename present: streamer/src/quic.rs, streamer/src/nonblocking/quic.rs)  same basename, new dir
+        ctx: - `spawn_stake_weighted_qos_server` / `spawn_simple_qos_server` 各自 `spawn_runtime_and_server`：新建名为 `solQuicTpu` / `solQuicTpuFwd` / `solQuicTVo` 的多线程 tokio runtime，内部调用 `
+  L501 [unknown] scheduler_messages.rs -> []  not in pathmap
+        ctx: `ConsumeWork` / `FinishedConsumeWork` 定义在 `scheduler_messages.rs`。
+  L667 [unknown] validator.rs -> []  not in pathmap
+        ctx: | `validator.rs:Validator::new_with_exit` | 调用 | `tpu.rs:Tpu::new_with_client` | 节点已加载 `BankForks`/`PohRecorder`/`entry_receiver`；传入 `TpuSockets`、QUIC 配置、`banking_tracer_
+  L671 [unknown] fetch_stage.rs -> []  not in pathmap
+        ctx: | `tpu.rs:Tpu::new_with_client` | 调用 | `fetch_stage.rs:FetchStage::new_with_sender` | UDP vote sockets、`evicting_vote_sender`、`forwarded_packet_receiver`、`poh_recorder` |
+  L685 [unknown] committer.rs -> []  not in pathmap
+        ctx: | `consumer.rs:execute_and_commit_transactions_locked` | 调用 | `committer.rs:Committer::commit_transactions` | 仅 PoH 成功且 processed_count≠0 | `CommitTransactionDetails` | `
+  L690 [unknown] cluster_info_vote_listener.rs -> []  not in pathmap
+        ctx: | `tpu.rs:Tpu::new_with_client` | 调用 | `cluster_info_vote_listener.rs:ClusterInfoVoteListener::new` | `GossipSigVerifyHandle`、`gossip_vote_sender`、`VoteTracker` | 两线程 | A
+  L715 [unknown] quic.rs -> []  not in pathmap
+        ctx: participant "quic.rs spawn_stake_weighted_qos_server" as QuicTpu
+  L1018 [unknown] leader_slot_metrics.rs -> []  not in pathmap
+        ctx: 不要从 `qos_service.rs` 或 `leader_slot_metrics.rs` 开始。按调用链读：
+  L1028 [moved] transaction_scheduler/receive_and_buffer.rs -> ['core/src/banking_stage/transaction_scheduler/receive_and_buffer.rs']  (basename present: core/src/banking_stage/transaction_scheduler/receive_and_buffer.rs)  same basename, new dir
+        ctx: 9. `transaction_scheduler/receive_and_buffer.rs:precheck_transaction` → `check_worker.rs` → `scheduler_controller.rs:run` → `greedy_scheduler.rs:schedule`。
+
+## bare-name cites (should be full paths per house style)
+  L99 decision_maker.rs -> core/src/banking_stage/decision_maker.rs
+  L109 scheduler_controller.rs -> core/src/banking_stage/transaction_scheduler/scheduler_controller.rs
+  L110 greedy_scheduler.rs -> core/src/banking_stage/transaction_scheduler/greedy_scheduler.rs
+  L111 check_worker.rs -> core/src/banking_stage/transaction_scheduler/check_worker.rs
+  L112 receive_and_buffer.rs -> core/src/banking_stage/transaction_scheduler/receive_and_buffer.rs
+  L116 consumer.rs -> core/src/banking_stage/consumer.rs
+  L117 consume_worker.rs -> core/src/banking_stage/consume_worker.rs
+  L118 qos_service.rs -> core/src/banking_stage/qos_service.rs
+  L129 sigverify_stage.rs -> core/benches/sigverify_stage.rs, core/src/sigverify_stage.rs
+  L130 forwarding_stage.rs -> core/src/forwarding_stage.rs
+  L205 tpu.rs -> core/src/tpu.rs
+  L210 sigverify.rs -> perf/benches/sigverify.rs, core/src/sigverify.rs
+  L213 banking_stage.rs -> core/src/banking_stage.rs
+  L501 scheduler_messages.rs -> core/src/banking_stage/scheduler_messages.rs
+  L667 validator.rs -> core/src/validator.rs
+  L671 fetch_stage.rs -> core/src/fetch_stage.rs
+  L685 committer.rs -> core/src/banking_stage/committer.rs
+  L715 quic.rs -> streamer/src/quic.rs, streamer/src/nonblocking/quic.rs

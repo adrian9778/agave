@@ -1,0 +1,64 @@
+# DRIFT REPORT 24-快照与启动引导.md  (444 lines)
+
+## headings
+  L1 # 24 快照与启动引导
+  L11 ## 快速摘要
+  L13 ### 架构总览（模块与依赖）
+  L24 ### 核心调用序列（逐步逻辑）
+  L45 ### 易错点与边界条件
+  L59 ## 目录
+  L75 ## 1. Why：为什么不能每次从 genesis 启动
+  L88 ## 2. snapshots crate：契约与目录
+  L92 ### 2.1 模块
+  L109 ### 2.2 路径常量（`paths.rs`）
+  L128 ### 2.3 Hash 类型
+  L135 ## 3. SnapshotConfig 与间隔
+  L177 ## 4. UseSnapshotArchivesAtStartup
+  L193 ## 5. 运行期：Controller → ABS → Packager
+  L221 ### 5.1 SnapshotController
+  L239 ### 5.2 AccountsBackgroundService
+  L252 ### 5.3 SnapshotPackagerService
+  L285 ## 6. 启动加载：fastboot vs archive vs genesis
+  L325 ## 7. Bootstrap 下载
+  L329 ### 7.1 `rpc_bootstrap`
+  L343 ### 7.2 `attempt_download_genesis_and_snapshot`
+  L351 ### 7.3 `download_snapshots` / `download_snapshot`
+  L369 ### 7.4 与运行期 RPC 的对称
+  L375 ## 8. 关键调用关系表
+  L399 ## 9. 测试证据
+  L414 ## 10. 源码阅读建议顺序
+  L426 ## 11. 重新实现检查清单
+
+## citations needing action
+  L7 [unknown] snapshot_utils.rs -> []  not in pathmap
+        ctx: > 源码范围：`snapshots/src/**`、`runtime/src/{snapshot_utils.rs,snapshot_bank_utils.rs,snapshot_controller.rs,snapshot_package.rs,accounts_background_service.rs}`、`core/src/sna
+  L7 [unknown] snapshot_bank_utils.rs -> []  not in pathmap
+        ctx: > 源码范围：`snapshots/src/**`、`runtime/src/{snapshot_utils.rs,snapshot_bank_utils.rs,snapshot_controller.rs,snapshot_package.rs,accounts_background_service.rs}`、`core/src/sna
+  L7 [unknown] snapshot_controller.rs -> []  not in pathmap
+        ctx: > 源码范围：`snapshots/src/**`、`runtime/src/{snapshot_utils.rs,snapshot_bank_utils.rs,snapshot_controller.rs,snapshot_package.rs,accounts_background_service.rs}`、`core/src/sna
+  L7 [unknown] snapshot_package.rs -> []  not in pathmap
+        ctx: > 源码范围：`snapshots/src/**`、`runtime/src/{snapshot_utils.rs,snapshot_bank_utils.rs,snapshot_controller.rs,snapshot_package.rs,accounts_background_service.rs}`、`core/src/sna
+  L7 [unknown] accounts_background_service.rs -> []  not in pathmap
+        ctx: > 源码范围：`snapshots/src/**`、`runtime/src/{snapshot_utils.rs,snapshot_bank_utils.rs,snapshot_controller.rs,snapshot_package.rs,accounts_background_service.rs}`、`core/src/sna
+  L7 [unknown] bank_forks_utils.rs -> []  not in pathmap
+        ctx: > 源码范围：`snapshots/src/**`、`runtime/src/{snapshot_utils.rs,snapshot_bank_utils.rs,snapshot_controller.rs,snapshot_package.rs,accounts_background_service.rs}`、`core/src/sna
+  L7 [unknown] use_snapshot_archives_at_startup.rs -> []  not in pathmap
+        ctx: > 源码范围：`snapshots/src/**`、`runtime/src/{snapshot_utils.rs,snapshot_bank_utils.rs,snapshot_controller.rs,snapshot_package.rs,accounts_background_service.rs}`、`core/src/sna
+  L109 [unknown] paths.rs -> []  not in pathmap
+        ctx: ### 2.2 路径常量（`paths.rs`）
+  L416 [unknown] kind.rs -> []  not in pathmap
+        ctx: 1. `snapshots/src/snapshot_config.rs` + `kind.rs` + `snapshot_hash.rs` + `paths.rs` 常量。
+  L416 [unknown] snapshot_hash.rs -> []  not in pathmap
+        ctx: 1. `snapshots/src/snapshot_config.rs` + `kind.rs` + `snapshot_hash.rs` + `paths.rs` 常量。
+
+## bare-name cites (should be full paths per house style)
+  L7 snapshot_utils.rs -> runtime/src/snapshot_utils.rs
+  L7 snapshot_bank_utils.rs -> runtime/src/snapshot_bank_utils.rs
+  L7 snapshot_controller.rs -> runtime/src/snapshot_controller.rs
+  L7 snapshot_package.rs -> runtime/src/snapshot_package.rs
+  L7 accounts_background_service.rs -> runtime/src/accounts_background_service.rs
+  L7 bank_forks_utils.rs -> ledger/src/bank_forks_utils.rs
+  L7 use_snapshot_archives_at_startup.rs -> ledger/src/use_snapshot_archives_at_startup.rs
+  L109 paths.rs -> snapshots/src/paths.rs
+  L416 kind.rs -> snapshots/src/kind.rs, shred/wire-format/src/kind.rs
+  L416 snapshot_hash.rs -> snapshots/src/snapshot_hash.rs

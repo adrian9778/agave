@@ -1,0 +1,965 @@
+### votor/src/votor.rs
+  L103  struct ExitOnDrop  enc=None
+  L107..111  impl ExitOnDrop {
+  L108  fn new  enc=impl ExitOnDrop {
+  L113..119  impl Drop for ExitOnDrop {
+  L114  fn drop  enc=impl Drop for ExitOnDrop {
+  L122  struct VotorConfig  enc=None
+  L166  struct SharedContext  enc=None
+  L178  struct Votor  enc=None
+  L185..342  impl Votor {
+  L186  fn new  enc=impl Votor {
+  L322  fn join  enc=impl Votor {
+### votor/src/consensus_pool.rs
+  L35  mod parent_ready_tracker  enc=None
+  L36  mod slot_stake_counters  enc=None
+  L37  mod stats  enc=None
+  L38  mod vote_pool  enc=None
+  L42  enum AddVoteError  enc=None
+  L51  fn get_rank_map  enc=None
+  L64  struct ConsensusPool  enc=None
+  L95..585  impl ConsensusPool {
+  L96  fn new  enc=impl ConsensusPool {
+  L121  fn update_vote_pool  enc=impl ConsensusPool {
+  L136  fn insert_certificate  enc=impl ConsensusPool {
+  L263  fn add_pool_msg  enc=impl ConsensusPool {
+  L305  fn add_pool_vote  enc=impl ConsensusPool {
+  L349  fn add_certs  enc=impl ConsensusPool {
+  L382  fn get_notarize_cert  enc=impl ConsensusPool {
+  L398  fn get_finalize_cert  enc=impl ConsensusPool {
+  L411  fn highest_finalized_slot  enc=impl ConsensusPool {
+  L416  fn highest_notarized_slot  enc=impl ConsensusPool {
+  L430  fn highest_skip_slot  enc=impl ConsensusPool {
+  L449  fn slot_has_finalize_or_finalizefast  enc=impl ConsensusPool {
+  L460  fn slot_has_notar_fallback_or_notar  enc=impl ConsensusPool {
+  L472  fn skip_certified  enc=impl ConsensusPool {
+  L479  fn block_has_notar_fallback_or_stronger  enc=impl ConsensusPool {
+  L486  fn take_pending_safe_to_notar  enc=impl ConsensusPool {
+  L491  fn add_to_pending_safe_to_notar  enc=impl ConsensusPool {
+  L496  fn make_start_leader_decision  enc=impl ConsensusPool {
+  L536  fn maybe_prune  enc=impl ConsensusPool {
+  L551  fn maybe_report  enc=impl ConsensusPool {
+  L555  fn do_report  enc=impl ConsensusPool {
+  L559  fn get_certs_for_standstill  enc=impl ConsensusPool {
+  L582  fn get_highest_finalization_certs  enc=impl ConsensusPool {
+  L588  mod tests  enc=None
+  L615  fn new_test_vote_aggregate  enc=None
+  L624  fn dummy_bitmap  enc=None
+  L630  struct TestContext  enc=None
+  L637..776  impl TestContext {
+  L638  fn new  enc=impl TestContext {
+  L667  fn add_certificate  enc=impl TestContext {
+  L699  fn add_batch  enc=impl TestContext {
+  L741  fn new_vote_msg  enc=impl TestContext {
+  L769  fn add_own_vote_msg  enc=impl TestContext {
+  L778  fn new_vote_aggregate_batch  enc=None
+  L794  fn new_vote_aggregate  enc=None
+  L828  fn create_bank  enc=None
+  L832  fn create_bank_forks  enc=None
+  L844  fn add_skip_vote_range  enc=None
+  L868  fn test_make_decision_leader_does_not_start_if_notarization_missing  enc=None
+  L885  fn test_make_decision_first_alpenglow_slot_edge_case_1  enc=None
+  L901  fn test_make_decision_first_alpenglow_slot_edge_case_2  enc=None
+  L927  fn test_make_decision_first_alpenglow_slot_edge_case_3  enc=None
+  L942  fn test_make_decision_first_alpenglow_slot_edge_case_4  enc=None
+  L967  fn test_make_decision_first_alpenglow_slot_edge_case_5  enc=None
+  L987  fn test_make_decision_first_alpenglow_slot_edge_case_6  enc=None
+  L1006  fn test_make_decision_leader_does_not_start_if_skip_certificate_missing  enc=None
+  L1035  fn test_make_decision_leader_starts_when_no_skip_required  enc=None
+  L1054  fn test_make_decision_leader_starts_if_notarized_and_skips_valid  enc=None
+  L1077  fn test_make_decision_leader_starts_if_skip_range_superset  enc=None
+  L1102  fn test_add_vote_creates_notar_cert  enc=None
+  L1111  fn test_add_vote_creates_notar_fallback_cert  enc=None
+  L1122  fn test_add_vote_and_create_new_certificate_with_types  enc=None
+  L1211  fn test_finalize_fast_cert  enc=None
+  L1220  fn test_notar_cert  enc=None
+  L1229  fn test_notar_fallback_cert  enc=None
+  L1239  fn test_add_certificate_with_types  enc=None
+  L1296  fn assert_single_certificate_range  enc=None
+  L1307  fn test_consecutive_slots  enc=None
+  L1331  fn test_multi_skip_cert  enc=None
+  L1360  fn test_add_multiple_votes  enc=None
+  L1395  fn test_add_multiple_disjoint_votes  enc=None
+  L1461  fn test_update_existing_singleton_vote  enc=None
+  L1498  fn test_update_existing_vote  enc=None
+  L1526  fn test_threshold_not_reached  enc=None
+  L1555  fn test_update_and_skip_range_certify  enc=None
+  L1588  fn test_safe_to_notar  enc=None
+  L1706  fn test_safe_to_skip  enc=None
+  L1750  fn test_handle_new_root  enc=None
+  L1806  fn test_get_certs_for_standstill  enc=None
+  L1931  fn test_new_parent_ready_with_certificates  enc=None
+  L2008  fn test_genesis_certificate_at_root_seeds_parent_ready  enc=None
+  L2048  fn test_vote_message_signature_verification  enc=None
+  L2078  fn received_certs_do_not_set_generated_certs  enc=None
+  L2093  fn created_certs_do_set_generated_certs  enc=None
+### votor/src/consensus_pool/parent_ready_tracker.rs
+  L24  type ParentReady  enc=None
+  L27  enum BlockProductionParent  enc=None
+  L34  struct ParentReadyTracker  enc=None
+  L49  struct ParentReadyStatus  enc=None
+  L64..301  impl ParentReadyTracker {
+  L66  fn new  enc=impl ParentReadyTracker {
+  L114  fn add_new_notar_fallback_or_stronger  enc=impl ParentReadyTracker {
+  L129  fn add_genesis  enc=impl ParentReadyTracker {
+  L133  fn add_notar_fallback_or_stronger  enc=impl ParentReadyTracker {
+  L173  fn add_new_skip  enc=impl ParentReadyTracker {
+  L240  fn parent_ready  enc=impl ParentReadyTracker {
+  L263  fn block_production_parent  enc=impl ParentReadyTracker {
+  L287  fn has_notar_fallback_or_stronger  enc=impl ParentReadyTracker {
+  L293  fn highest_parent_ready  enc=impl ParentReadyTracker {
+  L297  fn set_root  enc=impl ParentReadyTracker {
+  L304  mod tests  enc=None
+  L307  fn root_parent_ready  enc=None
+  L311  fn new_tracker  enc=None
+  L316  fn basic  enc=None
+  L334  fn test_too_many_notar_fallback_blocks  enc=None
+  L345  fn skips  enc=None
+  L363  fn out_of_order  enc=None
+  L383  fn snapshot_wfsm  enc=None
+  L412  fn root_notar_fallback_seeds_parent_ready  enc=None
+  L443  fn restored_parent_ready  enc=None
+  L458  fn highest_parent_ready_out_of_order  enc=None
+  L481  fn missed_window  enc=None
+  L512  fn pick_more_skips  enc=None
+### votor/src/consensus_pool/vote_pool.rs
+  L28  struct VotePool  enc=None
+  L33..171  impl VotePool {
+  L34  fn new  enc=impl VotePool {
+  L41  fn try_produce_cert  enc=impl VotePool {
+  L148  fn add_pool_vote  enc=impl VotePool {
+  L174  enum VotePoolError  enc=None
+  L188  struct VotePools  enc=None
+  L195..276  impl VotePools {
+  L196  fn new  enc=impl VotePools {
+  L211  fn add_pool_vote  enc=impl VotePools {
+  L248  fn purge  enc=impl VotePools {
+  L280  struct AccumulatorsFreeList  enc=None
+  L287..295  impl Default for AccumulatorsFreeList {
+  L288  fn default  enc=impl Default for AccumulatorsFreeList {
+  L297..310  impl AccumulatorsFreeList {
+  L298  fn allocate  enc=impl AccumulatorsFreeList {
+  L305  fn recycle  enc=impl AccumulatorsFreeList {
+  L313  mod tests  enc=None
+  L323  fn add_vote  enc=None
+  L355  fn test_vote_pools_partial_and_full_purge  enc=None
+  L387  fn test_purge_recycles_multiple_accumulators_from_one_pool  enc=None
+  L423  fn test_accumulators_freelist_respects_capacity  enc=None
+  L442  fn test_vote_pools_purge_across_ring_boundary  enc=None
+  L466  fn test_vote_pools_purge_boundaries  enc=None
+  L489  fn test_vote_pools_purge_unchanged_or_older_root  enc=None
+  L511  fn test_vote_pools_capacity_boundary  enc=None
+  L539  fn test_vote_pools_old_vote_rejected  enc=None
+### votor/src/consensus_pool/slot_stake_counters.rs
+  L21  struct SlotStakeCounters  enc=None
+  L32..161  impl SlotStakeCounters {
+  L33  fn new  enc=impl SlotStakeCounters {
+  L53  fn add_vote  enc=impl SlotStakeCounters {
+  L116  fn is_safe_to_notar  enc=impl SlotStakeCounters {
+  L139  fn is_safe_to_skip  enc=impl SlotStakeCounters {
+  L164  mod tests  enc=None
+  L168  fn test_safe_to_notar_first_in_leader_window  enc=None
+  L288  fn test_safe_to_notar_intrawindow_block  enc=None
+  L327  fn test_safe_to_skip  enc=None
+### votor/src/vote_history.rs
+  L25  enum VoteHistoryVersions  enc=None
+  L28..38  impl VoteHistoryVersions {
+  L29  fn new_current  enc=impl VoteHistoryVersions {
+  L33  fn convert_to_current  enc=impl VoteHistoryVersions {
+  L49  struct VoteHistory  enc=None
+  L91..329  impl VoteHistory {
+  L92  fn new  enc=impl VoteHistory {
+  L101  fn voted  enc=impl VoteHistory {
+  L109  fn initialize_genesis  enc=impl VoteHistory {
+  L135  fn voted_notar  enc=impl VoteHistory {
+  L141  fn voted_notar_fallback  enc=impl VoteHistory {
+  L149  fn voted_skip_fallback  enc=impl VoteHistory {
+  L155  fn skipped  enc=impl VoteHistory {
+  L161  fn its_over  enc=impl VoteHistory {
+  L168  fn votes_cast_since  enc=impl VoteHistory {
+  L182  fn bad_window  enc=impl VoteHistory {
+  L189  fn is_block_notarized  enc=impl VoteHistory {
+  L193  fn is_parent_ready  enc=impl VoteHistory {
+  L200  fn root  enc=impl VoteHistory {
+  L205  fn add_vote  enc=impl VoteHistory {
+  L256  fn add_block_notarized  enc=impl VoteHistory {
+  L266  fn add_parent_ready  enc=impl VoteHistory {
+  L282  fn highest_parent_ready_slot  enc=impl VoteHistory {
+  L286  fn highest_parent_ready  enc=impl VoteHistory {
+  L298  fn set_root  enc=impl VoteHistory {
+  L312  fn save  enc=impl VoteHistory {
+  L323  fn restore  enc=impl VoteHistory {
+  L332  enum VoteHistoryError  enc=None
+  L352..360  impl VoteHistoryError {
+  L353  fn is_file_missing  enc=impl VoteHistoryError {
+  L363  mod test  enc=None
+  L371  fn check_votes_cast_since  enc=None
+  L381  fn test_add_votes  enc=None
+  L513  fn test_initialize_genesis  enc=None
+  L538  fn test_initialize_genesis_panics_on_voted_notar_mismatch  enc=None
+  L550  fn test_initialize_genesis_panics_on_notarized_block_mismatch  enc=None
+  L564  fn test_add_notarized_blocks  enc=None
+  L587  fn test_add_parent_ready  enc=None
+  L630  fn test_save_and_restore  enc=None
+### votor/src/vote_history_storage.rs
+  L17  type Result  enc=None
+  L24  type VoteHistoryWincodeConfig  enc=None
+  L27  fn vote_history_wincode_config  enc=None
+  L42  enum SavedVoteHistoryVersions  enc=None
+  L46..80  impl SavedVoteHistoryVersions {
+  L47  fn try_into_vote_history  enc=impl SavedVoteHistoryVersions {
+  L70  fn serialize_into  enc=impl SavedVoteHistoryVersions {
+  L75  fn pubkey  enc=impl SavedVoteHistoryVersions {
+  L82..86  impl From for SavedVoteHistoryVersions {
+  L83  fn from  enc=impl From for SavedVoteHistoryVersions {
+  L97  struct SavedVoteHistory  enc=None
+  L105..123  impl SavedVoteHistory {
+  L106  fn new  enc=impl SavedVoteHistory {
+  L125  trait VoteHistoryStorage  enc=None
+  L126  fn load  enc=None
+  L127  fn store  enc=None
+  L131  struct NullVoteHistoryStorage  enc=None
+  L133..143  impl VoteHistoryStorage for NullVoteHistoryStorage {
+  L134  fn load  enc=impl VoteHistoryStorage for NullVoteHistoryStorage {
+  L140  fn store  enc=impl VoteHistoryStorage for NullVoteHistoryStorage {
+  L146  struct FileVoteHistoryStorage  enc=None
+  L150..160  impl FileVoteHistoryStorage {
+  L151  fn new  enc=impl FileVoteHistoryStorage {
+  L155  fn filename  enc=impl FileVoteHistoryStorage {
+  L162..195  impl VoteHistoryStorage for FileVoteHistoryStorage {
+  L163  fn load  enc=impl VoteHistoryStorage for FileVoteHistoryStorage {
+  L179  fn store  enc=impl VoteHistoryStorage for FileVoteHistoryStorage {
+  L198  mod test  enc=None
+  L220  fn estimate_max_vote_history_size  enc=None
+  L243  fn test_vote_history_preallocation_limit_supports_30k_fallback_slots  enc=None
+  L264  fn test_file_vote_history_storage_30k_normal_slots_without_finalization  enc=None
+  L294  fn test_file_vote_history_storage  enc=None
+  L343  fn test_null_vote_history_storage  enc=None
+  L359  fn test_load_corrupt_vote_history_storage_returns_deserialize_error  enc=None
+  L371  fn test_load_signed_corrupt_vote_history_data_returns_deserialize_error  enc=None
+### votor/src/commitment.rs
+  L7  enum CommitmentType  enc=None
+  L15  struct CommitmentAggregationData  enc=None
+  L21  fn update_commitment_cache  enc=None
+  L39  mod tests  enc=None
+  L43  fn test_update_commitment_cache  enc=None
+### votor/src/slot_clock.rs
+  L13  struct AlpenglowSlotInfo  enc=None
+  L24  struct SharedAlpenglowSlotClock  enc=None
+  L26..70  impl SharedAlpenglowSlotClock {
+  L31  fn update  enc=impl SharedAlpenglowSlotClock {
+  L51  fn update_leader  enc=impl SharedAlpenglowSlotClock {
+  L67  fn load  enc=impl SharedAlpenglowSlotClock {
+  L73  mod tests  enc=None
+  L77  fn test_shared_alpenglow_slot_clock  enc=None
+  L132  fn test_shared_alpenglow_slot_clock_mid_window_recovery  enc=None
+### votor/src/root_utils.rs
+  L30  struct RootContext  enc=None
+  L37  fn set_root  enc=None
+  L102  fn check_and_handle_new_root  enc=None
+  L203  fn set_bank_forks_root  enc=None
+  L277  mod tests  enc=None
+  L309  fn store_program_with_bank_slot  enc=None
+  L328  fn invoke_transaction  enc=None
+  L337  fn load_and_execute  enc=None
+  L360  fn test_set_bank_forks_root_allows_execution_on_gap_bank  enc=None
+  L540  fn test_set_bank_forks_root_quiesces_and_prunes_orphan  enc=None
+### votor/src/event_handler.rs
+  L55  mod stats  enc=None
+  L59  type PendingBlocks  enc=None
+  L62  struct EventHandlerContext  enc=None
+  L78  enum EventLoopError  enc=None
+  L87  struct EventHandler  enc=None
+  L96  fn first_shred_event  enc=None
+  L100  struct LocalContext  enc=None
+  L114..1051  impl EventHandler {
+  L115  fn new  enc=impl EventHandler {
+  L128  fn event_loop  enc=impl EventHandler {
+  L248  fn handle_parent_ready_event  enc=impl EventHandler {
+  L298  fn handle_event  enc=impl EventHandler {
+  L617  fn record_window_start  enc=impl EventHandler {
+  L651  fn add_missing_parent_ready  enc=impl EventHandler {
+  L698  fn handle_set_identity  enc=impl EventHandler {
+  L748  fn send_vote_history_to_consensus_pool  enc=impl EventHandler {
+  L765  fn get_block_parent_block  enc=impl EventHandler {
+  L794  fn try_notar  enc=impl EventHandler {
+  L851  fn check_pending_blocks  enc=impl EventHandler {
+  L885  fn try_final  enc=impl EventHandler {
+  L916  fn try_skip_window  enc=impl EventHandler {
+  L947  fn refresh_votes  enc=impl EventHandler {
+  L983  fn check_rootable_blocks_and_bank_hash_mismatches  enc=impl EventHandler {
+  L1048  fn join  enc=impl EventHandler {
+  L1054  fn request_repair  enc=None
+  L1065  fn request_switch  enc=None
+  L1073  mod tests  enc=None
+  L1120  struct EventHandlerTestContext  enc=None
+  L1146  struct DirectBankForksController  enc=None
+  L1154..1187  impl BankForksController for DirectBankForksController {
+  L1155  fn insert_bank  enc=impl BankForksController for DirectBankForksController {
+  L1159  fn enqueue_set_root  enc=impl BankForksController for DirectBankForksController {
+  L1178  fn clear_bank  enc=impl BankForksController for DirectBankForksController {
+  L1189  fn setup  enc=None
+  L1333..1693  impl EventHandlerTestContext {
+  L1334  fn send_parent_ready_event  enc=impl EventHandlerTestContext {
+  L1347  fn send_timeout_event  enc=impl EventHandlerTestContext {
+  L1360  fn send_block_event  enc=impl EventHandlerTestContext {
+  L1373  fn send_block_notarized_event  enc=impl EventHandlerTestContext {
+  L1386  fn send_timeout_crashed_leader_event  enc=impl EventHandlerTestContext {
+  L1399  fn send_first_shred_event  enc=impl EventHandlerTestContext {
+  L1412  fn send_safe_to_notar_event  enc=impl EventHandlerTestContext {
+  L1425  fn send_safe_to_skip_event  enc=impl EventHandlerTestContext {
+  L1438  fn send_produce_window_event  enc=impl EventHandlerTestContext {
+  L1461  fn send_finalized_event  enc=impl EventHandlerTestContext {
+  L1477  fn send_set_identity_event  enc=impl EventHandlerTestContext {
+  L1490  fn send_standstill_event  enc=impl EventHandlerTestContext {
+  L1503  fn create_block_only  enc=impl EventHandlerTestContext {
+  L1512  fn create_block_and_send_block_event  enc=impl EventHandlerTestContext {
+  L1522  fn check_for_votes  enc=impl EventHandlerTestContext {
+  L1544  fn expected_vote_message  enc=impl EventHandlerTestContext {
+  L1559  fn check_for_vote  enc=impl EventHandlerTestContext {
+  L1582  fn check_for_own_vote  enc=impl EventHandlerTestContext {
+  L1588  fn check_for_own_votes  enc=impl EventHandlerTestContext {
+  L1606  fn check_no_own_vote  enc=impl EventHandlerTestContext {
+  L1613  fn check_for_commitment  enc=impl EventHandlerTestContext {
+  L1628  fn check_no_vote_or_commitment  enc=impl EventHandlerTestContext {
+  L1639  fn check_parent_ready_slot  enc=impl EventHandlerTestContext {
+  L1645  fn check_timeout_set  enc=impl EventHandlerTestContext {
+  L1649  fn check_alpenglow_slot  enc=impl EventHandlerTestContext {
+  L1667  fn check_for_metrics_event  enc=impl EventHandlerTestContext {
+  L1675  fn crate_vote_history_storage_and_switch_identity  enc=impl EventHandlerTestContext {
+  L1696  fn test_received_block_event_and_parent_ready_event  enc=None
+  L1771  fn test_restored_parent_ready_sets_timeout  enc=None
+  L1790  fn test_received_block_notarized_and_timeout  enc=None
+  L1884  fn test_received_timeout_crashed_leader_and_first_shred  enc=None
+  L1908  fn test_blockstore_first_shred_reaches_event_handler  enc=None
+  L1982  fn test_try_skip_window_starts_after_unaligned_genesis  enc=None
+  L2007  fn test_try_skip_window_clears_pending_blocks  enc=None
+  L2030  fn test_received_safe_to_notar  enc=None
+  L2092  fn test_received_safe_to_skip  enc=None
+  L2126  fn test_received_produce_window  enc=None
+  L2167  fn test_received_finalized  enc=None
+  L2204  fn test_finalized_leaves_rooted_commitment_to_replay  enc=None
+  L2206  struct NoopSetRootBankForksController  enc=None
+  L2210..2223  impl BankForksController for NoopSetRootBankForksController {
+  L2211  fn insert_bank  enc=impl BankForksController for NoopSetRootBankForksController {
+  L2218  fn enqueue_set_root  enc=impl BankForksController for NoopSetRootBankForksController {
+  L2220  fn clear_bank  enc=impl BankForksController for NoopSetRootBankForksController {
+  L2261  fn test_finalized_block_with_bank_hash_mismatch_panics  enc=None
+  L2278  fn test_finalized_different_block_id_with_bank_hash_mismatch_does_not_panic  enc=None
+  L2301  fn test_recovery_parent_ready_keeps_anchored_window_time  enc=None
+  L2341  fn test_parent_ready_in_middle_of_window  enc=None
+  L2399  fn test_parent_ready_for_first_slot_of_window  enc=None
+  L2432  fn test_received_standstill  enc=None
+  L2484  fn test_startup_replays_vote_history_to_consensus_pool  enc=None
+  L2515  fn test_received_set_identity  enc=None
+  L2563  fn test_set_identity_reconciles_local_state_with_restored_history  enc=None
+  L2634  fn test_set_identity_reconciles_pending_blocks_with_effective_bank_root  enc=None
+  L2703  fn test_set_identity_replays_restored_vote_history_to_consensus_pool  enc=None
+  L2742  fn test_standstill_slot_tracking  enc=None
+### votor/src/event.rs
+  L14  struct CompletedBlock  enc=None
+  L22  struct LeaderWindowInfo  enc=None
+  L29  type VotorEventSender  enc=None
+  L30  type VotorEventReceiver  enc=None
+  L33  enum FinalizationType  enc=None
+  L38..46  impl FinalizationType {
+  L40  fn as_bool  enc=impl FinalizationType {
+  L50  enum VotorEvent  enc=None
+  L97..131  impl VotorEvent {
+  L99  fn should_ignore  enc=impl VotorEvent {
+  L133  type RepairEventSender  enc=None
+  L134  type RepairEventReceiver  enc=None
+  L138  enum RepairEvent  enc=None
+  L146..152  impl RepairEvent {
+  L147  fn slot  enc=impl RepairEvent {
+  L156  enum SwitchBankEvent  enc=None
+  L161..167  impl SwitchBankEvent {
+  L162  fn block  enc=impl SwitchBankEvent {
+  L170..179  impl Ord for SwitchBankEvent {
+  L171  fn cmp  enc=impl Ord for SwitchBankEvent {
+  L181..185  impl PartialOrd for SwitchBankEvent {
+  L182  fn partial_cmp  enc=impl PartialOrd for SwitchBankEvent {
+  L194  struct LatestSwitchRequest  enc=None
+  L196..211  impl LatestSwitchRequest {
+  L199  fn try_advance  enc=impl LatestSwitchRequest {
+  L208  fn take  enc=impl LatestSwitchRequest {
+  L214  mod tests  enc=None
+  L217  fn block  enc=None
+  L226  fn switch  enc=None
+  L231  fn latest_switch_request_advances_by_slot_with_lowest_block_id_tie_breaker  enc=None
+### votor/src/voting_service.rs
+  L44  fn rate_limit_pps_for_slot_duration  enc=None
+  L59  fn votor_rate_limit_pps  enc=None
+  L71  struct VotingService  enc=None
+  L78..108  impl VotingService {
+  L79  fn new  enc=impl VotingService {
+  L105  fn join  enc=impl VotingService {
+  L128  struct RewardVoteCopy  enc=None
+  L139  struct RewardVoteCopies  enc=None
+  L143..212  impl RewardVoteCopies {
+  L146  fn schedule  enc=impl RewardVoteCopies {
+  L187  fn send_due  enc=impl RewardVoteCopies {
+  L209  fn next_due  enc=impl RewardVoteCopies {
+  L215  enum BLSOp  enc=None
+  L229  struct StandstillRefreshQueue  enc=None
+  L235..243  impl Default for StandstillRefreshQueue {
+  L236  fn default  enc=impl Default for StandstillRefreshQueue {
+  L245..342  impl StandstillRefreshQueue {
+  L246  fn insert  enc=impl StandstillRefreshQueue {
+  L252  fn prune  enc=impl StandstillRefreshQueue {
+  L260  fn is_empty  enc=impl StandstillRefreshQueue {
+  L266  fn for_next_n_messages  enc=impl StandstillRefreshQueue {
+  L325  fn should_refresh  enc=impl StandstillRefreshQueue {
+  L330  fn reset_refresh_timer  enc=impl StandstillRefreshQueue {
+  L335  fn next_messages  enc=impl StandstillRefreshQueue {
+  L344  struct VotingServiceContext  enc=None
+  L355..493  impl VotingServiceContext {
+  L356  fn new  enc=impl VotingServiceContext {
+  L376  fn run  enc=impl VotingServiceContext {
+  L404  fn maybe_handle_standstill_queue  enc=impl VotingServiceContext {
+  L447  fn handle_bls_op  enc=impl VotingServiceContext {
+  L498  fn broadcast_consensus_message  enc=None
+  L513  fn send_to_egress  enc=None
+  L530  mod tests  enc=None
+  L579  fn test_vote_message  enc=None
+  L590  fn test_vote  enc=None
+  L602  fn test_certificate_message  enc=None
+  L617  fn test_rate_limit_pps_for_slot_duration  enc=None
+  L633  fn test_votor_rate_limit_pps_covers_every_slot_time_reduction  enc=None
+  L646  fn test_reward_vote_copies_fit_rate_limit  enc=None
+  L660  fn test_leader_schedule_cache  enc=None
+  L673  fn reward_leader  enc=None
+  L686  fn test_reward_vote_copies_schedule  enc=None
+  L720  fn test_reward_vote_copies_not_scheduled_for_self  enc=None
+  L740  fn test_reward_vote_copies_capped  enc=None
+  L763  fn due_and_future_copies  enc=None
+  L782  fn test_reward_vote_copies_send_due  enc=None
+  L806  fn test_reward_vote_copies_cleared_in_standstill  enc=None
+  L825  fn test_standstill_refresh_queue_cycles_by_slot  enc=None
+  L845  fn test_standstill_refresh_queue_deduplicates_identical_messages  enc=None
+  L857  fn test_standstill_refresh_queue_wraps_to_fill_budget  enc=None
+  L876  fn test_standstill_refresh_queue_prunes_finalized_messages  enc=None
+  L895  fn spawn_endpoint  enc=None
+  L930  fn create_voting_service  enc=None
+  L1002  fn test_send_message  enc=None
+### votor/src/voting_utils.rs
+  L37  enum GenerateVoteTxResult  enc=None
+  L68..100  impl GenerateVoteTxResult {
+  L69  fn is_non_voting  enc=impl GenerateVoteTxResult {
+  L73  fn is_hot_spare  enc=impl GenerateVoteTxResult {
+  L77  fn is_invalid_config  enc=impl GenerateVoteTxResult {
+  L89  fn is_transient_error  enc=impl GenerateVoteTxResult {
+  L103  enum VoteError  enc=None
+  L115  struct VotingContext  enc=None
+  L134  fn get_or_insert_bls_keypair  enc=None
+  L152  fn generate_vote_tx  enc=None
+  L235  fn create_vote_message  enc=None
+  L267  fn handle_skippable_vote_error  enc=None
+  L288  fn insert_vote_and_create_bls_message  enc=None
+  L313  fn create_and_send_own_vote_message  enc=None
+  L357  fn generate_refresh_vote_message  enc=None
+  L371  mod tests  enc=None
+  L388  fn generate_expected_consensus_message  enc=None
+  L406  fn setup_voting_context_and_bank_forks  enc=None
+  L420  fn setup_voting_context_and_bank_forks_with_forks  enc=None
+  L468  fn test_generate_own_vote_message  enc=None
+  L534  fn test_wait_to_vote_slot  enc=None
+  L563  fn test_non_voting_node  enc=None
+  L602  fn test_wrong_identity_keypair  enc=None
+  L631  fn test_wrong_vote_account_pubkey  enc=None
+  L661  fn test_panic_on_future_slot  enc=None
+  L678  fn test_zero_staked_validator_fails_voting  enc=None
+### votor/src/peer_list_updater.rs
+  L32  struct PeerListUpdater  enc=None
+  L42..145  impl PeerListUpdater {
+  L44  fn new_for_tests  enc=impl PeerListUpdater {
+  L52  fn new  enc=impl PeerListUpdater {
+  L82  fn refresh_peer_list  enc=impl PeerListUpdater {
+  L147  struct PeerListKeyUpdater  enc=None
+  L151..158  impl NotifyKeyUpdate for PeerListKeyUpdater {
+  L152  fn update_key  enc=impl NotifyKeyUpdate for PeerListKeyUpdater {
+  L161  struct PeerListService  enc=None
+  L166..221  impl PeerListService {
+  L167  fn new  enc=impl PeerListService {
+  L214  fn key_updater  enc=impl PeerListService {
+  L218  fn join  enc=impl PeerListService {
+  L224  mod tests  enc=None
+  L250  fn update_cluster_info  enc=None
+  L295  fn create_bank_forks_and_cluster_info  enc=None
+  L308  fn create_bank_forks_and_cluster_info_with_socket_addr_space  enc=None
+  L364  fn empty_peer_list_channel  enc=None
+  L373  fn test_unstaked_node_admits_staked_set_without_pushing  enc=None
+  L410  fn test_refresh_honors_provided_identity  enc=None
+  L449  fn gossip_resolved_overrides  enc=None
+  L460  fn test_overrides_admit_peers_on_unstaked_node  enc=None
+  L504  fn test_overrides_extend_staked_peer_list  enc=None
+  L553  fn test_override_missing_from_gossip_has_no_address  enc=None
+  L577  fn test_override_chosen_address_overrides_gossip  enc=None
+  L606  fn test_pinned_override_absent_from_gossip_bypasses_address_filter  enc=None
+  L652  fn test_gossip_addresses_respect_socket_addr_space  enc=None
+### votor/src/aggregate_accumulator.rs
+  L21  enum AggregateAccumulatorError  enc=None
+  L33  fn default_bitvec  enc=None
+  L39  struct AggregateAccumulator  enc=None
+  L45..203  impl AggregateAccumulator {
+  L47  fn new  enc=impl AggregateAccumulator {
+  L55  fn from_recycled_ranks  enc=impl AggregateAccumulator {
+  L66  fn add_aggregate  enc=impl AggregateAccumulator {
+  L81  fn add_own_vote_message  enc=impl AggregateAccumulator {
+  L98  fn try_build_base2_cert  enc=impl AggregateAccumulator {
+  L123  fn try_build_base3_cert  enc=impl AggregateAccumulator {
+  L182  fn into_sig_and_ranks  enc=impl AggregateAccumulator {
+  L192  fn stake  enc=impl AggregateAccumulator {
+  L196  fn into_ranks  enc=impl AggregateAccumulator {
+  L200  fn is_identity  enc=impl AggregateAccumulator {
+  L206  mod tests  enc=None
+  L215  fn new_accumulator  enc=None
+  L230  fn test_base3_identity_fallback_uses_primary_base2  enc=None
+  L255  fn test_base3_identity_fallback_stake_is_ignored  enc=None
+  L271  fn test_base3_identity_primary_uses_fallback_only  enc=None
+  L298  fn test_base3_identity_primary_stake_is_ignored  enc=None
+### votor/src/timer_manager.rs
+  L4  mod stats  enc=None
+  L5  mod timers  enc=None
+  L32  struct TimerManager  enc=None
+  L37..110  impl TimerManager {
+  L38  fn new  enc=impl TimerManager {
+  L81  fn set_timeouts  enc=impl TimerManager {
+  L101  fn join  enc=impl TimerManager {
+  L107  fn is_timeout_set  enc=impl TimerManager {
+  L113  mod tests  enc=None
+  L124  fn test_timer_manager  enc=None
+  L176  fn test_new_earlier_timer_wakes_sleeping_worker  enc=None
+### votor/src/timer_manager/timers.rs
+  L19  fn calculate_timeout_multiplier  enc=None
+  L35  struct TimeoutConfig  enc=None
+  L41..54  impl TimeoutConfig {
+  L42  fn scaled  enc=impl TimeoutConfig {
+  L58  enum TimerState  enc=None
+  L81..171  impl TimerState {
+  L88  fn new  enc=impl TimerState {
+  L113  fn progress  enc=impl TimerState {
+  L163  fn next_fire  enc=impl TimerState {
+  L174  struct Timers  enc=None
+  L184..270  impl Timers {
+  L185  fn new  enc=impl Timers {
+  L197  fn set_timeouts  enc=impl Timers {
+  L229  fn progress  enc=impl Timers {
+  L262  fn stats  enc=impl Timers {
+  L267  fn is_timeout_set  enc=impl Timers {
+  L273  mod tests  enc=None
+  L277  fn timer_state_machine  enc=None
+  L325  fn timers_progress  enc=None
+  L361  fn default_timeout_schedule_matches_slot_pacing  enc=None
+  L403  fn timer_state_with_multiplier  enc=None
+  L451  fn test_calculate_timeout_multiplier  enc=None
+  L478  fn timer_state_caps_at_max_timeout  enc=None
+### votor/src/consensus_pool_service.rs
+  L8  mod staked_status  enc=None
+  L9  mod stats  enc=None
+  L57  enum PoolVote  enc=None
+  L62..69  impl PoolVote {
+  L63  fn vote  enc=impl PoolVote {
+  L71  enum PoolMessage  enc=None
+  L86  struct ConsensusPoolContext  enc=None
+  L111..159  impl ConsensusPoolContext {
+  L112  fn new_consensus_pool  enc=impl ConsensusPoolContext {
+  L126  fn initial_parent_ready  enc=impl ConsensusPoolContext {
+  L138  fn _initial_parent_ready  enc=impl ConsensusPoolContext {
+  L161  struct ConsensusPoolService  enc=None
+  L165..712  impl ConsensusPoolService {
+  L166  fn new  enc=impl ConsensusPoolService {
+  L195  fn handle_new_finalized  enc=impl ConsensusPoolService {
+  L213  fn send_certs  enc=impl ConsensusPoolService {
+  L223  fn refresh_certs  enc=impl ConsensusPoolService {
+  L233  fn enqueue_certificates  enc=impl ConsensusPoolService {
+  L269  fn main_loop  enc=impl ConsensusPoolService {
+  L366  fn add_pool_msg  enc=impl ConsensusPoolService {
+  L388  fn add_produce_block_event  enc=impl ConsensusPoolService {
+  L472  fn process_pending_safe_to_notar  enc=impl ConsensusPoolService {
+  L546  fn join  enc=impl ConsensusPoolService {
+  L550  fn receive_own_votes  enc=impl ConsensusPoolService {
+  L595  fn receive_footer_certs  enc=impl ConsensusPoolService {
+  L640  fn receive_consensus_msgs  enc=impl ConsensusPoolService {
+  L691  fn receive_msgs  enc=impl ConsensusPoolService {
+  L714  fn root_block  enc=None
+  L725  mod tests  enc=None
+  L753  struct TestContext  enc=None
+  L766..839  impl TestContext {
+  L767  fn new  enc=impl TestContext {
+  L841..845  impl Default for TestContext {
+  L842  fn default  enc=impl Default for TestContext {
+  L848  fn test_first_vote_uses_current_root_after_delayed_activation  enc=None
+  L911  fn test_receive_and_send_consensus_message  enc=None
+  L1056  fn test_receive_own_votes_limits_messages_per_call  enc=None
+  L1104  fn test_receive_consensus_msgs_limits_messages_per_call  enc=None
+  L1138  fn test_receive_consensus_msgs_stops_after_crossing_message_limit  enc=None
+  L1181  fn test_receive_footer_certs_limits_messages_per_call  enc=None
+  L1216  fn test_send_produce_block_event  enc=None
+  L1286  fn test_can_produce_window_immediately_on_restart  enc=None
+  L1343  fn test_kick_off_parent_ready_uses_restored_vote_history  enc=None
+  L1365  fn test_send_certificates  enc=None
+  L1402  fn test_send_certificates_refresh  enc=None
+  L1428  fn test_send_certificates_skips_unstaked_identity  enc=None
+  L1453  fn test_send_certificates_channel_disconnected  enc=None
+  L1469  fn test_maybe_update_root_and_send_new_certificates  enc=None
+### votor-messages/src/vote.rs
+  L10  enum Vote  enc=None
+  L25..135  impl Vote {
+  L27  fn new_notarization_vote  enc=impl Vote {
+  L32  fn new_finalization_vote  enc=impl Vote {
+  L37  fn new_skip_vote  enc=impl Vote {
+  L42  fn new_notarization_fallback_vote  enc=impl Vote {
+  L47  fn new_skip_fallback_vote  enc=impl Vote {
+  L52  fn new_genesis_vote  enc=impl Vote {
+  L57  fn slot  enc=impl Vote {
+  L69  fn block_id  enc=impl Vote {
+  L79  fn is_notarization  enc=impl Vote {
+  L84  fn is_finalize  enc=impl Vote {
+  L89  fn is_skip  enc=impl Vote {
+  L94  fn is_notarize_fallback  enc=impl Vote {
+  L99  fn is_skip_fallback  enc=impl Vote {
+  L104  fn is_genesis_vote  enc=impl Vote {
+  L109  fn counts_for_rewards  enc=impl Vote {
+  L122  fn new_unique_notar  enc=impl Vote {
+  L130  fn new_unique_notar_fallback  enc=impl Vote {
+  L139  struct NotarizationVote  enc=None
+  L146  struct FinalizationVote  enc=None
+  L155  struct SkipVote  enc=None
+  L162  struct NotarizationFallbackVote  enc=None
+  L169  struct SkipFallbackVote  enc=None
+  L176  struct GenesisVote  enc=None
+### votor-messages/src/certificate.rs
+  L11  struct CertSignature  enc=None
+  L21  struct GenesisCert  enc=None
+  L30  struct NotarCert  enc=None
+  L39  struct FinalizeCert  enc=None
+  L48  struct FastFinalizeCert  enc=None
+  L58  struct Certificate  enc=None
+  L70  enum CertificateType  enc=None
+  L85..156  impl CertificateType {
+  L88  fn new_unique_notar  enc=impl CertificateType {
+  L94  fn new_unique_notar_fallback  enc=impl CertificateType {
+  L99  fn slot  enc=impl CertificateType {
+  L111  fn threshold  enc=impl CertificateType {
+  L123  fn is_fast_finalization  enc=impl CertificateType {
+  L128  fn is_finalization  enc=impl CertificateType {
+  L133  fn is_slow_finalization  enc=impl CertificateType {
+  L138  fn is_notarize  enc=impl CertificateType {
+  L143  fn is_notarize_fallback  enc=impl CertificateType {
+  L148  fn is_skip  enc=impl CertificateType {
+  L153  fn is_genesis  enc=impl CertificateType {
+### votor-messages/src/consensus_message.rs
+  L17  struct PodBLSSignature  enc=None
+  L24  fn sample_hash  enc=None
+  L47  struct BlockId  enc=None
+  L51..73  impl BlockId {
+  L54  fn new_unique  enc=impl BlockId {
+  L60  fn sample  enc=impl BlockId {
+  L65  fn as_bytes  enc=impl BlockId {
+  L70  fn to_hash  enc=impl BlockId {
+  L75..79  impl Display for BlockId {
+  L76  fn fmt  enc=impl Display for BlockId {
+  L81..85  impl From for BlockId {
+  L82  fn from  enc=impl From for BlockId {
+  L105  struct Block  enc=None
+  L112..121  impl Block {
+  L115  fn new_unique  enc=impl Block {
+  L125  struct VoteMessage  enc=None
+  L139  enum ConsensusMessage  enc=None
+### votor-messages/src/stake.rs
+  L11  struct Stake  enc=None
+  L13..37  impl Stake {
+  L15  fn increment  enc=impl Stake {
+  L20  fn decrement  enc=impl Stake {
+  L27  fn add  enc=impl Stake {
+  L34  fn sub  enc=impl Stake {
+  L39..43  impl From for Stake {
+  L40  fn from  enc=impl From for Stake {
+  L45..49  impl Display for Stake {
+  L46  fn fmt  enc=impl Display for Stake {
+  L54  struct NonZeroStake  enc=None
+  L56..86  impl NonZeroStake {
+  L58  fn new  enc=impl NonZeroStake {
+  L66  fn get  enc=impl NonZeroStake {
+  L71  fn fraction  enc=impl NonZeroStake {
+  L76  fn increment  enc=impl NonZeroStake {
+  L83  fn add  enc=impl NonZeroStake {
+  L89  mod tests  enc=None
+  L93  fn test_stake_addition  enc=None
+  L114  fn test_stake_subtraction  enc=None
+  L136  fn test_stake_default  enc=None
+  L141  fn test_nonzero_stake_new  enc=None
+  L149  fn test_stake_from_nonzero_stake  enc=None
+  L156  fn test_nonzero_stake_addition  enc=None
+  L177  fn test_nonzero_stake_fraction  enc=None
+### votor-messages/src/finalized_slot.rs
+  L9  enum FinalizedSlot  enc=None
+  L16..23  impl FinalizedSlot {
+  L18  fn slot  enc=impl FinalizedSlot {
+  L25..37  impl Ord for FinalizedSlot {
+  L27  fn cmp  enc=impl Ord for FinalizedSlot {
+  L39..43  impl PartialOrd for FinalizedSlot {
+  L40  fn partial_cmp  enc=impl PartialOrd for FinalizedSlot {
+  L46  mod tests  enc=None
+  L51  fn validation  enc=None
+### votor-messages/src/wire.rs
+  L64  fn sample_bls_signature  enc=None
+  L74  struct PodBLSSignature  enc=None
+  L79  struct WireVoteSignature  enc=None
+  L88..93  impl From for WireVoteSignature {
+  L89  fn from  enc=impl From for WireVoteSignature {
+  L97  struct WireBlockVoteMessage  enc=None
+  L104  struct WireSlotVoteMessage  enc=None
+  L113  struct WireCertSignature  enc=None
+  L125..132  impl From for WireCertSignature {
+  L126  fn from  enc=impl From for WireCertSignature {
+  L136  struct WireSlotCertMessage  enc=None
+  L145  struct WireBlockCertMessage  enc=None
+  L155  enum WireConsensusMessageKind  enc=None
+  L183..257  impl WireConsensusMessageKind {
+  L184  fn new  enc=impl WireConsensusMessageKind {
+  L191  fn new_from_vote  enc=impl WireConsensusMessageKind {
+  L222  fn new_from_cert  enc=impl WireConsensusMessageKind {
+  L246  fn slot  enc=impl WireConsensusMessageKind {
+  L261  struct ExpectedShredVersion  enc=None
+  L266  struct WireConsensusMessageV1  enc=None
+  L273..273  impl
+  L276  type Dst  enc=None
+  L278  fn read_with_context  enc=None
+  L299..324  impl WireConsensusMessageV1 {
+  L300  fn new  enc=impl WireConsensusMessageV1 {
+  L307  fn new_from_vote  enc=impl WireConsensusMessageV1 {
+  L314  fn new_from_cert  enc=impl WireConsensusMessageV1 {
+  L321  fn slot  enc=impl WireConsensusMessageV1 {
+  L338  enum VersionedWireConsensusMessage  enc=None
+  L346..346  impl
+  L349  type Dst  enc=None
+  L351  fn read_with_context  enc=None
+  L374..412  impl VersionedWireConsensusMessage {
+  L376  fn deserialize_with_expected_shred_version  enc=impl VersionedWireConsensusMessage {
+  L389  fn new  enc=impl VersionedWireConsensusMessage {
+  L395  fn new_from_vote  enc=impl VersionedWireConsensusMessage {
+  L401  fn new_from_cert  enc=impl VersionedWireConsensusMessage {
+  L407  fn slot  enc=impl VersionedWireConsensusMessage {
+  L426  enum VotePayloadToSign  enc=None
+  L477..536  impl VotePayloadToSign {
+  L479  fn new_from_vote  enc=impl VotePayloadToSign {
+  L509  fn slot  enc=impl VotePayloadToSign {
+  L521  fn to_hashed_msg  enc=impl VotePayloadToSign {
+  L538..552  impl From for Vote {
+  L540  fn from  enc=impl From for Vote {
+  L555  fn get_vote_payload_to_sign  enc=None
+  L561  mod tests  enc=None
+  L564  fn vote_payloads  enc=None
+  L599  fn test_vote_payload_to_sign_serialized_sizes  enc=None
+  L641  fn test_vote_payload_to_hashed_msg_matches_wincode_serialization  enc=None
+### votor-messages/src/migration.rs
+  L99  enum MigrationPhase  enc=None
+  L143..269  impl MigrationPhase {
+  L145  fn is_pre_feature_activation  enc=impl MigrationPhase {
+  L150  fn is_in_migration  enc=impl MigrationPhase {
+  L155  fn is_ready_to_enable  enc=impl MigrationPhase {
+  L161  fn is_alpenglow_enabled  enc=impl MigrationPhase {
+  L169  fn is_full_alpenglow_epoch  enc=impl MigrationPhase {
+  L175  fn is_alpenglow_block  enc=impl MigrationPhase {
+  L188  fn qualifies_for_genesis_discovery  enc=impl MigrationPhase {
+  L205  fn should_report_commitment_or_root  enc=impl MigrationPhase {
+  L219  fn should_root_during_startup  enc=impl MigrationPhase {
+  L232  fn should_publish_epoch_slots  enc=impl MigrationPhase {
+  L244  fn should_send_votor_event  enc=impl MigrationPhase {
+  L249  fn should_respond_to_ancestor_hashes_requests  enc=impl MigrationPhase {
+  L255  fn should_have_alpenglow_ticks  enc=impl MigrationPhase {
+  L260  fn should_allow_block_markers  enc=impl MigrationPhase {
+  L266  fn should_use_double_merkle_block_id  enc=impl MigrationPhase {
+  L273  struct MigrationStatus  enc=None
+  L284..289  impl Default for MigrationStatus {
+  L286  fn default  enc=impl Default for MigrationStatus {
+  L302..681  impl MigrationStatus {
+  L304  fn new  enc=impl MigrationStatus {
+  L315  fn post_migration_status  enc=impl MigrationStatus {
+  L333  fn enable_alpenglow_for_tests  enc=impl MigrationStatus {
+  L348  fn initialize  enc=impl MigrationStatus {
+  L392  fn set_pubkey  enc=impl MigrationStatus {
+  L397  fn my_pubkey  enc=impl MigrationStatus {
+  L402  fn log_phase  enc=impl MigrationStatus {
+  L432  fn record_feature_activation  enc=impl MigrationStatus {
+  L454  fn migration_slot  enc=impl MigrationStatus {
+  L465  fn eligible_genesis_block  enc=impl MigrationStatus {
+  L477  fn set_genesis_block  enc=impl MigrationStatus {
+  L538  fn set_genesis_certificate  enc=impl MigrationStatus {
+  L590  fn enable_alpenglow_during_startup  enc=impl MigrationStatus {
+  L616  fn alpenglow_rooted_new_epoch  enc=impl MigrationStatus {
+  L638  fn genesis_block  enc=impl MigrationStatus {
+  L643  fn genesis_certificate  enc=impl MigrationStatus {
+  L662  fn wait_for_migration_or_exit  enc=impl MigrationStatus {
+### votor-transport/src/transport.rs
+  L28  fn compute_max_incoming  enc=None
+  L37  fn new_transport_config  enc=None
+  L60  fn new_server_config  enc=None
+  L87  fn new_client_config  enc=None
+  L106  mod tests  enc=None
+  L116  fn max_incoming_splits_across_endpoints  enc=None
+### votor-transport/src/endpoint.rs
+  L39  struct Datagram  enc=None
+  L47  enum EgressMessage  enc=None
+  L55..59  impl From for EgressMessage {
+  L56  fn from  enc=impl From for EgressMessage {
+  L62  struct QuicDatagramEndpoint  enc=None
+  L77..266  impl QuicDatagramEndpoint {
+  L92  fn spawn  enc=impl QuicDatagramEndpoint {
+  L226  fn key_updater  enc=impl QuicDatagramEndpoint {
+  L231  fn ban_sender  enc=impl QuicDatagramEndpoint {
+  L238  fn stop  enc=impl QuicDatagramEndpoint {
+  L243  fn join  enc=impl QuicDatagramEndpoint {
+  L247  fn stop_and_join_tasks  enc=impl QuicDatagramEndpoint {
+  L270..283  impl Drop for QuicDatagramEndpoint {
+  L271  fn drop  enc=impl Drop for QuicDatagramEndpoint {
+  L285  struct KeyUpdateNotifier  enc=None
+  L293..316  impl KeyUpdateNotifier {
+  L296  fn make_with_listeners  enc=impl KeyUpdateNotifier {
+  L318..352  impl NotifyKeyUpdate for KeyUpdateNotifier {
+  L323  fn update_key  enc=impl NotifyKeyUpdate for KeyUpdateNotifier {
+  L356  struct KeyUpdateListener  enc=None
+  L364  struct BanCommand  enc=None
+  L371  struct BanSender  enc=None
+  L377..392  impl BanSender {
+  L381  fn ban  enc=impl BanSender {
+  L396  fn stub_ban_channel_for_tests  enc=None
+  L403  mod tests  enc=None
+  L445  fn make_runtime_for_tests  enc=None
+  L456  struct Node  enc=None
+  L466..571  impl Node {
+  L467  fn pubkey  enc=impl Node {
+  L473  fn freeze_server_stats  enc=impl Node {
+  L481  fn send  enc=impl Node {
+  L487  fn unicast  enc=impl Node {
+  L496  fn set_peer_list  enc=impl Node {
+  L500  fn set_peer_list_with_push  enc=impl Node {
+  L513  fn spawn_node  enc=impl Node {
+  L525  fn spawn_node_with_sockets  enc=impl Node {
+  L574  fn peer_list_of  enc=None
+  L579  fn peer_list_with_unknown_addr  enc=None
+  L585  fn send_until_received  enc=None
+  L595  fn send_until_received_within  enc=None
+  L606  fn retry_until_received  enc=None
+  L627  fn drain_backlog  enc=None
+  L634  fn assert_not_delivered  enc=None
+  L655  fn wait_until_delivery_stops  enc=None
+  L674  fn connections_reaped  enc=None
+  L682  fn wait_for_reap  enc=None
+  L695  fn wait_for_stat  enc=None
+  L707  fn test_client_keeps_trying  enc=None
+  L732  fn test_delivery_flows_both_directions  enc=None
+  L756  fn test_unicast_reaches_only_target_peer  enc=None
+  L803  fn test_server_admitted_peer_delivers_unadmitted_is_rejected  enc=None
+  L850  fn test_unstaked_client_push_flag_gates_outbound_connections  enc=None
+  L883  fn test_unstaked_server_admits_inbound_while_push_disabled  enc=None
+  L905  fn test_server_ban_evicts_existing_and_blocks_handshake  enc=None
+  L954  fn test_server_two_inbound_same_identity_coexist_third_refused  enc=None
+  L1000  fn test_server_peer_list_eviction_closes_live_connections  enc=None
+  L1055  fn test_server_rate_limit_drops_then_closes_on_sustained_flood  enc=None
+  L1167  fn test_client_identity_rotation_resends_under_new_identity  enc=None
+  L1212  fn test_client_identity_change_delivery_gap_is_bounded  enc=None
+  L1291  fn test_server_identity_rotation_evicts_inbound  enc=None
+  L1352  fn test_back_to_back_identity_updates  enc=None
+  L1387  fn test_client_addr_change_reconnects_to_new_addr  enc=None
+  L1437  fn test_client_connections_excludes_self  enc=None
+  L1471  fn test_server_reclaims_departed_peer_entries  enc=None
+  L1533  fn test_server_socket_reuseport_delivers  enc=None
+  L1580  fn test_client_reconnects_after_server_restart  enc=None
+  L1666  fn datagram_from  enc=None
+  L1672  struct BlackholedPair  enc=None
+  L1679..1782  impl BlackholedPair {
+  L1682  fn spawn  enc=impl BlackholedPair {
+  L1734  fn stats  enc=impl BlackholedPair {
+  L1741  fn assert_silenced  enc=impl BlackholedPair {
+  L1751  fn expect_recovery  enc=impl BlackholedPair {
+  L1764  fn assert_reconnected  enc=impl BlackholedPair {
+  L1788  fn test_client_recovers_from_return_path_blackhole  enc=None
+  L1819  fn test_client_recovers_from_symmetric_blackhole  enc=None
+  L1845  fn test_client_recovers_from_send_path_blackhole  enc=None
+  L1867  fn test_client_rejects_identity_mismatch  enc=None
+### votor-transport/src/server.rs
+  L34  struct PeerEntry  enc=None
+  L41  struct PeerRateLimiter  enc=None
+  L49..61  impl PeerRateLimiter {
+  L50  fn new  enc=impl PeerRateLimiter {
+  L58  fn is_idle  enc=impl PeerRateLimiter {
+  L64  enum InboundConnectionEvent  enc=None
+  L76  fn is_invalid_remote_address  enc=None
+  L92  struct AcceptLoop  enc=None
+  L104..217  impl AcceptLoop {
+  L105  fn new  enc=impl AcceptLoop {
+  L125  fn run  enc=impl AcceptLoop {
+  L221  fn wait_for_complete_handshake  enc=None
+  L253  struct ConnectionReader  enc=None
+  L263..322  impl ConnectionReader {
+  L264  fn run  enc=impl ConnectionReader {
+  L326  struct InboundLoop  enc=None
+  L357..631  impl InboundLoop {
+  L359  fn new  enc=impl InboundLoop {
+  L397  fn total_peers  enc=impl InboundLoop {
+  L405  fn run  enc=impl InboundLoop {
+  L480  fn close_all  enc=impl InboundLoop {
+  L489  fn close_not_allowed  enc=impl InboundLoop {
+  L518  fn apply_ban  enc=impl InboundLoop {
+  L533  fn handle_event  enc=impl InboundLoop {
+  L568  fn maybe_admit_connection  enc=impl InboundLoop {
+  L634  mod tests  enc=None
+  L651  fn remote_address_filter_honors_socket_addr_space  enc=None
+  L684  fn saturated_incoming_queue_drops_silently  enc=None
+  L773  fn stalled_handshake_reclaimed_by_timeout  enc=None
+  L857  fn handshake_without_extractable_pubkey_is_rejected  enc=None
+  L943  fn failed_handshake_failed_not_timed_out  enc=None
+### votor-transport/src/client.rs
+  L39  enum PeerState  enc=None
+  L53  type HandshakeOutcome  enc=None
+  L56  fn reject_reverse_datagrams  enc=None
+  L64  fn connect  enc=None
+  L97  struct OutboundLoop  enc=None
+  L114..430  impl OutboundLoop {
+  L115  fn new  enc=impl OutboundLoop {
+  L139  fn run  enc=impl OutboundLoop {
+  L205  fn total_peers  enc=impl OutboundLoop {
+  L216  fn apply_identity_change  enc=impl OutboundLoop {
+  L249  fn reconcile  enc=impl OutboundLoop {
+  L342  fn handle_egress_message  enc=impl OutboundLoop {
+  L397  fn handle_handshake_outcome  enc=impl OutboundLoop {
+  L433  mod tests  enc=None
+  L445  fn test_outbound_loop  enc=None
+  L481  fn identity_change_drops_handshakes  enc=None
+  L528  fn unicast_without_connection_is_dropped  enc=None
+  L570  fn reverse_datagram_closes_connection  enc=None
+### bls-sigverify/src/bls_vote_sigverify.rs
+  L21  mod batch  enc=None
+  L27  fn verify_and_send_votes  enc=None
+### bls-sigverify/src/bls_cert_sigverify.rs
+  L27  struct CertPayload  enc=None
+  L32  struct CertVerifyOutcome  enc=None
+  L44  fn verify_and_send_certificates  enc=None
+  L92  fn verify_cert_groups  enc=None
+  L139  fn verify_cert_group  enc=None
+  L164  fn verify_cert  enc=None
+### bls-sigverify/src/vote_pool.rs
+  L14  enum VotePoolError  enc=None
+  L19  fn default_bitvec  enc=None
+  L23  struct SlotEntry  enc=None
+  L31..123  impl SlotEntry {
+  L32  fn new  enc=impl SlotEntry {
+  L42  fn try_add_vote  enc=impl SlotEntry {
+  L126  struct VotePool  enc=None
+  L130..154  impl VotePool {
+  L131  fn try_add_vote  enc=impl VotePool {
+  L148  fn prune  enc=impl VotePool {
+### bls-sigverify/src/rank_map_cache.rs
+  L11  struct RankMapCache  enc=None
+  L16..40  impl RankMapCache {
+  L17  fn get_rank_map  enc=impl RankMapCache {
+  L32  fn purge  enc=impl RankMapCache {
+### bls-sigverify/src/verified_batch.rs
+  L25  struct VerifiedBatch  enc=None
+  L31..89  impl VerifiedBatch {
+  L32  fn new  enc=impl VerifiedBatch {
+  L44  fn len  enc=impl VerifiedBatch {
+  L48  fn process_and_send  enc=impl VerifiedBatch {

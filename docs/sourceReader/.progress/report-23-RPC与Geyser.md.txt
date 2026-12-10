@@ -1,0 +1,76 @@
+# DRIFT REPORT 23-RPC与Geyser.md  (421 lines)
+
+## headings
+  L1 # 23 RPC 与 Geyser
+  L11 ## 快速摘要
+  L13 ### 架构总览（模块与依赖）
+  L27 ### 核心调用序列（逐步逻辑）
+  L38 ### 易错点与边界条件
+  L50 ## 目录
+  L66 ## 1. Why：RPC 不是节点本体
+  L83 ## 2. Validator 如何装配
+  L87 ### 2.1 先于账本：Geyser
+  L106 ### 2.2 账本加载之后：JSON-RPC 块
+  L120 ### 2.3 RPC 块之外：CompletedDataSetsService
+  L129 ## 3. JsonRpcService::new_with_config
+  L133 ### 3.1 配置对象
+  L148 ### 3.2 `new_with_config` 做什么
+  L156 ### 3.3 私有 `new`
+  L173 ## 4. rpc.rs：方法如何读 BankForks / Blockstore
+  L177 ### 4.1 选 Bank：`bank()` / `get_bank_with_config()`
+  L199 ### 4.2 方法分组（`full_api` 控制注册）
+  L213 ### 4.3 读 Blockstore 的方法
+  L231 ### 4.4 小型例子：getSlot / getAccountInfo
+  L237 ## 5. sendTransaction 与 SendTransactionService
+  L239 ### 5.1 RPC 入口
+  L252 ### 5.2 SendTransactionService
+  L264 ## 6. PubSub
+  L266 ### 6.1 进程结构
+  L274 ### 6.2 谁在推
+  L292 ## 7. Geyser 插件：加载与通知
+  L294 ### 7.1 接口（`geyser-plugin-interface`）
+  L320 ### 7.2 管理器加载
+  L331 ### 7.3 Notifier 实现如何接到运行时
+  L347 ## 8. 关键调用关系表
+  L381 ## 9. 测试证据
+  L395 ## 10. 源码阅读建议顺序
+  L405 ## 11. 重新实现检查清单
+
+## citations needing action
+  L7 [unknown] rpc_service.rs -> []  not in pathmap
+        ctx: > 源码范围：`rpc/src/{rpc_service.rs,rpc.rs,rpc_pubsub.rs,rpc_pubsub_service.rs,rpc_subscriptions.rs,rpc_health.rs,optimistically_confirmed_bank_tracker.rs,transaction_status_
+  L7 [unknown] rpc.rs -> []  not in pathmap
+        ctx: > 源码范围：`rpc/src/{rpc_service.rs,rpc.rs,rpc_pubsub.rs,rpc_pubsub_service.rs,rpc_subscriptions.rs,rpc_health.rs,optimistically_confirmed_bank_tracker.rs,transaction_status_
+  L7 [unknown] rpc_pubsub.rs -> []  not in pathmap
+        ctx: > 源码范围：`rpc/src/{rpc_service.rs,rpc.rs,rpc_pubsub.rs,rpc_pubsub_service.rs,rpc_subscriptions.rs,rpc_health.rs,optimistically_confirmed_bank_tracker.rs,transaction_status_
+  L7 [unknown] rpc_pubsub_service.rs -> []  not in pathmap
+        ctx: > 源码范围：`rpc/src/{rpc_service.rs,rpc.rs,rpc_pubsub.rs,rpc_pubsub_service.rs,rpc_subscriptions.rs,rpc_health.rs,optimistically_confirmed_bank_tracker.rs,transaction_status_
+  L7 [unknown] rpc_subscriptions.rs -> []  not in pathmap
+        ctx: > 源码范围：`rpc/src/{rpc_service.rs,rpc.rs,rpc_pubsub.rs,rpc_pubsub_service.rs,rpc_subscriptions.rs,rpc_health.rs,optimistically_confirmed_bank_tracker.rs,transaction_status_
+  L7 [unknown] rpc_health.rs -> []  not in pathmap
+        ctx: > 源码范围：`rpc/src/{rpc_service.rs,rpc.rs,rpc_pubsub.rs,rpc_pubsub_service.rs,rpc_subscriptions.rs,rpc_health.rs,optimistically_confirmed_bank_tracker.rs,transaction_status_
+  L7 [unknown] optimistically_confirmed_bank_tracker.rs -> []  not in pathmap
+        ctx: > 源码范围：`rpc/src/{rpc_service.rs,rpc.rs,rpc_pubsub.rs,rpc_pubsub_service.rs,rpc_subscriptions.rs,rpc_health.rs,optimistically_confirmed_bank_tracker.rs,transaction_status_
+  L7 [unknown] transaction_status_service.rs -> []  not in pathmap
+        ctx: > 源码范围：`rpc/src/{rpc_service.rs,rpc.rs,rpc_pubsub.rs,rpc_pubsub_service.rs,rpc_subscriptions.rs,rpc_health.rs,optimistically_confirmed_bank_tracker.rs,transaction_status_
+  L7 [unknown] rpc_completed_slots_service.rs -> []  not in pathmap
+        ctx: > 源码范围：`rpc/src/{rpc_service.rs,rpc.rs,rpc_pubsub.rs,rpc_pubsub_service.rs,rpc_subscriptions.rs,rpc_health.rs,optimistically_confirmed_bank_tracker.rs,transaction_status_
+  L402 [deleted_symbol_survives] geyser-plugin-interface/src/geyser_plugin_interface.rs -> ['./geyser-plugin-manager/src/transaction_notifier.rs', './geyser-plugin-manager/src/geyser_plugin_manager.rs', './geyser-plugin-manager/src/deshred_transaction_notifier.rs', './geyser-plugin-manager/src/entry_notifier.rs']  (basename present: ./geyser-plugin-manager/src/transaction_notifier.rs, ./geyser-plugin-manager/src/geyser_plugin_manager.rs, ./geyser-plugin-manager/src/deshred_transaction_notifier.rs)  file gone; symbol 'geyser_plugin_interface' now in these files
+        ctx: 6. `geyser-plugin-interface/src/geyser_plugin_interface.rs`：`GeyserPlugin` trait 与 `SlotStatus`。
+  L403 [unknown] accounts_update_notifier.rs -> []  not in pathmap
+        ctx: 7. `geyser-plugin-manager/src/geyser_plugin_service.rs` + `accounts_update_notifier.rs` + `slot_status_notifier.rs`。
+  L403 [unknown] slot_status_notifier.rs -> []  not in pathmap
+        ctx: 7. `geyser-plugin-manager/src/geyser_plugin_service.rs` + `accounts_update_notifier.rs` + `slot_status_notifier.rs`。
+
+## bare-name cites (should be full paths per house style)
+  L7 rpc_service.rs -> rpc/src/rpc_service.rs
+  L7 rpc.rs -> rpc-test/tests/rpc.rs, rpc/src/rpc.rs
+  L7 rpc_pubsub.rs -> rpc/src/rpc_pubsub.rs
+  L7 rpc_pubsub_service.rs -> rpc/src/rpc_pubsub_service.rs
+  L7 rpc_subscriptions.rs -> rpc/src/rpc_subscriptions.rs
+  L7 rpc_health.rs -> rpc/src/rpc_health.rs
+  L7 optimistically_confirmed_bank_tracker.rs -> rpc/src/optimistically_confirmed_bank_tracker.rs
+  L7 transaction_status_service.rs -> rpc/src/transaction_status_service.rs
+  L7 rpc_completed_slots_service.rs -> rpc/src/rpc_completed_slots_service.rs
+  L403 accounts_update_notifier.rs -> geyser-plugin-manager/src/accounts_update_notifier.rs
+  L403 slot_status_notifier.rs -> geyser-plugin-manager/src/slot_status_notifier.rs, rpc/src/slot_status_notifier.rs

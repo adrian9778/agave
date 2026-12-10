@@ -1,0 +1,132 @@
+# DRIFT REPORT 19-Ledger与Blockstore.md  (912 lines)
+
+## headings
+  L1 # 19 Ledger 与 Blockstore
+  L11 ## 快速摘要
+  L13 ### 架构总览（模块与依赖）
+  L31 ### 核心调用序列（逐步逻辑）
+  L49 ### 易错点与边界条件
+  L62 ## 目录
+  L83 ## 1. Why：账本层要解决什么
+  L97 ## 2. 给新手的对象模型
+  L155 ## 3. crate 地图与打开选项
+  L157 ### 3.1 文件职责
+  L180 ### 3.2 `AccessType` 与 `BlockstoreOptions`
+  L208 ### 3.3 打开与信号注册
+  L222 ## 4. RocksDB column family
+  L226 ### 4.1 插入热路径（shred 与 slot 图）
+  L240 ### 4.2 Alpenglow 备用块（block-id repair）
+  L251 ### 4.3 区块状态（共识 / 重放结果）
+  L260 ### 4.4 RPC / 交易旁路索引
+  L274 ### 4.5 键编码要点
+  L287 ## 5. SlotMeta 状态机
+  L335 ## 6. Shred 与 Shredder 编码
+  L337 ### 6.1 线格式常量（`shred.rs`）
+  L357 ### 6.2 `Shredder` 入口
+  L379 ### 6.3 `make_shreds_from_data` 算法（必须保持）
+  L424 ## 7. insert shred 完整调用链
+  L426 ### 7.1 对外入口
+  L436 ### 7.2 逐步逻辑（`do_insert_shreds_locked`）
+  L481 ### 7.3 `check_insert_data_shred` 判定
+  L500 ### 7.4 调用表：insert
+  L519 ## 8. completed slot 与 replay 信号
+  L555 ## 9. purge、root 与 cleanup
+  L557 ### 9.1 `set_roots`
+  L565 ### 9.2 `purge_slots`
+  L589 ### 9.3 `BlockstoreCleanupService`
+  L604 ### 9.4 调用表：root / purge
+  L619 ## 10. blockstore_processor：把 entry 重放到 Bank
+  L623 ### 10.1 启动入口
+  L638 ### 10.2 `load_frozen_forks` 主循环
+  L667 ### 10.3 `process_single_slot` → `confirm_slot` → `process_entries`
+  L708 ### 10.4 从 Blockstore 还原 entry
+  L718 ### 10.5 调用表：processor
+  L740 ## 11. LeaderScheduleCache
+  L757 ## 12. 启动：bank_forks_utils 与 Validator
+  L783 ## 13. EntryNotifier
+  L797 ## 14. 测试证据
+  L801 ### 14.1 Blockstore ingest / 信号 / 图
+  L818 ### 14.2 Processor / 重放到 Bank
+  L837 ### 14.3 Shredder / 其它
+  L850 ## 15. 重新实现检查清单
+  L899 ## 16. 源码阅读建议顺序
+
+## citations needing action
+  L7 [unknown] blockstore.rs -> []  not in pathmap
+        ctx: > 源码范围：`ledger/src/**`，重点 `blockstore.rs`、`blockstore_db.rs`、`blockstore_meta.rs`、`blockstore_options.rs`、`blockstore_processor.rs`、`blockstore/column.rs`、`blockstore/blo
+  L7 [unknown] blockstore_db.rs -> []  not in pathmap
+        ctx: > 源码范围：`ledger/src/**`，重点 `blockstore.rs`、`blockstore_db.rs`、`blockstore_meta.rs`、`blockstore_options.rs`、`blockstore_processor.rs`、`blockstore/column.rs`、`blockstore/blo
+  L7 [unknown] blockstore_meta.rs -> []  not in pathmap
+        ctx: > 源码范围：`ledger/src/**`，重点 `blockstore.rs`、`blockstore_db.rs`、`blockstore_meta.rs`、`blockstore_options.rs`、`blockstore_processor.rs`、`blockstore/column.rs`、`blockstore/blo
+  L7 [unknown] blockstore_options.rs -> []  not in pathmap
+        ctx: > 源码范围：`ledger/src/**`，重点 `blockstore.rs`、`blockstore_db.rs`、`blockstore_meta.rs`、`blockstore_options.rs`、`blockstore_processor.rs`、`blockstore/column.rs`、`blockstore/blo
+  L7 [unknown] blockstore_processor.rs -> []  not in pathmap
+        ctx: > 源码范围：`ledger/src/**`，重点 `blockstore.rs`、`blockstore_db.rs`、`blockstore_meta.rs`、`blockstore_options.rs`、`blockstore_processor.rs`、`blockstore/column.rs`、`blockstore/blo
+  L7 [moved] blockstore/column.rs -> ['ledger/src/blockstore/column.rs']  (basename present: ledger/src/blockstore/column.rs)  same basename, new dir
+        ctx: > 源码范围：`ledger/src/**`，重点 `blockstore.rs`、`blockstore_db.rs`、`blockstore_meta.rs`、`blockstore_options.rs`、`blockstore_processor.rs`、`blockstore/column.rs`、`blockstore/blo
+  L7 [moved] blockstore/blockstore_purge.rs -> ['ledger/src/blockstore/blockstore_purge.rs']  (basename present: ledger/src/blockstore/blockstore_purge.rs)  same basename, new dir
+        ctx: > 源码范围：`ledger/src/**`，重点 `blockstore.rs`、`blockstore_db.rs`、`blockstore_meta.rs`、`blockstore_options.rs`、`blockstore_processor.rs`、`blockstore/column.rs`、`blockstore/blo
+  L7 [moved] blockstore/cleanup_service.rs -> ['ledger/src/blockstore/cleanup_service.rs']  (basename present: ledger/src/blockstore/cleanup_service.rs)  same basename, new dir
+        ctx: > 源码范围：`ledger/src/**`，重点 `blockstore.rs`、`blockstore_db.rs`、`blockstore_meta.rs`、`blockstore_options.rs`、`blockstore_processor.rs`、`blockstore/column.rs`、`blockstore/blo
+  L7 [unknown] shredder.rs -> []  not in pathmap
+        ctx: > 源码范围：`ledger/src/**`，重点 `blockstore.rs`、`blockstore_db.rs`、`blockstore_meta.rs`、`blockstore_options.rs`、`blockstore_processor.rs`、`blockstore/column.rs`、`blockstore/blo
+  L7 [unknown] leader_schedule_cache.rs -> []  not in pathmap
+        ctx: > 源码范围：`ledger/src/**`，重点 `blockstore.rs`、`blockstore_db.rs`、`blockstore_meta.rs`、`blockstore_options.rs`、`blockstore_processor.rs`、`blockstore/column.rs`、`blockstore/blo
+  L7 [unknown] bank_forks_utils.rs -> []  not in pathmap
+        ctx: > 源码范围：`ledger/src/**`，重点 `blockstore.rs`、`blockstore_db.rs`、`blockstore_meta.rs`、`blockstore_options.rs`、`blockstore_processor.rs`、`blockstore/column.rs`、`blockstore/blo
+  L29 [unknown] shred.rs -> []  not in pathmap
+        ctx: crate 入口 `ledger/src/lib.rs` 用 `#![cfg(feature = "agave-unstable-api")]` 守门；`shredder` 是 `mod shredder`（私有），对外经 `shred.rs` 再导出 `Shredder` / `ReedSolomonCache`。
+  L169 [moved] blockstore/error.rs -> ['tpu-client-next/src/quic_networking/error.rs', 'ledger/src/blockstore/error.rs', 'snapshots/src/error.rs', 'runtime/src/bank/builtins/core_bpf_migration/error.rs']  (basename present: tpu-client-next/src/quic_networking/error.rs, ledger/src/blockstore/error.rs, snapshots/src/error.rs)  same basename, new dir
+        ctx: | `blockstore/error.rs` | `BlockstoreError` |
+  L175 [unknown] entry_notifier_interface.rs -> []  not in pathmap
+        ctx: | `entry_notifier_interface.rs` / `entry_notifier_service.rs` | 重放时把 entry/footer 转给 Geyser |
+  L175 [unknown] entry_notifier_service.rs -> []  not in pathmap
+        ctx: | `entry_notifier_interface.rs` / `entry_notifier_service.rs` | 重放时把 entry/footer 转给 Geyser |
+  L176 [unknown] ancestor_iterator.rs -> []  not in pathmap
+        ctx: | `ancestor_iterator.rs` / `rooted_slot_iterator.rs` / `next_slots_iterator.rs` | slot 图遍历 |
+  L176 [unknown] rooted_slot_iterator.rs -> []  not in pathmap
+        ctx: | `ancestor_iterator.rs` / `rooted_slot_iterator.rs` / `next_slots_iterator.rs` | slot 图遍历 |
+  L176 [unknown] next_slots_iterator.rs -> []  not in pathmap
+        ctx: | `ancestor_iterator.rs` / `rooted_slot_iterator.rs` / `next_slots_iterator.rs` | slot 图遍历 |
+  L177 [unknown] sigverify_shreds.rs -> []  not in pathmap
+        ctx: | `sigverify_shreds.rs` | shred 验签（CPU/GPU）；TVU 热路径调用 |
+  L206 [unknown] column.rs -> []  not in pathmap
+        ctx: 打开后的废弃 CF 清理：若磁盘上仍有 `program_costs` 或 `transaction_status_index`，Primary 打开时 `drop_cf`。这两个名字在 `column.rs` 里是 `DEPRECATED_*` 常量。
+  L381 [moved] shred/merkle.rs -> ['ledger/src/shred/merkle.rs']  (basename present: ledger/src/shred/merkle.rs)  same basename, new dir
+        ctx: `shred/merkle.rs:make_shreds_from_data`：
+  L420 [unknown] wire_format_tests.rs -> []  not in pathmap
+        ctx: `ledger/tests/shred.rs` 覆盖多 FEC、不同尺寸 round-trip。`wire_format_tests.rs:test_turbine_wire_format` 锁线格式。
+  L432 [moved] blockstore/tests.rs -> ['ledger/src/blockstore/tests.rs', 'core/src/replay_stage/tests.rs', 'runtime/src/serde_snapshot/tests.rs', 'runtime/src/bank/tests.rs']  (basename present: ledger/src/blockstore/tests.rs, core/src/replay_stage/tests.rs, runtime/src/serde_snapshot/tests.rs)  same basename, new dir
+        ctx: | 单测 | `insert_shreds(shreds, is_trusted)` | 无 | Original | `blockstore/tests.rs` |
+  L504 [unknown] window_service.rs -> []  not in pathmap
+        ctx: | `window_service.rs` insert 线程 | 调用 | `Blockstore::insert_shreds_at_location_handle_duplicate` | 已验签 `(Cow<Shred>, is_repaired, BlockLocation)` | `Vec<CompletedDataSetIn
+  L531 [unknown] replay_stage.rs -> []  not in pathmap
+        ctx: - replay 信号满 / 断开：`trace!`，丢弃（下一次插入或 100ms timeout 也会醒，见 `replay_stage.rs` 的 `select!`）。
+  L767 [unknown] use_snapshot_archives_at_startup.rs -> []  not in pathmap
+        ctx: `UseSnapshotArchivesAtStartup`（`use_snapshot_archives_at_startup.rs`）：`Always` / `Never` / 默认 `WhenNewest`。细节与目录布局见 [24](24-快照与启动引导.md)。
+  L907 [unknown] cleanup_service.rs -> []  not in pathmap
+        ctx: 7. `blockstore/blockstore_purge.rs` + `cleanup_service.rs`。
+  L911 [moved] shred/filter.rs -> ['ledger/src/shred/filter.rs', 'rpc-client-types/src/filter.rs', 'rpc/src/filter.rs']  (basename present: ledger/src/shred/filter.rs, rpc-client-types/src/filter.rs, rpc/src/filter.rs)  same basename, new dir
+        ctx: 相邻但本篇只点到为止的模块：`sigverify_shreds.rs`（验签 stage）、`shred/filter.rs`（入站丢弃规则）、`bigtable_*`（历史归档）、`ancestor_iterator.rs` / `rooted_slot_iterator.rs`（RPC 与 repair 遍历）。
+
+## bare-name cites (should be full paths per house style)
+  L7 blockstore.rs -> ledger/src/blockstore.rs, ledger-tool/src/blockstore.rs
+  L7 blockstore_db.rs -> ledger/src/blockstore_db.rs
+  L7 blockstore_meta.rs -> ledger/src/blockstore_meta.rs
+  L7 blockstore_options.rs -> ledger/src/blockstore_options.rs, validator/src/commands/run/args/blockstore_options.rs
+  L7 blockstore_processor.rs -> ledger/src/blockstore_processor.rs
+  L7 shredder.rs -> ledger/src/shredder.rs, core/benches/shredder.rs
+  L7 leader_schedule_cache.rs -> ledger/src/leader_schedule_cache.rs
+  L7 bank_forks_utils.rs -> ledger/src/bank_forks_utils.rs
+  L29 shred.rs -> conformance/tests/shred.rs, conformance/src/shred.rs
+  L175 entry_notifier_interface.rs -> ledger/src/entry_notifier_interface.rs
+  L175 entry_notifier_service.rs -> ledger/src/entry_notifier_service.rs
+  L176 ancestor_iterator.rs -> ledger/src/ancestor_iterator.rs
+  L176 rooted_slot_iterator.rs -> ledger/src/rooted_slot_iterator.rs
+  L176 next_slots_iterator.rs -> ledger/src/next_slots_iterator.rs
+  L177 sigverify_shreds.rs -> ledger/src/sigverify_shreds.rs, turbine/src/sigverify_shreds.rs
+  L206 column.rs -> ledger/src/blockstore/column.rs
+  L504 window_service.rs -> core/src/window_service.rs
+  L531 replay_stage.rs -> core/src/replay_stage.rs
+  L767 use_snapshot_archives_at_startup.rs -> ledger/src/use_snapshot_archives_at_startup.rs
+  L907 cleanup_service.rs -> ledger/src/blockstore/cleanup_service.rs

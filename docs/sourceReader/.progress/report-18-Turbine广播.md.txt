@@ -1,0 +1,56 @@
+# DRIFT REPORT 18-Turbine广播.md  (381 lines)
+
+## headings
+  L1 # 18 Turbine 广播
+  L10 ## 快速摘要
+  L12 ### 架构总览（模块与依赖）
+  L29 ### 核心调用序列（逐步逻辑）
+  L47 ### 易错点与边界条件
+  L60 ## 目录
+  L75 ## 1. Why：为什么用树而不是 gossip 传块
+  L88 ## 2. What：模块、类型与常量
+  L90 ### 2.1 crate 入口
+  L94 ### 2.2 BroadcastStage
+  L106 ### 2.3 ClusterNodes
+  L123 ### 2.4 常量
+  L138 ## 3. shred 树算法
+  L167 ## 4. TPU：entry_receiver → BroadcastStage
+  L169 ### 4.1 谁把 entry 交给 Turbine
+  L188 ### 4.2 Broadcast 内部四线程
+  L202 ### 4.3 真正往网上发
+  L214 ## 5. TVU：fetch → sigverify → retransmit
+  L216 ### 5.1 收包
+  L227 ### 5.2 sigverify_shreds
+  L241 ### 5.3 RetransmitStage
+  L257 ## 6. TurbineMode
+  L278 ## 7. 调用关系表
+  L337 ## 8. 测试证据
+  L355 ## 9. 源码阅读建议顺序
+  L368 ## 10. 重新实现检查清单
+
+## citations needing action
+  L20 [unknown] broadcast_stage.rs -> []  not in pathmap
+        ctx: | `broadcast_stage.rs` | 领导者：从 PoH `entry_receiver` 收 entry，切 shred，写入 blockstore，UDP/XDP 发给树根 |
+  L21 [unknown] cluster_nodes.rs -> []  not in pathmap
+        ctx: | `cluster_nodes.rs` | 按 stake 加权洗牌构造树；`DATA_PLANE_FANOUT = 200`，最多 `MAX_NUM_TURBINE_HOPS = 4` 层 |
+  L22 [unknown] sigverify_shreds.rs -> []  not in pathmap
+        ctx: | `sigverify_shreds.rs` | 验证者：验 leader 签名、去重、（可选）验 retransmitter 签名，再分叉到 retransmit 与 window |
+  L23 [unknown] retransmit_stage.rs -> []  not in pathmap
+        ctx: | `retransmit_stage.rs` | 验证者：按同一棵树把 shred 转发给自己的子节点 |
+  L132 [unknown] tvu.rs -> []  not in pathmap
+        ctx: | `CHANNEL_SIZE_RETRANSMIT_INGRESS` | 16 * 1024 | `tvu.rs` |
+  L345 [unknown] standard_broadcast_run.rs -> []  not in pathmap
+        ctx: | `standard_broadcast_run.rs` | 切 shred、换 slot、ticks、feature 组合（`test_case`） |
+  L346 [unknown] broadcast_utils.rs -> []  not in pathmap
+        ctx: | `broadcast_utils.rs` | recv 合并、chained merkle root |
+  L350 [unknown] addr_cache.rs -> []  not in pathmap
+        ctx: | `addr_cache.rs` | 地址缓存 |
+
+## bare-name cites (should be full paths per house style)
+  L20 broadcast_stage.rs -> turbine/src/broadcast_stage.rs
+  L21 cluster_nodes.rs -> turbine/benches/cluster_nodes.rs, turbine/src/cluster_nodes.rs
+  L22 sigverify_shreds.rs -> ledger/src/sigverify_shreds.rs, turbine/src/sigverify_shreds.rs
+  L23 retransmit_stage.rs -> turbine/src/retransmit_stage.rs
+  L132 tvu.rs -> core/src/tvu.rs
+  L345 standard_broadcast_run.rs -> turbine/src/broadcast_stage/standard_broadcast_run.rs
+  L346 broadcast_utils.rs -> turbine/src/broadcast_stage/broadcast_utils.rs

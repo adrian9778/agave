@@ -1,0 +1,142 @@
+# DRIFT REPORT 17-Gossip集群发现.md  (954 lines)
+
+## headings
+  L1 # 17 Gossip 集群发现
+  L10 ## 快速摘要
+  L12 ### 架构总览（模块与依赖）
+  L22 ### 核心调用序列（逐步逻辑）
+  L32 ### 易错点与边界条件
+  L44 ## 目录
+  L72 ## 1. Why：为什么需要独立的控制面
+  L97 ## 2. 术语与边界
+  L121 ## 3. crate 地图
+  L163 ## 4. 先读测试：行为契约
+  L167 ### 4.1 `gossip/tests/gossip.rs`：真实 UDP 上的收敛
+  L187 ### 4.2 `gossip/tests/crds_gossip.rs`：无 UDP 的 push/pull 模拟器
+  L201 ### 4.3 模块内单测（实现前应对照的契约）
+  L223 ## 5. 运行入口：Validator 如何调用 Gossip
+  L227 ### 5.1 CLI 层绑定端口、组装 entrypoint
+  L240 ### 5.2 Bootstrap 里的临时 Gossip
+  L255 ### 5.3 `Validator::new_with_exit` 正式路径
+  L308 ## 6. ClusterInfo::new 与对象所有权
+  L338 ## 7. GossipService::new 线程模型
+  L370 ## 8. ContactInfo 与协议端口
+  L374 ### 8.1 字段
+  L390 ### 8.2 端口 tag（`Protocol` 这里是 UDP/QUIC，不是 Gossip `Protocol` 枚举）
+  L411 ### 8.3 查询 API（ClusterInfo 对下游）
+  L426 ## 9. Node：套接字如何绑定并写进 ContactInfo
+  L463 ## 10. CRDS 数据模型
+  L465 ### 10.1 存储形状
+  L484 ### 10.2 `CrdsData` 变体（当前有效 vs 废弃）
+  L499 ### 10.3 插入与覆盖
+  L512 ### 10.4 容量与淘汰
+  L518 ### 10.5 签名
+  L524 ## 11. 线协议 Protocol
+  L559 ## 12. Push vs Pull
+  L563 ### 12.1 为什么两个 overlay
+  L572 ### 12.2 Push 路径
+  L593 ### 12.3 Pull 路径
+  L612 ### 12.4 方向过滤器 `should_retain_crds_value`
+  L649 ## 13. Ping / Pong 地址验证
+  L664 ## 14. Entrypoint 发现
+  L687 ## 15. Duplicate instance 检查
+  L691 ### 15.1 检测
+  L711 ### 15.2 后果
+  L721 ### 15.3 与 `hot_swap_pubkey` 的关系
+  L729 ## 16. restore_contact_info 与落盘
+  L733 ### 16.1 restore（启动，同步）
+  L745 ### 16.2 save（gossip 循环，异步）
+  L762 ## 17. EpochSlots 与 DuplicateShred
+  L766 ### 17.1 EpochSlots
+  L776 ### 17.2 DuplicateShred
+  L791 ## 18. 谁消费 Gossip
+  L830 ## 19. 关键调用关系表
+  L861 ## 20. 失败路径、并发与可观测性
+  L863 ### 20.1 失败与边界
+  L881 ### 20.2 并发
+  L889 ### 20.3 可观测性
+  L898 ## 21. 测试如何覆盖
+  L914 ## 22. 源码阅读建议顺序
+  L930 ## 23. 重新实现检查清单
+
+## citations needing action
+  L7 [unknown] cluster_info.rs -> []  not in pathmap
+        ctx: > 源码范围：`gossip/src/**`（尤其 `cluster_info.rs`、`gossip_service.rs`、`crds*.rs`、`contact_info.rs`、`node.rs`、`crds_gossip_push.rs`、`crds_gossip_pull.rs`、`ping_pong.rs`、`epoch_s
+  L7 [unknown] gossip_service.rs -> []  not in pathmap
+        ctx: > 源码范围：`gossip/src/**`（尤其 `cluster_info.rs`、`gossip_service.rs`、`crds*.rs`、`contact_info.rs`、`node.rs`、`crds_gossip_push.rs`、`crds_gossip_pull.rs`、`ping_pong.rs`、`epoch_s
+  L7 [unknown] contact_info.rs -> []  not in pathmap
+        ctx: > 源码范围：`gossip/src/**`（尤其 `cluster_info.rs`、`gossip_service.rs`、`crds*.rs`、`contact_info.rs`、`node.rs`、`crds_gossip_push.rs`、`crds_gossip_pull.rs`、`ping_pong.rs`、`epoch_s
+  L7 [unknown] node.rs -> []  not in pathmap
+        ctx: > 源码范围：`gossip/src/**`（尤其 `cluster_info.rs`、`gossip_service.rs`、`crds*.rs`、`contact_info.rs`、`node.rs`、`crds_gossip_push.rs`、`crds_gossip_pull.rs`、`ping_pong.rs`、`epoch_s
+  L7 [unknown] crds_gossip_push.rs -> []  not in pathmap
+        ctx: > 源码范围：`gossip/src/**`（尤其 `cluster_info.rs`、`gossip_service.rs`、`crds*.rs`、`contact_info.rs`、`node.rs`、`crds_gossip_push.rs`、`crds_gossip_pull.rs`、`ping_pong.rs`、`epoch_s
+  L7 [unknown] crds_gossip_pull.rs -> []  not in pathmap
+        ctx: > 源码范围：`gossip/src/**`（尤其 `cluster_info.rs`、`gossip_service.rs`、`crds*.rs`、`contact_info.rs`、`node.rs`、`crds_gossip_push.rs`、`crds_gossip_pull.rs`、`ping_pong.rs`、`epoch_s
+  L7 [unknown] ping_pong.rs -> []  not in pathmap
+        ctx: > 源码范围：`gossip/src/**`（尤其 `cluster_info.rs`、`gossip_service.rs`、`crds*.rs`、`contact_info.rs`、`node.rs`、`crds_gossip_push.rs`、`crds_gossip_pull.rs`、`ping_pong.rs`、`epoch_s
+  L7 [unknown] epoch_slots.rs -> []  not in pathmap
+        ctx: > 源码范围：`gossip/src/**`（尤其 `cluster_info.rs`、`gossip_service.rs`、`crds*.rs`、`contact_info.rs`、`node.rs`、`crds_gossip_push.rs`、`crds_gossip_pull.rs`、`ping_pong.rs`、`epoch_s
+  L25 [unknown] bootstrap.rs -> []  not in pathmap
+        ctx: 2. 若需要加入已有集群，`bootstrap.rs` 临时 `ClusterInfo::new` + `GossipService::new`（`epoch_specs = None`），`restore_contact_info` 后 pull 出 RPC peer；bootstrap 返回后必须 `node.info.hot_swa
+  L38 [unknown] crds_filter.rs -> []  not in pathmap
+        ctx: - 无质押节点在集群足够大时几乎发不出 Vote / EpochSlots / DuplicateShred（`crds_filter.rs` 的 stake 门槛）；ContactInfo 与 SnapshotHashes 始终放行。
+  L102 [unknown] crds_value.rs -> []  not in pathmap
+        ctx: | CRDS 值 | `crds_value.rs:CrdsValue` | 签名 + `CrdsData` + 哈希（哈希不在线上） |
+  L113 [unknown] duplicate_shred.rs -> []  not in pathmap
+        ctx: | DuplicateShred | `duplicate_shred.rs` | 同一 slot 两片冲突 shred 的分块证明 |
+  L214 [unknown] crds.rs -> []  not in pathmap
+        ctx: | `crds.rs` | `test_insert` 及 overrides | wallclock 较新或哈希更大才覆盖；ContactInfo 特例走 `outset` |
+  L217 [unknown] duplicate_shred_handler.rs -> []  not in pathmap
+        ctx: | `duplicate_shred_handler.rs` | 重组与非法 chunk | `num_chunks > 3` 丢弃 |
+  L218 [unknown] protocol.rs -> []  not in pathmap
+        ctx: | `protocol.rs` | 包大小、验签、sanitize | Push/Pull 空消息开销 44 字节 |
+  L287 [unknown] execute.rs -> []  not in pathmap
+        ctx: participant Execute as execute.rs
+  L768 [deleted] core/src/cluster_slots_service.rs -> []  file and symbol both gone
+        ctx: `ClusterSlotsService`（`core/src/cluster_slots_service.rs`）在 bank 冻结后调用 `cluster_info.push_epoch_slots(&slots)`，并 `push_lowest_slot(blockstore.lowest_slot())`。
+  L813 [renamed] core/src/cluster_info_vote_listener.rs -> ['bls-sigverify/src/unverified_votes_batch.rs']  (basename present: bls-sigverify/src/unverified_votes_batch.rs)  name-similarity guess: VERIFY
+        ctx: | `ClusterInfoVoteListener` | `core/src/cluster_info_vote_listener.rs` | 轮询 `get_votes`；**不是**把 vote 当区块 |
+  L814 [moved] core/src/voting_service.rs -> ['votor/src/voting_service.rs']  (basename present: votor/src/voting_service.rs)  same basename, new dir
+        ctx: | `VotingService` | `core/src/voting_service.rs` | `push_vote` / `refresh_vote` |
+  L821 [renamed] core/src/next_leader.rs -> ['programs/bpf_loader/tests/execute.rs', 'runtime/tests/bpf_loader.rs', 'shred/wire-format/src/headers.rs']  (basename present: programs/bpf_loader/tests/execute.rs, runtime/tests/bpf_loader.rs, shred/wire-format/src/headers.rs)  name-similarity guess: VERIFY
+        ctx: | `next_leader` | `core/src/next_leader.rs` | 查 leader 的 `tpu_vote` |
+  L824 [unknown] contact_info_notifier.rs -> []  not in pathmap
+        ctx: | Geyser | `contact_info_notifier.rs` | 可选 ContactInfo 快照 |
+  L838 [unknown] validator.rs -> []  not in pathmap
+        ctx: | `validator.rs:new_with_exit` | 构造 | `ClusterInfo::new` | `node.info`、identity、`socket_addr_space` | 插入本机 ContactInfo | pubkey 与 keypair 不一致则 assert |
+  L850 [unknown] voting_service.rs -> []  not in pathmap
+        ctx: | `voting_service.rs` | 调用 | `ClusterInfo::push_vote` | tower slots + vote tx | 写入 Vote CRDS | 发现更新 vote 则 **panic**（防 slash） |
+  L851 [unknown] window_service.rs -> []  not in pathmap
+        ctx: | `window_service.rs` | 调用 | `ClusterInfo::push_duplicate_shred` | 两片 shred | 分块写入 CRDS | Alpenglow 后 no-op |
+  L852 [unknown] cluster_slots_service.rs -> []  not in pathmap
+        ctx: | `cluster_slots_service.rs` | 调用 | `push_epoch_slots` / `push_lowest_slot` | 冻结 slot | CRDS | 两线程并发有 TODO 竞态 |
+  L853 [unknown] snapshot_gossip_manager.rs -> []  not in pathmap
+        ctx: | `snapshot_gossip_manager.rs` | 调用 | `push_snapshot_hashes` | full + incremental | 入 pending 队列 | incremental>25 → `ClusterInfoError` |
+  L905 [unknown] wire_format_tests.rs -> []  not in pathmap
+        ctx: | 线格式 | `protocol.rs`、`wire_format_tests.rs`、frozen-abi | 包大小、wincode/bincode 兼容 | — |
+  L906 [unknown] harness.rs -> []  not in pathmap
+        ctx: | 一致性 | `gossip/tests/conformance/` + `harness.rs` | 解码向量 | 不测传播与验签策略 |
+  L922 [unknown] crds_data.rs -> []  not in pathmap
+        ctx: 7. `crds.rs` insert/overrides + `crds_data.rs` 枚举。
+
+## bare-name cites (should be full paths per house style)
+  L7 cluster_info.rs -> turbine/benches/cluster_info.rs, gossip/src/cluster_info.rs
+  L7 gossip_service.rs -> gossip/src/gossip_service.rs
+  L7 contact_info.rs -> gossip/src/contact_info.rs
+  L7 node.rs -> gossip/src/node.rs
+  L7 crds_gossip_push.rs -> gossip/src/crds_gossip_push.rs
+  L7 crds_gossip_pull.rs -> gossip/benches/crds_gossip_pull.rs, gossip/src/crds_gossip_pull.rs
+  L7 ping_pong.rs -> gossip/src/ping_pong.rs
+  L25 bootstrap.rs -> validator/src/bootstrap.rs
+  L38 crds_filter.rs -> gossip/src/crds_filter.rs
+  L102 crds_value.rs -> gossip/src/crds_value.rs
+  L214 crds.rs -> gossip/benches/crds.rs, gossip/src/crds.rs
+  L218 protocol.rs -> gossip/src/protocol.rs
+  L287 execute.rs -> programs/bpf_loader/tests/execute.rs, validator/src/commands/run/execute.rs
+  L824 contact_info_notifier.rs -> geyser-plugin-manager/src/contact_info_notifier.rs, gossip/src/contact_info_notifier.rs
+  L838 validator.rs -> core/src/validator.rs
+  L850 voting_service.rs -> votor/src/voting_service.rs
+  L851 window_service.rs -> core/src/window_service.rs
+  L853 snapshot_gossip_manager.rs -> core/src/snapshot_packager_service/snapshot_gossip_manager.rs
+  L906 harness.rs -> svm/src/conformance/txn/harness.rs, svm/src/conformance/instr/harness.rs
+  L922 crds_data.rs -> gossip/src/crds_data.rs

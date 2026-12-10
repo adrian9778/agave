@@ -1,0 +1,47 @@
+{
+  "goal_ref": "m00099",
+  "head": "a949e797668070e5493bca693c5f1e9fced8b161",
+  "branch": "adrian",
+  "baseline": "edced10bf1f55b169ba72484804a39e5c3a891a1",
+  "commits_between": 1492,
+  "docs_total_planned": 28,
+  "units_done": [
+    {
+      "doc": "16-共识Votor与Alpenglow.md",
+      "done_at": "2026-12-09",
+      "action": "wholesale rewrite + rename from 16-共识Tower分叉选择与Votor.md",
+      "verify": "X0 D0 S14 C0 F0 N114 M2 DOC28",
+      "lines": 841,
+      "evidence": ".progress/evidence/16-consensus.md",
+      "notes": "Tower 全链已删除；cross-links updated in 05/11/12/14/15/22/README"
+    }
+  ],
+  "units_pending": [
+    "13-TPU交易处理流水线.md",
+    "14-TVU重放修复与窗口.md",
+    "15-PoH与出块.md",
+    "17-Gossip集群发现.md",
+    "18-Turbine广播.md",
+    "19-Ledger与Blockstore.md",
+    "20-AccountsDB账户存储.md",
+    "21-Runtime与Bank.md",
+    "22-SVM程序执行.md",
+    "23-RPC与Geyser.md",
+    "24-快照与启动引导.md",
+    "NEW 25-投票传输与BLS签名验证.md",
+    "NEW 26-交易调度器与UnifiedScheduler.md",
+    "NEW 27-低层系统crate.md",
+    "轻单元: 01+02",
+    "轻单元: 03+04",
+    "轻单元: 05+06",
+    "轻单元: 07+08",
+    "轻单元: 09+10",
+    "轻单元: 11",
+    "12-源码索引与覆盖矩阵.md + README.md",
+    "终验 sweep: 全库 verify + 双层结构门禁 + 链接/锚点检查"
+  ],
+  "tooling": {
+    "verify_rule": "X 或 D 非空 => 该篇未闭环；S=有意保留的已删除能力说明（须同行含否定词）",
+    "note_2026_12_09": "verify 的否定词降级从仅 X 扩展到 X+D（历史对照章节合法引用已删除路径）"
+  }
+}

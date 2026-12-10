@@ -1,0 +1,132 @@
+# DRIFT REPORT 14-TVU重放修复与窗口.md  (862 lines)
+
+## headings
+  L1 # 14. TVU 重放、修复与窗口
+  L12 ## 目录
+  L33 ## 快速摘要
+  L35 ### 架构总览（模块与依赖）
+  L68 ### 核心调用序列（逐步逻辑）
+  L82 ### 易错点与边界条件
+  L97 ## 1. 为什么这样设计（Why）
+  L115 ## 2. 它是什么（What）
+  L117 ### 2.1 名词
+  L133 ### 2.2 模块边界
+  L156 ### 2.3 套接字
+  L170 ### 2.4 协议类型（请求/响应契约）
+  L198 ## 3. 代码如何实现（How）
+  L200 ### 3.1 进程入口与装配顺序
+  L216 ### 3.2 `Tvu` 每个字段对应哪个 stage
+  L253 ### 3.3 Channel 常量与容量契约
+  L297 ### 3.4 Shred 主路径：Fetch → 验签 → Retransmit → Window → Blockstore → Replay
+  L385 ### 3.5 Repair：谁请求、谁响应
+  L424 #### 3.5.1 `RepairService`（请求 shred）
+  L442 #### 3.5.2 `ServeRepair` / `ServeRepairService`（响应）
+  L462 #### 3.5.3 `AncestorHashesService`（请求祖先哈希）
+  L476 #### 3.5.4 `BlockIdRepairService`（请求指名块）
+  L496 #### 3.5.5 Duplicate 状态机（请求 dump，不是直接要 shred）
+  L502 ### 3.6 ReplayStage：freeze Bank、通知 Votor / Tower
+  L509 #### 3.6.1 主循环（每轮）
+  L536 #### 3.6.2 如何 freeze
+  L552 #### 3.6.3 如何通知 Tower
+  L568 #### 3.6.4 Replay 的出入管道
+  L602 ### 3.7 辅助服务：CompletedDataSets / ClusterSlots / CostUpdate / DropBank
+  L614 ## 4. 关键调用关系表
+  L653 ## 5. 失败路径
+  L674 ### 5.1 缺失 shred
+  L686 ### 5.2 Duplicate slot
+  L700 ### 5.3 Dead slot
+  L719 ### 5.4 其它边界
+  L729 ## 6. 测试证据
+  L733 ### 6.1 `core/src/replay_stage/tests.rs`
+  L749 ### 6.2 `core/src/repair/**` 测试
+  L766 ### 6.3 `local-cluster` duplicate / repair 相关测试名
+  L783 ## 7. 重新实现检查清单
+  L827 ## 8. 源码阅读建议顺序
+  L851 ## 与其它分册的边界
+
+## citations needing action
+  L7 [deleted] core/src/cluster_slots_service.rs -> []  file and symbol both gone
+        ctx: > 源码范围：`core/src/tvu.rs`、`core/src/shred_fetch_stage.rs`、`core/src/window_service.rs`、`core/src/replay_stage.rs`、`core/src/replay_stage/`、`core/src/repair/**`、`core/src/c
+  L145 [deleted] core/src/repair/ancestor_hashes_service.rs -> []  file and symbol both gone
+        ctx: | `core/src/repair/ancestor_hashes_service.rs` | `AncestorHashesService`、`AncestorHashesReplayUpdate` | Tower 路径：对 dead/duplicate/popular-pruned 采祖先哈希样本 |
+  L147 [renamed] core/src/repair/cluster_slot_state_verifier.rs -> ['bls-sigverify/tests/bls_sigverifier.rs', 'validator/src/commands/set_event_filter.rs', 'vote/src/vote_state_view_mut.rs']  (basename present: bls-sigverify/tests/bls_sigverifier.rs, validator/src/commands/set_event_filter.rs, vote/src/vote_state_view_mut.rs)  name-similarity guess: VERIFY
+        ctx: | `core/src/repair/cluster_slot_state_verifier.rs` | `check_slot_agrees_with_cluster`、`DuplicateSlotsToRepair` | duplicate/dead/confirmed 状态机 |
+  L158 [unknown] tvu.rs -> []  not in pathmap
+        ctx: `TvuSockets`（`tvu.rs`）只包含 **TVU 数据面** 套接字：
+  L172 [unknown] serve_repair.rs -> []  not in pathmap
+        ctx: `RepairProtocol`（`serve_repair.rs`）是线上消息。现行变体：
+  L204 [moved] commands/run/execute.rs -> ['validator/src/commands/run/execute.rs', 'programs/bpf_loader/tests/execute.rs']  (basename present: validator/src/commands/run/execute.rs, programs/bpf_loader/tests/execute.rs)  same basename, new dir
+        ctx: 1. `validator/src/main.rs:main` → `commands/run/execute.rs:execute`
+  L259 [unknown] shred_fetch_stage.rs -> []  not in pathmap
+        ctx: | `SHRED_FETCH_CHANNEL_SIZE` | `1024 * 64` = 65536 **batch** | `shred_fetch_stage.rs` | Fetch → 验签；modifier 内部再各用一份同容量 channel | `EvictingSender::try_send` 失败记 `overflow_
+  L269 [unknown] validator.rs -> []  not in pathmap
+        ctx: | `MAX_COMPLETED_DATA_SETS_IN_CHANNEL` | 100_000 | `validator.rs` | Window → CompletedDataSets | `bounded`；`run_insert` 用 `try_send`，失败变 `Error::TrySend` |
+  L270 [unknown] serve_repair_service.rs -> []  not in pathmap
+        ctx: | `REQUEST_CHANNEL_SIZE` / `RESPONSE_CHANNEL_SIZE` | 4096 | `serve_repair_service.rs` | ServeRepair 请求/响应 | 注释称相对实际需求过配 |
+  L271 [unknown] block_id_repair_service.rs -> []  not in pathmap
+        ctx: | BlockIdRepair 响应 channel | `SHRED_FETCH_CHANNEL_SIZE / DATA_SHREDS_PER_FEC_BLOCK` | `block_id_repair_service.rs` | 约每 FEC 一条元数据 | 有界 |
+  L272 [unknown] repair_service.rs -> []  not in pathmap
+        ctx: | `REPAIR_MS` | 1ms | `repair_service.rs` | repair 主循环 sleep | — |
+  L274 [unknown] outstanding_requests.rs -> []  not in pathmap
+        ctx: | `DEFAULT_REQUEST_EXPIRATION_MS` | 60_000 | `outstanding_requests.rs` | nonce 在 `OutstandingRequests` 中的寿命 | 过期响应当无效 |
+  L282 [unknown] ancestor_hashes_service.rs -> []  not in pathmap
+        ctx: | `MAX_ANCESTOR_HASHES_SLOT_REQUESTS_PER_SECOND` | 2 | `ancestor_hashes_service.rs` | 祖先采样速率 | — |
+  L284 [unknown] sigverify_shreds.rs -> []  not in pathmap
+        ctx: | `SIGVERIFY_SHRED_BATCH_SIZE` | 1024 | `sigverify_shreds.rs` | 验签一次最多攒多少 packet batch | — |
+  L286 [unknown] retransmit_stage.rs -> []  not in pathmap
+        ctx: | `RETRANSMIT_BATCH_SIZE` | 4096 | `retransmit_stage.rs` | 再传一次从 channel 抽多少 batch | — |
+  L291 [unknown] replay_stage.rs -> []  not in pathmap
+        ctx: | Replay `select!` 默认超时 | 100ms | `replay_stage.rs` | 无新 shred 时轮询 | 刚完成 bank 则不等待 |
+  L347 [unknown] repair_response.rs -> []  not in pathmap
+        ctx: `shred_fetch_stage.rs` **没有** `#[cfg(test)]` 模块。nonce 路径由 `repair_response.rs:test_sigverify_shred_cpu_repair` 和 Window/Repair 测试间接覆盖。覆盖缺口：Fetch 过滤与 overflow 没有单独单测。
+  L558 [renamed] core/src/consensus/fork_choice.rs -> ['bls-sigverify/src/rank_map_cache.rs', 'program-runtime/src/program_cache/fork_graph.rs']  (basename present: bls-sigverify/src/rank_map_cache.rs, program-runtime/src/program_cache/fork_graph.rs)  name-similarity guess: VERIFY
+        ctx: 3. `select_vote_and_reset_forks`（`core/src/consensus/fork_choice.rs`）结合 Tower lockout / switch threshold 决定 `vote_bank` 与 `reset_bank`。
+  L702 [unknown] dead_slots.rs -> []  not in pathmap
+        ctx: `mark_replay_dead_slot`（`dead_slots.rs`）根据错误分类：
+  L757 [unknown] cluster_slot_state_verifier.rs -> []  not in pathmap
+        ctx: | `cluster_slot_state_verifier.rs` | `test_apply_state_changes_duplicate_confirmed_matches_frozen`、`test_state_ancestor_duplicate_descendant_confirmed` 等 | 祖先/后代 duplicat
+  L758 [unknown] repair_weight.rs -> []  not in pathmap
+        ctx: | `repair_weight.rs` / `repair_weighted_traversal.rs` | `test_weighted_repair_traversal*`、`test_get_best_repair_shreds_no_duplicates` | 按权益遍历且去重 |
+  L758 [unknown] repair_weighted_traversal.rs -> []  not in pathmap
+        ctx: | `repair_weight.rs` / `repair_weighted_traversal.rs` | `test_weighted_repair_traversal*`、`test_get_best_repair_shreds_no_duplicates` | 按权益遍历且去重 |
+  L759 [unknown] window_service.rs -> []  not in pathmap
+        ctx: | `window_service.rs` | `test_process_shred`、`test_run_check_duplicate`、`test_store_duplicate_shreds_same_batch` | 同批两片冲突也能存 proof 并发信号 |
+  L761 [unknown] completed_data_sets_service.rs -> []  not in pathmap
+        ctx: | `completed_data_sets_service.rs` | `test_recv_completed_data_sets_*` | 通知、max slot、UpdateParent、清槽后不 panic |
+  L762 [unknown] cluster_slots_service.rs -> []  not in pathmap
+        ctx: | `cluster_slots_service.rs` | `test_update_lowest_slot` | Gossip LowestSlot |
+  L777 [unknown] integration_tests.rs -> []  not in pathmap
+        ctx: 相关但名称不含 repair：`test_snapshots_blockstore_floor`（快照重启后只修 floor 以上）、`test_kill_partition_*`（分区修复与 switch）、`test_alpenglow_basic_equivocation`（Alpenglow 双头）。`integration_te
+  L842 [unknown] update_parent.rs -> []  not in pathmap
+        ctx: 12. `core/src/replay_stage/dead_slots.rs` 与 `update_parent.rs`。
+  L847 [unknown] cost_update_service.rs -> []  not in pathmap
+        ctx: 辅助文件可最后读：`completed_data_sets_service.rs`、`cluster_slots_service.rs`、`cost_update_service.rs`、`drop_bank_service.rs`、`repair/outstanding_requests.rs`、`repair/repair_handl
+  L847 [unknown] drop_bank_service.rs -> []  not in pathmap
+        ctx: 辅助文件可最后读：`completed_data_sets_service.rs`、`cluster_slots_service.rs`、`cost_update_service.rs`、`drop_bank_service.rs`、`repair/outstanding_requests.rs`、`repair/repair_handl
+  L847 [moved] repair/outstanding_requests.rs -> ['core/src/repair/outstanding_requests.rs']  (basename present: core/src/repair/outstanding_requests.rs)  same basename, new dir
+        ctx: 辅助文件可最后读：`completed_data_sets_service.rs`、`cluster_slots_service.rs`、`cost_update_service.rs`、`drop_bank_service.rs`、`repair/outstanding_requests.rs`、`repair/repair_handl
+  L847 [moved] repair/repair_handler.rs -> ['core/src/repair/repair_handler.rs']  (basename present: core/src/repair/repair_handler.rs)  same basename, new dir
+        ctx: 辅助文件可最后读：`completed_data_sets_service.rs`、`cluster_slots_service.rs`、`cost_update_service.rs`、`drop_bank_service.rs`、`repair/outstanding_requests.rs`、`repair/repair_handl
+
+## bare-name cites (should be full paths per house style)
+  L158 tvu.rs -> core/src/tvu.rs
+  L172 serve_repair.rs -> core/src/repair/serve_repair.rs
+  L259 shred_fetch_stage.rs -> core/src/shred_fetch_stage.rs
+  L269 validator.rs -> core/src/validator.rs
+  L270 serve_repair_service.rs -> core/src/repair/serve_repair_service.rs
+  L271 block_id_repair_service.rs -> core/src/repair/block_id_repair_service.rs
+  L272 repair_service.rs -> core/src/repair/repair_service.rs
+  L274 outstanding_requests.rs -> core/src/repair/outstanding_requests.rs
+  L284 sigverify_shreds.rs -> ledger/src/sigverify_shreds.rs, turbine/src/sigverify_shreds.rs
+  L286 retransmit_stage.rs -> turbine/src/retransmit_stage.rs
+  L291 replay_stage.rs -> core/src/replay_stage.rs
+  L347 repair_response.rs -> core/src/repair/repair_response.rs
+  L702 dead_slots.rs -> core/src/replay_stage/dead_slots.rs
+  L758 repair_weight.rs -> core/src/repair/repair_weight.rs
+  L758 repair_weighted_traversal.rs -> core/src/repair/repair_weighted_traversal.rs
+  L759 window_service.rs -> core/src/window_service.rs
+  L761 completed_data_sets_service.rs -> core/src/completed_data_sets_service.rs
+  L777 integration_tests.rs -> local-cluster/src/integration_tests.rs
+  L842 update_parent.rs -> core/src/replay_stage/update_parent.rs
+  L847 cost_update_service.rs -> core/src/cost_update_service.rs
+  L847 drop_bank_service.rs -> core/src/drop_bank_service.rs

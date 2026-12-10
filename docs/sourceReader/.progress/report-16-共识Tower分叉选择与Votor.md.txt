@@ -1,0 +1,214 @@
+# DRIFT REPORT 16-共识Tower分叉选择与Votor.md  (1150 lines)
+
+## headings
+  L1 # 16 共识：Tower 分叉选择与 Votor
+  L11 ## 快速摘要
+  L13 ### 架构总览（模块与依赖）
+  L24 ### 核心调用序列（逐步逻辑）
+  L45 ### 易错点与边界条件
+  L57 ## 目录
+  L84 ## 1. Why：为什么需要两套共识
+  L107 ## 2. 给新手的术语与不变量
+  L136 ## 3. What：模块边界与类型地图
+  L187 ### 3.1 `core/src/consensus.rs` 导出什么
+  L216 ### 3.2 Votor crate 地图
+  L224 ## 4. How：Tower 投票锁
+  L226 ### 4.1 栈如何增长
+  L238 ### 4.2 `Tower::is_locked_out`
+  L251 ### 4.3 记录投票
+  L262 ### 4.4 重启与 stray slot
+  L271 ## 5. How：`VOTE_THRESHOLD_DEPTH` 与浅阈值
+  L291 ## 6. How：`SWITCH_FORK_THRESHOLD` 与切换证明
+  L293 ### 6.1 决策枚举
+  L306 ### 6.2 `make_check_switch_threshold_decision`
+  L329 ### 6.3 与 duplicate / liveness 的加法
+  L342 ## 7. How：`HeaviestSubtreeForkChoice` 如何选 fork
+  L344 ### 7.1 树节点
+  L357 ### 7.2 更新
+  L374 ### 7.3 `ForkChoice::select_forks`
+  L389 ## 8. How：ReplayStage 调用 `select_vote_and_reset_forks`
+  L391 ### 8.1 循环里的位置
+  L411 ### 8.2 `select_vote_and_reset_forks` 逐步
+  L430 ### 8.3 `handle_votable_bank` 副作用
+  L442 ## 9. How：`TowerStorage` 文件实现 vs `NullTowerStorage`
+  L444 ### 9.1 Trait
+  L455 ### 9.2 `SavedTower` 签名信封
+  L465 ### 9.3 `FileTowerStorage`
+  L473 ### 9.4 `NullTowerStorage`
+  L484 ## 10. How：ProgressMap、最新票与 commitment
+  L486 ### 10.1 `ProgressMap`
+  L497 ### 10.2 `LatestValidatorVotesForFrozenBanks`
+  L501 ### 10.3 `AggregateCommitmentService`
+  L510 ### 10.4 `OptimisticConfirmationVerifier`
+  L516 ## 11. How：旧 vote 交易路径
+  L538 ## 12. How：`MigrationStatus` 与两套路径并存
+  L583 ## 13. How：Votor 状态机
+  L585 ### 13.1 进程内编排
+  L601 ### 13.2 `EventHandler` 对每个 `VotorEvent` 做什么
+  L634 ### 13.3 `ConsensusPool`
+  L654 ### 13.4 `LatestSwitchRequest`
+  L660 ## 14. How：`VoteHistory` 与落盘
+  L688 ## 15. How：`BLSVotingService`、`PeerListService`、`QuicDatagramEndpoint`
+  L690 ### 15.1 `votor::voting_service::VotingService`
+  L699 ### 15.2 `PeerListService`
+  L710 ### 15.3 `QuicDatagramEndpoint`
+  L720 ## 16. How：Replay 产生 `VotorEvent` 的路径
+  L754 ## 17. How：BLS 证书验签衔接
+  L779 ## 18. 关键调用表
+  L816 ## 19. Mermaid：状态机与时序
+  L818 ### 19.1 Tower 投票决策（单槽）
+  L836 ### 19.2 Migration 相位
+  L857 ### 19.3 Votor EventHandler 核心环
+  L873 ### 19.4 Tower 投票时序
+  L902 ### 19.5 Votor 投票与证书时序
+  L925 ### 19.6 类型关系（存储与分派）
+  L961 ## 20. 测试证据
+  L965 ### 20.1 Tower lockout 与阈值（`core/src/consensus.rs`、`tower_vote_state.rs`）
+  L982 ### 20.2 Fork choice 与 Replay
+  L988 ### 20.3 local-cluster（行为级）
+  L1008 ### 20.4 Votor 单元测试
+  L1031 ## 21. 从零重新实现检查清单
+  L1035 ### 阶段 A：纯 Tower lockout 库
+  L1041 ### 阶段 B：切换证明与 HSFC
+  L1048 ### 阶段 C：落盘与投票发送
+  L1055 ### 阶段 D：Replay 接入
+  L1061 ### 阶段 E：MigrationStatus
+  L1068 ### 阶段 F：Votor 状态机
+  L1077 ### 阶段 G：传输与验签
+  L1084 ### 阶段 H：集群验收（对应 local-cluster）
+  L1093 ## 22. 源码阅读建议顺序
+  L1116 ## 源码索引（本篇覆盖）
+
+## citations needing action
+  L7 [moved] core/src/voting_service.rs -> ['votor/src/voting_service.rs']  (basename present: votor/src/voting_service.rs)  same basename, new dir
+        ctx: > 源码范围：`core/src/consensus.rs`、`core/src/consensus/**`、`core/src/voting_service.rs`、`core/src/commitment_service.rs`、`core/src/optimistic_confirmation_verifier.rs`、`core/
+  L7 [deleted] core/src/optimistic_confirmation_verifier.rs -> []  file and symbol both gone
+        ctx: > 源码范围：`core/src/consensus.rs`、`core/src/consensus/**`、`core/src/voting_service.rs`、`core/src/commitment_service.rs`、`core/src/optimistic_confirmation_verifier.rs`、`core/
+  L7 [moved] replay_stage/tests.rs -> ['ledger/src/blockstore/tests.rs', 'core/src/replay_stage/tests.rs', 'runtime/src/serde_snapshot/tests.rs', 'runtime/src/bank/tests.rs']  (basename present: ledger/src/blockstore/tests.rs, core/src/replay_stage/tests.rs, runtime/src/serde_snapshot/tests.rs)  same basename, new dir
+        ctx: > 源码范围：`core/src/consensus.rs`、`core/src/consensus/**`、`core/src/voting_service.rs`、`core/src/commitment_service.rs`、`core/src/optimistic_confirmation_verifier.rs`、`core/
+  L33 [renamed] core/src/consensus/fork_choice.rs -> ['bls-sigverify/src/rank_map_cache.rs', 'program-runtime/src/program_cache/fork_graph.rs']  (basename present: bls-sigverify/src/rank_map_cache.rs, program-runtime/src/program_cache/fork_graph.rs)  name-similarity guess: VERIFY
+        ctx: 4. `select_vote_and_reset_forks`（`core/src/consensus/fork_choice.rs`）调用 `Tower::check_switch_threshold`，再跑 lockout / `VOTE_THRESHOLD_DEPTH` / 传播确认。
+  L47 [unknown] fork_choice.rs -> []  not in pathmap
+        ctx: - **投票锁 ≠ 切换证明**：`is_locked_out` 阻止你对「与 tower 里未过期票不在同一 fork」的 slot 投票；`SWITCH_FORK_THRESHOLD`（38%）是「已经投过 A 之后，要改投 B」所需的外部 lockout 证明。两者同时失败时，节点仍应 **reset 到上次投票 fork 的最重后
+  L100 [unknown] consensus.rs -> []  not in pathmap
+        ctx: | 切换阈值 38% | `consensus.rs:SWITCH_FORK_THRESHOLD` | 低于 1/3 对抗，给恶意/离线留余量 |
+  L101 [unknown] replay_stage.rs -> []  not in pathmap
+        ctx: | 重复确认 52% | `replay_stage.rs:DUPLICATE_THRESHOLD = 1 - 0.38 - 0.1` | 与 switch + liveness 加总为 1 |
+  L103 [unknown] certificate.rs -> []  not in pathmap
+        ctx: | Notarize/Skip/Finalize 60%，FastFinalize 80% | `certificate.rs:CertificateType::threshold` | Alpenglow 白皮书阈值 |
+  L206 [renamed] consensus/tower_vote_state.rs -> ['bls-sigverify/src/unverified_votes_batch.rs', 'entry/src/recorder_message.rs', 'vote/src/vote_state_view_mut.rs']  (basename present: bls-sigverify/src/unverified_votes_batch.rs, entry/src/recorder_message.rs, vote/src/vote_state_view_mut.rs)  name-similarity guess: VERIFY
+        ctx: | `consensus/tower_vote_state.rs` | 与链上 VoteState 解耦的 lockout 栈 |
+  L207 [renamed] consensus/tower_storage.rs -> ['entry/src/recorder_message.rs', 'programs/bpf_loader/tests/write.rs', 'validator/src/commands/run/storage.rs']  (basename present: entry/src/recorder_message.rs, programs/bpf_loader/tests/write.rs, validator/src/commands/run/storage.rs)  name-similarity guess: VERIFY
+        ctx: | `consensus/tower_storage.rs` | `TowerStorage` trait、`FileTowerStorage`、`NullTowerStorage` |
+  L208 [moved] consensus/heaviest_subtree_fork_choice.rs -> ['core/src/consensus/heaviest_subtree_fork_choice.rs']  (basename present: core/src/consensus/heaviest_subtree_fork_choice.rs)  same basename, new dir
+        ctx: | `consensus/heaviest_subtree_fork_choice.rs` | 子树最重 fork 选择 |
+  L209 [renamed] consensus/fork_choice.rs -> ['bls-sigverify/src/rank_map_cache.rs', 'program-runtime/src/program_cache/fork_graph.rs']  (basename present: bls-sigverify/src/rank_map_cache.rs, program-runtime/src/program_cache/fork_graph.rs)  name-similarity guess: VERIFY
+        ctx: | `consensus/fork_choice.rs` | `ForkChoice` trait + `select_vote_and_reset_forks` |
+  L210 [moved] consensus/progress_map.rs -> ['core/src/consensus/progress_map.rs']  (basename present: core/src/consensus/progress_map.rs)  same basename, new dir
+        ctx: | `consensus/progress_map.rs` | 每个 slot 的 replay / fork / 传播统计 |
+  L211 [unknown] consensus/latest_validator_votes_for_frozen_banks.rs -> []  
+        ctx: | `consensus/latest_validator_votes_for_frozen_banks.rs` | gossip vs replay 最新冻结票 |
+  L212 [moved] consensus/tree_diff.rs -> ['core/src/consensus/tree_diff.rs']  (basename present: core/src/consensus/tree_diff.rs)  same basename, new dir
+        ctx: | `consensus/tree_diff.rs` | HSFC 的子树差集（root / prune） |
+  L213 [renamed] consensus/vote_stake_tracker.rs -> ['vote/src/vote_state_view_mut.rs']  (basename present: vote/src/vote_state_view_mut.rs)  name-similarity guess: VERIFY
+        ctx: | `consensus/vote_stake_tracker.rs` | 重复确认等 stake 跟踪 |
+  L214 [renamed] consensus/tower1_7_14.rs -> ['program-runtime/src/program_cache/owner.rs']  (basename present: program-runtime/src/program_cache/owner.rs)  name-similarity guess: VERIFY
+        ctx: | `consensus/tower1_7_14.rs` / `tower1_14_11.rs` | 历史 ABI |
+  L214 [unknown] tower1_14_11.rs -> []  not in pathmap
+        ctx: | `consensus/tower1_7_14.rs` / `tower1_14_11.rs` | 历史 ABI |
+  L218 [unknown] votor.rs -> []  not in pathmap
+        ctx: `votor/src/lib.rs` 在 `agave-unstable-api` feature 下导出。运行时入口是 `votor.rs::Votor::new`，它拉起三条长期线程：`EventHandler`、`ConsensusPoolService`、`TimerManager`，外加 metrics 循环。
+  L228 [unknown] tower_vote_state.rs -> []  not in pathmap
+        ctx: `TowerVoteState`（`tower_vote_state.rs`）持有 `votes: VecDeque<Lockout>` 和 `root_slot`。`process_next_vote_slot(next)` 的顺序是硬契约：
+  L632 [moved] timer_manager/timers.rs -> ['votor/src/timer_manager/timers.rs']  (basename present: votor/src/timer_manager/timers.rs)  same basename, new dir
+        ctx: 超时：`DELTA_TIMEOUT = 400ms`。注释：当前 400ms slot 时，`TimeoutCrashedLeader` 与 `Timeout` 都排在 ParentReady 后 800ms。`DELTA_STANDSTILL = 10s`。Standstill 期间超时按窗口数延长：`timer_manager/tim
+  L729 [moved] turbine/broadcast_stage/broadcast_utils.rs -> ['turbine/src/broadcast_stage/broadcast_utils.rs']  (basename present: turbine/src/broadcast_stage/broadcast_utils.rs)  same basename, new dir
+        ctx: turbine/broadcast_stage/broadcast_utils.rs
+  L785 [unknown] heaviest_subtree_fork_choice.rs -> []  not in pathmap
+        ctx: | `replay_stage.rs:compute_bank_stats` | 调用 | `heaviest_subtree_fork_choice.rs:compute_bank_stats` | dirty replay 票 | `best_overall_slot` 指标 | `add_votes` 改子树权重 |
+  L790 [unknown] voting_service.rs -> []  not in pathmap
+        ctx: | `handle_votable_bank` | 发送 | `voting_service.rs:VoteOp::PushVote` | tx + SavedTower | VotingService 线程 | store 失败 exit(1)；Gossip push |
+  L794 [unknown] retransmit_stage.rs -> []  not in pathmap
+        ctx: | `retransmit_stage.rs:notify_subscribers` | 发送 | `VotorEvent::FirstShred` | 窗口首 shred | EventHandler | channel 满保留最新 |
+  L795 [unknown] event_handler.rs -> []  not in pathmap
+        ctx: | `event_handler.rs:handle_event` | 调用 | `try_notar` / `try_final` / `try_skip_window` | 事件 | `Vec<BLSOp>` | 写入 VoteHistory；commitment |
+  L796 [unknown] voting_utils.rs -> []  not in pathmap
+        ctx: | `voting_utils.rs:insert_vote_and_create_bls_message` | 调用 | `VoteHistory::add_vote` + `own_vote_sender` + `VoteHistoryStorage::store` | `Vote` | `Some(BLSOp::PushVote)`
+  L799 [unknown] bls_sigverifier.rs -> []  not in pathmap
+        ctx: | `bls_sigverifier.rs:spawn_service` | 调用 | `cert_verify.rs:verify_certificate` | 未验证书 + rank_map | `Certificate` | 阈值不足 / 签名失败则 ban |
+  L799 [unknown] cert_verify.rs -> []  not in pathmap
+        ctx: | `bls_sigverifier.rs:spawn_service` | 调用 | `cert_verify.rs:verify_certificate` | 未验证书 + rank_map | `Certificate` | 阈值不足 / 签名失败则 ban |
+  L986 [unknown] vote_simulator.rs -> []  not in pathmap
+        ctx: `fork_choice.rs` + `replay_stage/tests.rs` 直接调 `select_vote_and_reset_forks`：锁定、阈值失败、switch 失败 super refresh、duplicate rollback 时 reset 到 heaviest。`vote_simulator.rs` 是单元
+  L1006 [unknown] cluster_tests.rs -> []  not in pathmap
+        ctx: `cluster_tests.rs` 提供 `apply_votes_to_tower`、`check_for_new_notarized_votes`（QUIC datagram spy）、`start_gossip_voter`。
+  L1012 [unknown] event.rs -> []  not in pathmap
+        ctx: | `event.rs` | `latest_switch_request_advances_by_slot_with_lowest_block_id_tie_breaker` | 单格只前进 |
+  L1018 [unknown] consensus_pool.rs -> []  not in pathmap
+        ctx: | `consensus_pool.rs` | 大量 add_vote → 证书 / genesis / parent ready | 阈值与事件 |
+  L1019 [unknown] slot_stake_counters.rs -> []  not in pathmap
+        ctx: | `slot_stake_counters.rs` | 40/20/60 与 40% skip 公式 | SafeToNotar/Skip |
+  L1020 [unknown] parent_ready_tracker.rs -> []  not in pathmap
+        ctx: | `parent_ready_tracker.rs` | skip 链 + notar fallback | ParentReady 定义 |
+  L1021 [unknown] vote_history.rs -> []  not in pathmap
+        ctx: | `vote_history.rs` | 双投 assert、root 修剪、initialize_genesis | 反模棱两可 |
+  L1022 [unknown] vote_history_storage.rs -> []  not in pathmap
+        ctx: | `vote_history_storage.rs` | File 往返、Null load 失败 store 成功、签名错误 | 与 TowerStorage 对称 |
+  L1024 [unknown] peer_list_updater.rs -> []  not in pathmap
+        ctx: | `peer_list_updater.rs` | epoch 边界、overrides、unstaked 不 push | 准入集合 |
+  L1025 [unknown] timer_manager.rs -> []  not in pathmap
+        ctx: | `timer_manager.rs` / `timers.rs` | 超时顺序 | 800ms skip |
+  L1025 [unknown] timers.rs -> []  not in pathmap
+        ctx: | `timer_manager.rs` / `timers.rs` | 超时顺序 | 800ms skip |
+  L1098 [renamed] core/src/consensus/tower_vote_state.rs -> ['bls-sigverify/src/unverified_votes_batch.rs', 'entry/src/recorder_message.rs', 'vote/src/vote_state_view_mut.rs']  (basename present: bls-sigverify/src/unverified_votes_batch.rs, entry/src/recorder_message.rs, vote/src/vote_state_view_mut.rs)  name-similarity guess: VERIFY
+        ctx: 2. `core/src/consensus/tower_vote_state.rs` — lockout 栈，30 分钟能画完。
+  L1103 [unknown] tower_storage.rs -> []  not in pathmap
+        ctx: 7. `core/src/voting_service.rs` + `tower_storage.rs`。
+  L1104 [unknown] commitment_service.rs -> []  not in pathmap
+        ctx: 8. `commitment_service.rs` + `optimistic_confirmation_verifier.rs`（理解 RPC 的 confirmed 从哪来）。
+  L1104 [unknown] optimistic_confirmation_verifier.rs -> []  not in pathmap
+        ctx: 8. `commitment_service.rs` + `optimistic_confirmation_verifier.rs`（理解 RPC 的 confirmed 从哪来）。
+  L1107 [unknown] consensus_pool_service.rs -> []  not in pathmap
+        ctx: 11. `consensus_pool.rs` + `slot_stake_counters.rs` + `parent_ready_tracker.rs` + `consensus_pool_service.rs`。
+  L1122 [renamed] core/src/consensus/tower_storage.rs -> ['entry/src/recorder_message.rs', 'programs/bpf_loader/tests/write.rs', 'validator/src/commands/run/storage.rs']  (basename present: entry/src/recorder_message.rs, programs/bpf_loader/tests/write.rs, validator/src/commands/run/storage.rs)  name-similarity guess: VERIFY
+        ctx: | `core/src/consensus/tower_storage.rs` | File / Null | 已覆盖 |
+  L1123 [renamed] core/src/consensus/tower1_7_14.rs -> ['program-runtime/src/program_cache/owner.rs']  (basename present: program-runtime/src/program_cache/owner.rs)  name-similarity guess: VERIFY
+        ctx: | `core/src/consensus/tower1_7_14.rs` / `tower1_14_11.rs` | 落盘升级 | 已覆盖（行为，非逐字段 ABI） |
+  L1127 [deleted] core/src/consensus/latest_validator_votes_for_frozen_banks.rs -> []  file and symbol both gone
+        ctx: | `core/src/consensus/latest_validator_votes_for_frozen_banks.rs` | gossip vs replay 票 | 已覆盖 |
+  L1129 [renamed] core/src/consensus/vote_stake_tracker.rs -> ['vote/src/vote_state_view_mut.rs']  (basename present: vote/src/vote_state_view_mut.rs)  name-similarity guess: VERIFY
+        ctx: | `core/src/consensus/vote_stake_tracker.rs` | duplicate stake 辅助 | 点到为止；详细算法在 Replay duplicate 状态机 |
+  L1142 [unknown] commitment.rs -> []  not in pathmap
+        ctx: | `votor/src/common.rs` / `commitment.rs` / `root_utils.rs` / `slot_clock.rs` | 常量与 root | 已覆盖所用常量 |
+  L1142 [unknown] root_utils.rs -> []  not in pathmap
+        ctx: | `votor/src/common.rs` / `commitment.rs` / `root_utils.rs` / `slot_clock.rs` | 常量与 root | 已覆盖所用常量 |
+  L1142 [unknown] slot_clock.rs -> []  not in pathmap
+        ctx: | `votor/src/common.rs` / `commitment.rs` / `root_utils.rs` / `slot_clock.rs` | 常量与 root | 已覆盖所用常量 |
+
+## bare-name cites (should be full paths per house style)
+  L100 consensus.rs -> core/src/consensus.rs
+  L101 replay_stage.rs -> core/src/replay_stage.rs
+  L103 certificate.rs -> votor-messages/src/certificate.rs
+  L218 votor.rs -> votor/src/votor.rs
+  L785 heaviest_subtree_fork_choice.rs -> core/src/consensus/heaviest_subtree_fork_choice.rs
+  L790 voting_service.rs -> votor/src/voting_service.rs
+  L794 retransmit_stage.rs -> turbine/src/retransmit_stage.rs
+  L795 event_handler.rs -> votor/src/event_handler.rs
+  L796 voting_utils.rs -> votor/src/voting_utils.rs
+  L799 bls_sigverifier.rs -> bls-sigverify/tests/bls_sigverifier.rs, bls-sigverify/src/bls_sigverifier.rs
+  L799 cert_verify.rs -> bls-cert-verify/src/cert_verify.rs, bls-cert-verify/benches/cert_verify.rs
+  L1006 cluster_tests.rs -> local-cluster/src/cluster_tests.rs
+  L1012 event.rs -> votor/src/event.rs
+  L1018 consensus_pool.rs -> votor/src/consensus_pool.rs
+  L1019 slot_stake_counters.rs -> votor/src/consensus_pool/slot_stake_counters.rs
+  L1020 parent_ready_tracker.rs -> votor/src/consensus_pool/parent_ready_tracker.rs
+  L1021 vote_history.rs -> votor/src/vote_history.rs
+  L1022 vote_history_storage.rs -> votor/src/vote_history_storage.rs
+  L1024 peer_list_updater.rs -> votor/src/peer_list_updater.rs
+  L1025 timer_manager.rs -> votor/src/timer_manager.rs
+  L1025 timers.rs -> votor/src/timer_manager/timers.rs
+  L1104 commitment_service.rs -> core/src/commitment_service.rs
+  L1107 consensus_pool_service.rs -> votor/src/consensus_pool_service.rs
+  L1142 commitment.rs -> runtime/src/commitment.rs, votor/src/commitment.rs
+  L1142 root_utils.rs -> votor/src/root_utils.rs
+  L1142 slot_clock.rs -> votor/src/slot_clock.rs

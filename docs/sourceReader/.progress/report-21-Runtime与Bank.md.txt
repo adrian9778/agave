@@ -1,0 +1,130 @@
+# DRIFT REPORT 21-Runtime与Bank.md  (1044 lines)
+
+## headings
+  L1 # 21 Runtime 与 Bank
+  L10 ## 快速摘要
+  L12 ### 架构总览（模块与依赖）
+  L23 ### 核心调用序列（逐步逻辑）
+  L36 ### 易错点与边界条件
+  L50 ## 目录
+  L74 ## 1. Why：为什么需要 Bank 这一层
+  L106 ## 2. 给新手的心智模型
+  L136 ## 3. What：模块、类型与所有权
+  L138 ### 3.1 crate 与文件
+  L163 ### 3.2 `Bank` 持有什么
+  L181 ### 3.3 谁持有 `BankForks`
+  L191 ## 4. Bank 生命周期：派生、freeze、hash、drop
+  L195 ### 4.1 从 genesis 出生
+  L207 ### 4.2 从 parent 派生
+  L240 ### 4.3 开着的 Bank：tick 与交易
+  L254 ### 4.4 freeze 与 hash
+  L286 ### 4.5 squash：变成 root
+  L297 ### 4.6 drop
+  L316 ## 5. BankForks、root/working set、SharableBanks
+  L318 ### 5.1 结构
+  L333 ### 5.2 SharableBanks
+  L342 ### 5.3 insert / remove / clear
+  L356 ### 5.4 set_root 与 prune
+  L370 ### 5.5 BankForksController：把写操作绑到 Replay 线程
+  L386 ## 6. 交易如何进入 Bank 执行
+  L390 ### 6.1 三层 API
+  L398 ### 6.2 重放路径（validator）
+  L429 ### 6.3 领导者路径（TPU）
+  L453 ### 6.4 `load_and_execute_transactions` 内部
+  L461 ### 6.5 `commit_transactions` 内部
+  L479 ## 7. InstalledScheduler 与 unified-scheduler-pool
+  L481 ### 7.1 为什么是 trait
+  L491 ### 7.2 BankWithScheduler
+  L519 ### 7.3 与 execute_batch 的关系
+  L543 ## 8. Commitment 与 BlockCommitmentCache
+  L547 ### 8.1 数据结构
+  L567 ### 8.2 谁更新它
+  L582 ## 9. AccountsBackgroundService 与 snapshot 请求
+  L584 ### 9.1 线程与节奏
+  L596 ### 9.2 SnapshotController 何时发请求
+  L611 ### 9.3 与 DropBankService 的分工
+  L622 ## 10. 与 accounts-db、svm 的边界
+  L626 ### 10.1 Bank → `Accounts` / `AccountsDb`（文档 20）
+  L647 ### 10.2 Bank → SVM `TransactionBatchProcessor`（文档 22）
+  L679 ### 10.3 边界上禁止做的事
+  L688 ## 11. Stakes、epoch stakes、status cache、RuntimeConfig
+  L690 ### 11.1 `StakesCache` / `Stakes`
+  L700 ### 11.2 `VersionedEpochStakes`
+  L708 ### 11.3 `StatusCache`
+  L720 ### 11.4 `RuntimeConfig`
+  L733 ### 11.5 其它 runtime 模块（本篇不展开算法）
+  L742 ## 12. runtime-transaction
+  L761 ## 13. 关键调用关系表
+  L763 ### 13.1 派生与冻结
+  L774 ### 13.2 执行
+  L785 ### 13.3 Fork 管理与后台
+  L800 ## 14. 类型关系与状态机
+  L802 ### 14.1 类型关系
+  L884 ### 14.2 Bank 状态机
+  L906 ### 14.3 重放一条 entry 的时序
+  L931 ## 15. 测试如何覆盖这些路径
+  L935 ### 15.1 派生、freeze、hash、drop
+  L948 ### 15.2 执行与锁
+  L961 ### 15.3 BankForks / scheduler / ABS / snapshot / commitment
+  L976 ### 15.4 覆盖缺口（推断）
+  L985 ## 16. 源码阅读建议顺序
+  L1002 ## 17. 重新实现检查清单
+
+## citations needing action
+  L7 [unknown] bank.rs -> []  not in pathmap
+        ctx: > 源码范围：`runtime/src/**`（尤其 `bank.rs`、`bank_forks.rs`、`bank_forks_controller.rs`、`commitment.rs`、`accounts_background_service.rs`、`installed_scheduler_pool.rs`、`snapshot_c
+  L7 [unknown] bank_forks.rs -> []  not in pathmap
+        ctx: > 源码范围：`runtime/src/**`（尤其 `bank.rs`、`bank_forks.rs`、`bank_forks_controller.rs`、`commitment.rs`、`accounts_background_service.rs`、`installed_scheduler_pool.rs`、`snapshot_c
+  L7 [unknown] bank_forks_controller.rs -> []  not in pathmap
+        ctx: > 源码范围：`runtime/src/**`（尤其 `bank.rs`、`bank_forks.rs`、`bank_forks_controller.rs`、`commitment.rs`、`accounts_background_service.rs`、`installed_scheduler_pool.rs`、`snapshot_c
+  L7 [unknown] commitment.rs -> []  not in pathmap
+        ctx: > 源码范围：`runtime/src/**`（尤其 `bank.rs`、`bank_forks.rs`、`bank_forks_controller.rs`、`commitment.rs`、`accounts_background_service.rs`、`installed_scheduler_pool.rs`、`snapshot_c
+  L7 [unknown] accounts_background_service.rs -> []  not in pathmap
+        ctx: > 源码范围：`runtime/src/**`（尤其 `bank.rs`、`bank_forks.rs`、`bank_forks_controller.rs`、`commitment.rs`、`accounts_background_service.rs`、`installed_scheduler_pool.rs`、`snapshot_c
+  L7 [unknown] installed_scheduler_pool.rs -> []  not in pathmap
+        ctx: > 源码范围：`runtime/src/**`（尤其 `bank.rs`、`bank_forks.rs`、`bank_forks_controller.rs`、`commitment.rs`、`accounts_background_service.rs`、`installed_scheduler_pool.rs`、`snapshot_c
+  L7 [unknown] snapshot_controller.rs -> []  not in pathmap
+        ctx: > 源码范围：`runtime/src/**`（尤其 `bank.rs`、`bank_forks.rs`、`bank_forks_controller.rs`、`commitment.rs`、`accounts_background_service.rs`、`installed_scheduler_pool.rs`、`snapshot_c
+  L7 [unknown] transaction_execution.rs -> []  not in pathmap
+        ctx: > 源码范围：`runtime/src/**`（尤其 `bank.rs`、`bank_forks.rs`、`bank_forks_controller.rs`、`commitment.rs`、`accounts_background_service.rs`、`installed_scheduler_pool.rs`、`snapshot_c
+  L7 [unknown] stakes.rs -> []  not in pathmap
+        ctx: > 源码范围：`runtime/src/**`（尤其 `bank.rs`、`bank_forks.rs`、`bank_forks_controller.rs`、`commitment.rs`、`accounts_background_service.rs`、`installed_scheduler_pool.rs`、`snapshot_c
+  L7 [unknown] epoch_stakes.rs -> []  not in pathmap
+        ctx: > 源码范围：`runtime/src/**`（尤其 `bank.rs`、`bank_forks.rs`、`bank_forks_controller.rs`、`commitment.rs`、`accounts_background_service.rs`、`installed_scheduler_pool.rs`、`snapshot_c
+  L7 [unknown] status_cache.rs -> []  not in pathmap
+        ctx: > 源码范围：`runtime/src/**`（尤其 `bank.rs`、`bank_forks.rs`、`bank_forks_controller.rs`、`commitment.rs`、`accounts_background_service.rs`、`installed_scheduler_pool.rs`、`snapshot_c
+  L7 [unknown] runtime_config.rs -> []  not in pathmap
+        ctx: > 源码范围：`runtime/src/**`（尤其 `bank.rs`、`bank_forks.rs`、`bank_forks_controller.rs`、`commitment.rs`、`accounts_background_service.rs`、`installed_scheduler_pool.rs`、`snapshot_c
+  L149 [unknown] transaction_batch.rs -> []  not in pathmap
+        ctx: | `transaction_batch.rs` | 一批已加锁交易；`Drop` 时 `unlock_accounts` |
+  L156 [moved] bank/check_transactions.rs -> ['runtime/src/bank/check_transactions.rs']  (basename present: runtime/src/bank/check_transactions.rs)  same basename, new dir
+        ctx: | `bank/check_transactions.rs` | age / nonce / status cache / v1 tx 过滤 |
+  L158 [unknown] block_component_processor.rs -> []  not in pathmap
+        ctx: | `block_component_processor.rs` | Alpenglow header/footer/genesis cert 顺序与时钟边界 |
+  L159 [unknown] vote_sender_types.rs -> []  not in pathmap
+        ctx: | `vote_sender_types.rs` | 重放时把 vote 交易转给共识 |
+  L466 [unknown] account_saver.rs -> []  not in pathmap
+        ctx: 2. `collect_accounts_to_store`（`account_saver.rs`）选出要写回的账户。
+  L643 [moved] bank/accounts_lt_hash.rs -> ['runtime/src/bank/accounts_lt_hash.rs']  (basename present: runtime/src/bank/accounts_lt_hash.rs)  same basename, new dir
+        ctx: Bank 还维护 `accounts_lt_hash`：每笔 on-chain store 入队更新，freeze 时 `finish_accounts_lt_hash_updates`。这是 bank hash 的一部分，不是 AccountsDb 文件格式的一部分。测试在 `bank/accounts_lt_hash.rs`：`tes
+  L973 [moved] ledger/.../blockstore_processor.rs -> ['ledger/src/blockstore_processor.rs']  (basename present: ledger/src/blockstore_processor.rs)  same basename, new dir
+        ctx: | `test_process_entries_*` | `ledger/.../blockstore_processor.rs` | 真正的 `process_entries` |
+  L988 [moved] bank/tests.rs -> ['ledger/src/blockstore/tests.rs', 'core/src/replay_stage/tests.rs', 'runtime/src/serde_snapshot/tests.rs', 'runtime/src/bank/tests.rs']  (basename present: ledger/src/blockstore/tests.rs, core/src/replay_stage/tests.rs, runtime/src/serde_snapshot/tests.rs)  same basename, new dir
+        ctx: 2. `bank/tests.rs`：`test_bank_parents`、`test_tx_already_processed`、`test_bank_hash_internal_state`、`test_bank_squash`。
+
+## bare-name cites (should be full paths per house style)
+  L7 bank.rs -> runtime/src/bank.rs
+  L7 bank_forks.rs -> runtime/src/bank_forks.rs
+  L7 bank_forks_controller.rs -> runtime/src/bank_forks_controller.rs
+  L7 commitment.rs -> runtime/src/commitment.rs, votor/src/commitment.rs
+  L7 accounts_background_service.rs -> runtime/src/accounts_background_service.rs
+  L7 installed_scheduler_pool.rs -> runtime/src/installed_scheduler_pool.rs
+  L7 snapshot_controller.rs -> runtime/src/snapshot_controller.rs
+  L7 transaction_execution.rs -> runtime/src/transaction_execution.rs
+  L7 stakes.rs -> runtime/src/stakes.rs, genesis/src/stakes.rs
+  L7 epoch_stakes.rs -> runtime/src/epoch_stakes.rs
+  L7 status_cache.rs -> runtime/src/serde_snapshot/status_cache.rs, runtime/src/status_cache.rs
+  L7 runtime_config.rs -> runtime/src/runtime_config.rs
+  L149 transaction_batch.rs -> runtime/src/transaction_batch.rs
+  L158 block_component_processor.rs -> runtime/src/block_component_processor.rs
+  L466 account_saver.rs -> runtime/src/account_saver.rs
