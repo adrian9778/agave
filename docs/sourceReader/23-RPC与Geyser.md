@@ -1,8 +1,9 @@
 # 23 RPC 与 Geyser
 
 > 状态：已复核（HEAD 对齐）
-> 基准提交：`a949e797668070e5493bca693c5f1e9fced8b161`（分支 adrian）
-> 上一版基准：`edced10bf1f55b169ba72484804a39e5c3a891a1`（1492 提交前）
+> 基准提交：`cce236efca337cc2cc1590503a9ff66304c11878`（分支 adrian）
+> 复核日期：2026-12-17（对照 `adrian @ cce236efca337cc2cc1590503a9ff66304c11878` 重核）
+> 上一版基准：`a949e797668070e5493bca693c5f1e9fced8b161`（103 提交前）
 > 源码范围：`rpc/src/`、`geyser-plugin-host/`、`geyser-plugin-manager/`、`send-transaction-service/`、`transaction-status/`、`transaction-status-client-types/`、`account-decoder/`、`pubsub-client/`、`rpc-client*/`、`core/src/validator.rs`（装配段）
 > 生成方式：源码静态分析（未运行测试）
 > 分册边界：JSON-RPC 方法的完整字段契约见计划中的 04；本篇追踪 **进程内如何把 BankForks/Blockstore 接到 HTTP/WebSocket/插件**。CLI 客户端不在范围。
@@ -28,7 +29,7 @@ Validator::new_with_exit
 1. `GeyserPluginService::new_with_receiver` 读 JSON5 配置的 `libpath`，`Library::new` → `lib.get(b"_create_plugin")` → `Box::from_raw`，按插件声明打开账户/交易/entry/slot/deshred notifier。
 2. `load_blockstore` 把 `AccountsUpdateNotifier` 注入 AccountsDb；snapshot 恢复时 `notify_account_restore_from_snapshot`，结束时 `notify_end_of_startup`。
 3. `JsonRpcService::new_with_config` 建 Tokio runtime、TPU client、`JsonRpcRequestProcessor`、`SendTransactionService`，再 `ServerBuilder` 挂 `MetaIoHandler`。
-4. HTTP JSON-RPC：`rpc_minimal` 永远注册；`rpc_config.full_api` 再挂 bank/accounts/full（`rpc_accounts` 仅提供 getBlockCommitment/getTokenAccountBalance/getTokenSupply，**无** getProgramAccounts/getLargestAccounts 等 scan 方法）。
+4. HTTP JSON-RPC：`rpc_minimal` 永远注册；`rpc_config.full_api` 再挂 bank/accounts/full。`rpc_accounts` 仅提供 getBlockCommitment/getTokenAccountBalance/getTokenSupply；账户扫描类方法（`getProgramAccounts`、`getLargestAccounts`、`getSupply`、`getTokenLargestAccounts`、`getTokenAccountsByOwner`、`getTokenAccountsByDelegate`）已**完全移除**（`rpc_accounts_scan` 模块已删除，`scan_results_limit_bytes` 配置项也一并移除）。
 5. 读请求：`JsonRpcRequestProcessor::bank(commitment)` 从 `OptimisticallyConfirmedBank` 或 `BlockCommitmentCache` + `BankForks.get(slot)` 取 `Arc<Bank>`；历史方法改走 `Blockstore`。
 6. `sendTransaction`：可选 preflight `simulate_transaction`，再 `transaction_sender` → `SendTransactionService` 重试发往当前 leader TPU。
 7. PubSub：`PubSubService` 接受 WebSocket；`RpcSubscriptions` 在 root/optimistic/slot 更新时推送；`voteSubscribe`/`voteUnsubscribe` **已移除**（TowerBFT 废弃）。
@@ -37,7 +38,7 @@ Validator::new_with_exit
 ### 易错点与边界条件
 
 - 没有 `--rpc-port` 时 `rpc_addrs` 为 `None`，整个 JSON-RPC/PubSub 不启动；Geyser 仍可在无 RPC 时运行。`CompletedDataSetsService` 特意放在 `rpc_addrs` 块外面，让「只开插件、不开 RPC」仍能收到 deshred 交易。
-- `full_api == false` 时只有 `rpc_minimal`（getHealth/getSlot/getVersion…），没有 `sendTransaction` / `getBlock`。PubSub 同样被关掉。
+- `full_api == false` 时只有 `rpc_minimal`（getAccountInfo/getMultipleAccounts/getHealth/getSlot/getVersion…），没有 `sendTransaction` / `getBlock`。PubSub 同样被关掉。`RpcSubscriptions` 仍会创建，但 broadcast 队列容量降为 1（而非默认 10M items），因为没有 notification threads 消费。
 - `bank(commitment)` 找不到 slot 时 **warn 后回退 `root_bank()`**，不返回 JSON-RPC 错误。这是已知 snapshot/时序 bug 的缓解，不是协议保证。
 - `sendTransaction` 在节点 `RpcHealthStatus::Behind` 且未 skip_preflight 时拒绝。健康检查看 optimistic bank 与 Votor finalization cert 的距离（`health_check_slot_distance`）。
 - `voteSubscribe`/`voteUnsubscribe` 现在返回 -32601 错误（已移除）；`logsSubscribe` 带 `"allWithVotes"` 也返回 -32602。
@@ -195,21 +196,19 @@ min_context_slot 若 bank.slot() < min → MinContextSlotNotReached
 
 `Confirmed` 在 match 里标 `unreachable!`，因为已经在前面分流。这是对 deprecated `SingleGossip` 的残留。
 
-扫描类方法（`getProgramAccounts`、`getLargestAccounts`）把 `bank.get_filtered_indexed_accounts` 丢进 `runtime.spawn_blocking`，避免在 RPC event loop 上做 AccountsDb scan。`scan_results_limit_bytes` 限制返回体积。
+账户扫描类方法（`getProgramAccounts`、`getLargestAccounts` 等）已完全移除（`rpc_accounts_scan` 模块及 `scan_results_limit_bytes` 配置项均已删除）。历史版本中这类方法会把 `bank.get_filtered_indexed_accounts` 丢进 `runtime.spawn_blocking`，避免在 RPC event loop 上做 AccountsDb scan。
 
 ### 4.2 方法分组（`full_api` 控制注册）
 
 `rpc_minimal::MinimalImpl`（始终）：
 
-`getBalance`、`getEpochInfo`、`getGenesisHash`、`getHealth`、`getIdentity`、`getSlot`、`getBlockHeight`、`getHighestSnapshotSlot`、`getTransactionCount`、`getVersion`，以及过渡期仍在 minimal 的 `getVoteAccounts` / `getLeaderSchedule`。
+`getAccountInfo`、`getMultipleAccounts`、`getBalance`、`getEpochInfo`、`getGenesisHash`、`getHealth`、`getIdentity`、`getSlot`、`getBlockHeight`、`getHighestSnapshotSlot`、`getTransactionCount`、`getVersion`，以及过渡期仍在 minimal 的 `getVoteAccounts` / `getLeaderSchedule`。
 
-`rpc_bank::BankDataImpl`：租金、通胀、epoch schedule、slot leader(s)、`getAgGenesisCert`、`getBlockProduction`。
+`rpc_bank::BankDataImpl`：`getMinimumBalanceForRentExemption`、`getInflationGovernor`、`getInflationRate`、`getEpochSchedule`、`getSlotLeader`、`getSlotLeaders`、`getAgGenesisCert`、`getVatActiveSetRankMap`、`getBlockProduction`。
 
-`rpc_accounts::AccountsDataImpl`：`getAccountInfo`、`getMultipleAccounts`、`getBlockCommitment`、token 余额/supply。
+`rpc_accounts::AccountsDataImpl`：`getBlockCommitment`、`getTokenAccountBalance`、`getTokenSupply`。
 
-`rpc_accounts_scan::AccountsScanImpl`：`getProgramAccounts`、`getLargestAccounts`、`getSupply`、token 大户/by owner/by delegate。
-
-`rpc_full::FullImpl`：`sendTransaction`、`simulateTransaction`、`getBlock`、`getTransaction`、`getBlocks*`、`getSignatureStatuses`、`getLatestBlockhash`、`isBlockhashValid`、`getFeeForMessage`、cluster nodes、performance samples、airdrop、优先费等。
+`rpc_full::FullImpl`：`sendTransaction`、`simulateTransaction`、`getBlock`、`getTransaction`、`getBlocks*`、`getSignatureStatuses`、`getLatestBlockhash`、`isBlockhashValid`、`getFeeForMessage`、`getInflationReward`、`getClusterNodes`、`getRecentPerformanceSamples`、`getMaxRetransmitSlot`、`getMaxShredInsertSlot`、`requestAirdrop`、`minimumLedgerSlot`、`getBlockTime`、`getSignaturesForAddress`、`getFirstAvailableBlock`、`getStakeMinimumDelegation`、`getRecentPrioritizationFees`。
 
 ### 4.3 读 Blockstore 的方法
 
@@ -228,6 +227,8 @@ min_context_slot 若 bank.slot() < min → MinContextSlotNotReached
 `check_blockstore_root`：slot ≥ `max_root()` 视为尚未 finalized；`is_skipped` 视为账本缺口。`check_blockstore_writes_complete` 避免 RPC 读到正在写的 slot。
 
 `getAccountInfo` 则是纯 Bank：`bank.get_account` + 编码。commitment 决定「哪一个 slot 的视图」，不是「历史某个 slot 的账户」（历史账户要靠 Geyser 或自己重放）。
+
+**base58 编码优化**：`getBlock` / `getTransaction`（`json` / `jsonParsed` 编码）现在使用 `solana_transaction_status_client_types::base58::encode` 做指令数据的 base58 编码，替代原来的 `bs58` crate。新实现把 4 字节输入吸收成 5 个 base58 数字的 limb，编码 4096 字节从 ~20ms 降到 ~1ms，与 `bs58` 输出字节级一致。
 
 ### 4.4 小型例子：getSlot / getAccountInfo
 

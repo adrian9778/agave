@@ -1,8 +1,9 @@
 # 16 共识：Votor 与 Alpenglow
 
 > 状态：已复核（HEAD 对齐）
-> 基准提交：`a949e797668070e5493bca693c5f1e9fced8b161`（分支 `adrian`，工作区 clean）
-> 上一版基准：`edced10bf1f55b169ba72484804a39e5c3a891a1`（旧篇名「16 共识：Tower 分叉选择与 Votor」，已改名）
+> 基准提交：`cce236efca`（分支 `adrian`，工作区 clean）
+> 复核日期：2026-12-17（对照 `adrian @ cce236efca` 重核）
+> 上一版基准：`a949e797668070e5493bca693c5f1e9fced8b161`（旧篇名「16 共识：Tower 分叉选择与 Votor」，已改名）
 > 源码范围：`votor/src/**`、`votor-messages/src/**`、`votor-transport/src/**`、`bls-sigverify/src/**`、`bls-cert-verify/src/**`、`core/src/tvu.rs`、`core/src/validator.rs`（Alpenglow 装配）、`core/src/replay_stage.rs`（与 Votor 衔接部分）、`core/src/consensus/progress_map.rs`、`core/src/consensus/heaviest_subtree_fork_choice.rs`（仅修复用途）、`feature-set/src/lib.rs`；测试覆盖 `votor/src/**` 的 `#[cfg(test)]` 与 `local-cluster/tests/local_cluster.rs` 的 alpenglow 用例
 > 生成方式：源码、测试与配置静态分析；**未运行任何测试**
 > 交叉引用：[01-架构总览.md](01-架构总览.md)、[02-运行入口与生命周期.md](02-运行入口与生命周期.md)、[14-TVU重放修复与窗口.md](14-TVU重放修复与窗口.md)、[15-PoH与出块.md](15-PoH与出块.md)
@@ -15,7 +16,7 @@
 |---|---|
 | `core/src/consensus/tower_vote_state.rs`、`tower_storage.rs`、`tower1_7_14.rs`、`tower1_14_11.rs` | 不存在。`Tower` / `TowerVoteState` / `TowerStorage` 全仓 0 引用 |
 | `core/src/consensus/fork_choice.rs`（`select_vote_and_reset_forks`） | 不存在。投票选 fork 的入口整体消失 |
-| `VOTE_THRESHOLD_DEPTH` / `SWITCH_FORK_THRESHOLD` / `MIGRATION_MALICIOUS_THRESHOLD` / `vote_stake_tracker.rs` | 代码中不存在。仅 migration.rs 注释里保留算式推导（见 §4.1） |
+| `VOTE_THRESHOLD_DEPTH` / `SWITCH_FORK_THRESHOLD` / `MIGRATION_MALICIOUS_THRESHOLD` / `vote_stake_tracker.rs` | 代码中不存在。仅历史注释保留算式推导 |
 | `core/src/consensus/latest_validator_votes_for_frozen_banks.rs`、`core/src/cluster_info_vote_listener.rs`、`core/src/cluster_slots_service.rs`、`core/src/optimistic_confirmation_verifier.rs` | 不存在 |
 | `core/src/voting_service.rs`（旧 vote 交易 + `VoteOp`） | 文件不存在。投票只剩 BLS datagram 一条路径 |
 | `core/src/repair/{ancestor_hashes_service,duplicate_shred_handler,epoch_slots_fundamental_verification,epoch_slots_full_replies,standard_reply}.rs` | 不存在（详见 [14-TVU重放修复与窗口.md](14-TVU重放修复与窗口.md)） |
@@ -45,7 +46,7 @@
 | Crate | 包名 | 职责 |
 |---|---|---|
 | `votor/` | `agave-votor` | 共识引擎：`Votor`（装配 + 线程）、`EventHandler`（事件环）、`ConsensusPool`（投票聚合 / 证书 / ParentReady）、`TimerManager`、`VoteHistory`、`voting_service`、`peer_list_updater`、`root_utils`、`commitment` |
-| `votor-messages/` | `agave-votor-messages` | 纯数据类型：`Vote`、`Certificate`、`Block`/`BlockId`、`MigrationStatus`、`FinalizedSlot`、reward 证书、`fraction`（`Fraction`）、wire 编解码 |
+| `votor-messages/` | `agave-votor-messages` | 纯数据类型：`Vote`、`Certificate`、`Block`/`BlockId`、`FinalizedSlot`、reward 证书、`fraction`（`Fraction`）、wire 编解码 |
 | `votor-transport/` | `agave-votor-transport` | QUIC datagram 传输：`QuicDatagramEndpoint`（服务端多 socket + 客户端出站 socket）、握手限流、ban 通道 |
 | `bls-sigverify/` | `agave-bls-sigverify` | 入站 BLS 验签线程池（rayon）、rank/stake 校验、违规 ban |
 | `bls-cert-verify/` | `agave-bls-cert-verify` | 证书验证：聚合 BLS + rank bitmap + stake 阈值（base2 / base3） |
@@ -95,20 +96,19 @@
 - [1. Why：为什么只有一套共识了](#1-why为什么只有一套共识了)
 - [2. 给新手的术语与不变量](#2-给新手的术语与不变量)
 - [3. What：模块边界与类型地图](#3-what模块边界与类型地图)
-- [4. How：`MigrationStatus` 与迁移相位](#4-howmigrationstatus-与迁移相位)
-- [5. How：`Votor` 装配与线程](#5-howvotor-装配与线程)
-- [6. How：`EventHandler` 事件环](#6-howeventhandler-事件环)
-- [7. How：`ConsensusPool` 与证书生成](#7-howconsensuspool-与证书生成)
-- [8. How：投票生成、BLS keypair 与发送](#8-how投票生成bls-keypair-与发送)
-- [9. How：入站验签（`bls-sigverify` / `bls-cert-verify`）](#9-how入站验签bls-sigverify--bls-cert-verify)
-- [10. How：传输层 `votor-transport`](#10-how传输层-votor-transport)
-- [11. How：与 Replay / 出块 / root 的衔接](#11-how与-replay--出块--root-的衔接)
-- [12. 已移除能力的历史与对照（旧 Tower 路径）](#12-已移除能力的历史与对照旧-tower-路径)
-- [13. 关键调用表](#13-关键调用表)
-- [14. Mermaid：状态机与时序](#14-mermaid状态机与时序)
-- [15. 测试证据](#15-测试证据)
-- [16. 从零重实现清单](#16-从零重实现清单)
-- [17. 阅读顺序建议](#17-阅读顺序建议)
+- [4. How：`Votor` 装配与线程](#4-howvotor-装配与线程)
+- [5. How：`EventHandler` 事件环](#5-howeeventhandler-事件环)
+- [6. How：`ConsensusPool` 与证书生成](#6-howconsensuspool-与证书生成)
+- [7. How：投票生成、BLS keypair 与发送](#7-how投票生成bls-keypair-与发送)
+- [8. How：入站验签（`bls-sigverify` / `bls-cert-verify`）](#8-how入站验签bls-sigverify--bls-cert-verify)
+- [9. How：传输层 `votor-transport`](#9-how传输层-votor-transport)
+- [10. How：与 Replay / 出块 / root 的衔接](#10-how与-replay--出块--root-的衔接)
+- [11. 已移除能力的历史与对照（旧 Tower 路径）](#11-已移除能力的历史与对照旧-tower-路径)
+- [12. 关键调用表](#12-关键调用表)
+- [13. Mermaid：状态机与时序](#13-mermaid状态机与时序)
+- [14. 测试证据](#14-测试证据)
+- [15. 从零重实现清单](#15-从零重实现清单)
+- [16. 阅读顺序建议](#16-阅读顺序建议)
 - [源码索引](#源码索引)
 
 > 引用约定：`文件` 表示路径；`Cls.symbol +N` 表示「该方法在该 `impl` 块内的偏移」；`L###` 是**当前 HEAD 的绝对行号**，仅作参考、会随提交漂移，稳定定位请用 `sr_tools.py anchors <文件>` 重取。
@@ -117,7 +117,7 @@
 
 ## 1. Why：为什么只有一套共识了
 
-旧版 Agave 在同一进程里并行跑两套共识：Tower BFT（旧）与 Alpenglow Votor（新），由 `MigrationStatus` 决定当前槽走哪条。这样做的动机是**不停机迁移**：主网已在 Tower 上出块，切换到 Alpenglow 必须允许「同一个 epoch 里前半段 Tower、后半段 Alpenglow」。
+旧版 Agave 在同一进程里并行跑两套共识：Tower BFT（旧）与 Alpenglow Votor（新）。这样做的动机是**不停机迁移**：主网已在 Tower 上出块，切换到 Alpenglow 必须允许「同一个 epoch 里前半段 Tower、后半段 Alpenglow」。
 
 当前 HEAD 已完成这次迁移的**代码侧收尾**：Tower 的实现文件全部删除，`core/src/consensus.rs` 只剩三行
 
@@ -128,8 +128,6 @@ pub mod tree_diff;
 ```
 
 也就是说 `core` 侧不再有「投票选 fork」这件事，投票的全部决策在 `votor/`。
-
-保留的迁移机制不是 Tower 本身，而是**相位机**：`MigrationStatus`（`votor-messages/src/migration.rs`，681 行）仍然描述「feature 未激活 → 迁移中 → 就绪 → Alpenglow 生效 → 整 epoch Alpenglow」，并驱动若干「迁移期才需要」的行为（发布 epoch slots、响应 ancestor hashes 请求、允许 block marker、使用双 Merkle `block_id`）。详见 §4。
 
 网络侧的开关是两个 feature（`feature-set/src/lib.rs`）：
 
@@ -153,7 +151,6 @@ pub mod tree_diff;
 | **skip** | 「这一 slot 的 leader 没出块」。`SkipVote{slot}`（vote.rs L155，注释：表示一段两端含的 slot） |
 | **fallback（后备投票）** | 多数票跑偏时的自救：`NotarizeFallback` / `SkipFallback`，阈值同 60%，产生 `BlockNotarFallback` 事件 |
 | **ParentReady** | 「下一个 leader 窗口的第一个槽可以接着建了」：窗口首槽的块 notarized-fallback 或更强，且中间槽全部 skip-certified。由 `ParentReadyTracker`（`votor/src/consensus_pool/parent_ready_tracker.rs`）维护 |
-| **Genesis 证书** | 迁移期把 ≥82% 票所在的祖先块 `G` 固定成 Alpenglow 的起点：`GenesisCert`（certificate.rs L21） |
 | **rank / stake** | BLS 投票用 rank（该 epoch 内的位次）而不是 pubkey：`VoteMessage{vote, signature, rank: u16, stake: NonZeroStake}`（consensus_message.rs L125）。rank 来自 `bank.get_rank_map(slot)` |
 | **standstill** | 网络停滞（无新 notarize/finalize）。触发 `VotorEvent::Standstill`，超时按窗口数放大、刷新自己的票 |
 | **hot spare** | 本机 identity 不在投票者集合（投票账户属于别的 node）→ `GenerateVoteTxResult::is_hot_spare`（voting_utils.rs L73） |
@@ -205,9 +202,8 @@ votor/src/
 | 文件 | 关键类型 |
 |---|---|
 | `vote.rs` | `enum Vote` L10（`Notarize` / `Finalize` / `Skip` / `NotarizeFallback` / `SkipFallback` / `Genesis`）；子结构 L139 / L146 / L155 / L162 / L169 / L176；构造函数 `new_notarization_vote` L25、`new_finalization_vote` L28、`new_skip_vote` L31 |
-| `certificate.rs` | `GenesisCert` L21、`NotarCert` L30、`FinalizeCert` L39、`FastFinalizeCert` L48、`enum CertificateType` L70（`Notarize(Block)`、`NotarizeFallback`、`Skip`、`Finalize`、`FinalizeFast(Block)` L74、`Genesis(Block)` L82）、`fn threshold` L111 |
+| `certificate.rs` | `NotarCert` L30、`FinalizeCert` L39、`FastFinalizeCert` L48、`enum CertificateType` L70（`Notarize(Block)`、`NotarizeFallback`、`Skip`、`Finalize`、`FinalizeFast(Block)` L74）、`fn threshold` L111 |
 | `consensus_message.rs` | `BLS_KEYPAIR_DERIVE_SEED = b"alpenglow"` L21、`BlockId` L47、`Block{slot, block_id}` L105、`VoteMessage{vote, signature, rank, stake}` L125、`ConsensusMessage{Vote, Certificate}` L139 |
-| `migration.rs` | `MigrationPhase` L99、`MigrationStatus` L273（§4） |
 | `finalized_slot.rs` | `enum FinalizedSlot{Slow, Fast}` L9；`impl Ord` 同 slot 时 Fast 优先 |
 | `reward_certificate.rs` | `NUM_SLOTS_FOR_REWARD: u64 = 8` L20；`SkipRewardCertificate` L34、`NotarRewardCertificate` L88、`enum RewardCertError` L24、`BuildRewardCertsRespError` L147 |
 | `wire.rs` | `WireCertSignature` L113、`WireBlockCertMessage` L145、`ExpectedShredVersion(pub u16)` L261、`WireConsensusMessageV1` L266、`enum VersionedWireConsensusMessage` L338、`enum VotePayloadToSign` L426、`fn get_vote_payload_to_sign` L555 |
@@ -225,75 +221,7 @@ votor/src/
 
 ---
 
-## 4. How：`MigrationStatus` 与迁移相位
-
-文件：`votor-messages/src/migration.rs`（681 行）。
-
-### 4.1 五个相位
-
-`enum MigrationPhase`（L99）：
-
-| 相位 | 携带数据 | 含义 |
-|---|---|---|
-| `PreFeatureActivation` | — | feature 尚未在 bank 上激活 |
-| `Migration { migration_slot, genesis_block: Option<Block>, genesis_cert: Option<Arc<GenesisCert>> }` | 见名 | 正在寻找 Alpenglow 起点块 `G`（`GENESIS_VOTE_THRESHOLD` = 82% 票） |
-| `ReadyToEnable { genesis_cert }` | `genesis_cert` | 已找到 `G`，等本节点在启动时启用 |
-| `AlpenglowEnabled { genesis_cert }` | `genesis_cert` | 正常运行 Alpenglow |
-| `FullAlpenglowEpoch { full_alpenglow_epoch(#[allow(dead_code)]), genesis_cert }` | 见名 | 整个 epoch 都在 Alpenglow 下（迁移彻底完成） |
-
-`const GENESIS_VOTE_THRESHOLD = Fraction::from_percentage(82)`（L84）。紧邻注释 L81-83 保留了旧 Tower 时代算式的推导：`SWITCH_FORK_THRESHOLD - (1 - GENESIS_VOTE_THRESHOLD) = MIGRATION_MALICIOUS_THRESHOLD`，取 38% ⇒ 82%。**注意**：`SWITCH_FORK_THRESHOLD` 作为常量在代码中已不存在，这只是注释里的推导说明。
-
-文件头注释 L10-15：MigrationStatus 跟踪达到 `GENESIS_VOTE_THRESHOLD`% 的票、发现祖先块 `G`。
-
-**危险边界**：两个不同 fork 同时达到 82% 时直接 panic，文案见 L522 与 L575，含「We cannot recover without operator intervention」。也就是说 genesis 阶段的双 82% 是不可自愈的，需要运维介入（重启 / 换起点）。
-
-### 4.2 `MigrationStatus` 方法表（`impl` L302..681）
-
-| 方法 | 偏移（绝对行） | 作用 |
-|---|---|---|
-| `new` | +2（304） | 初始化为 `PreFeatureActivation` |
-| `post_migration_status` | +13（315） | 构造「已迁移完成」状态（测试 / 纯 Alpenglow 集群） |
-| `enable_alpenglow_for_tests` | +31（333） | 测试用直接切到启用态 |
-| `initialize` | +46（348） | 启动时按 bank 上的 feature 与已有 genesis cert 决定初始相位 |
-| `set_pubkey` / `my_pubkey` | +90（392）/ +95（397） | 本机 identity |
-| `log_phase` | +100（402） | 相位日志 |
-| `record_feature_activation` | +130（432） | feature 激活 → 进入 `Migration` |
-| `migration_slot` | +152（454） | 迁移起始 slot |
-| `eligible_genesis_block` | +163（465） | 判定候选 genesis 块是否合格 |
-| `set_genesis_block` | +175（477） | 记录 `G`；此处是双 82% panic 点之一（L522） |
-| `set_genesis_certificate` | +236（538） | 收到 82% 证书 → 记录并可能进入 `ReadyToEnable`；另一 panic 点 L575 |
-| `enable_alpenglow_during_startup` | +288（590） | 启动路径上 `ReadyToEnable → AlpenglowEnabled` |
-| `alpenglow_rooted_new_epoch` | +314（616） | 进入下一 epoch 时判定 `FullAlpenglowEpoch` |
-| `genesis_block` / `genesis_certificate` | +336（638）/ +341（643） | 读取 |
-| `wait_for_migration_or_exit` | +360（662） | **EventHandler 启动后第一件事**：阻塞直到迁移完成或 exit |
-
-### 4.3 十五个门闩（`impl MigrationPhase` L143..269）
-
-这些布尔函数是「代码里唯一合法的相位判定方式」——不要自己比较枚举：
-
-| 门闩 | 偏移（行） | 被谁用 |
-|---|---|---|
-| `is_pre_feature_activation` | +2（145） | 迁移前逻辑 |
-| `is_in_migration` | +7（150） | 迁移窗口内 |
-| `is_ready_to_enable` | +12（155） | 启动路径 |
-| `is_alpenglow_enabled` | +18（161） | replay / 出块 / 投票 |
-| `is_full_alpenglow_epoch` | +25（169） | 整 epoch 判定 |
-| `is_alpenglow_block` | +32（175） | 某个块是否属于 Alpenglow 段 |
-| `qualifies_for_genesis_discovery` | +45（188） | 是否参与找 `G` |
-| `should_report_commitment_or_root` | +62（205） | commitment / root 上报门 |
-| `should_root_during_startup` | +76（219） | 追赶启动期能否 root |
-| `should_publish_epoch_slots` | +86（232） | 是否仍要发 gossip epoch slots |
-| `should_send_votor_event` | +98（244） | **replay / retransmit / 出块发 VotorEvent 的统一门** |
-| `should_respond_to_ancestor_hashes_requests` | +103（249） | 迁移期仍需应答（旧 `ancestor_hashes_service` 已删，应答逻辑并入 `serve_repair`，见 [14-TVU重放修复与窗口.md](14-TVU重放修复与窗口.md)） |
-| `should_have_alpenglow_ticks` | +110（255） | PoH tick 形态（见 [15-PoH与出块.md](15-PoH与出块.md)） |
-| `should_allow_block_markers` | +115（260） | 是否允许 `BlockMarker` 型 shred（`entry/src/recorder_message.rs`） |
-| `should_use_double_merkle_block_id` | +121（266） | `block_id` 计算形态 |
-
-装配点：`core/src/tvu.rs` 与 `core/src/validator.rs` 通过 `Arc<MigrationStatus>` 传给 `VotorConfig`、`ReplayStageConfig`、出块循环；`ReplayStage` 字段 `migration_status: Arc<MigrationStatus>`（`core/src/replay_stage.rs` L215，import L20）。
-
----
-
-## 5. How：`Votor` 装配与线程
+## 4. How：`Votor` 装配与线程
 
 ### 5.1 `VotorConfig`（`votor/src/votor.rs` L122..177，33 字段）
 
@@ -309,7 +237,7 @@ votor/src/
 
 ### 5.2 `Votor::new`（L186）做了什么
 
-1. 建 `SharedContext`（L166）：`exit`、`highest_finalized`、`highest_parent_ready`、`latest_switch_request`、`migration_status`、`alpenglow_slot_clock` 等共享状态。
+1. 建 `SharedContext`（L166）：`exit`、`highest_finalized`、`highest_parent_ready`、`latest_switch_request`、`alpenglow_slot_clock` 等共享状态。
 2. 由它派生 `VotingContext`（`voting_utils.rs` L115）、`RootContext`（`root_utils.rs` L30）、`EventHandlerContext`（`event_handler.rs` L62）、`ConsensusPoolContext`。
 3. `ConsensusMetrics::start_metrics_loop`（`consensus_metrics.rs`，线程 `solVotorMetrics` L115）。
 4. `EventHandler::new`（`event_handler.rs` `+1`→L115，起线程 `solVotorEvLoop`）。
@@ -358,11 +286,11 @@ CLI（`validator/src/commands/run/args.rs`）：`--num-votor-endpoints`（L563-5
 
 ---
 
-## 6. How：`EventHandler` 事件环
+## 5. How：`EventHandler` 事件环
 
 文件：`votor/src/event_handler.rs`。类型定义：`struct EventHandlerContext` L62、`enum EventLoopError` L78、`struct EventHandler` L87、`fn first_shred_event` L96、`struct LocalContext` L100。`impl EventHandler` L114..1051。
 
-启动序列（`event_loop`，`+14`→L128）：`ExitOnDrop`（L142）→ `migration_status.wait_for_migration_or_exit()` → `handle_set_identity`（`+584`→L698）→ `send_vote_history_to_consensus_pool`（`+634`→L748）→ 进入事件循环，逐条 `handle_event`（`+184`→L298）。
+启动序列（`event_loop`，`+14`→L128）：`ExitOnDrop`（L142）→ `handle_set_identity`（`+584`→L698）→ `send_vote_history_to_consensus_pool`（`+634`→L748）→ 进入事件循环，逐条 `handle_event`（`+184`→L298）。
 
 ### 6.1 13 种事件与动作
 
@@ -414,7 +342,7 @@ CLI（`validator/src/commands/run/args.rs`）：`--num-votor-endpoints`（L563-5
 
 ---
 
-## 7. How：`ConsensusPool` 与证书生成
+## 6. How：`ConsensusPool` 与证书生成
 
 文件：`votor/src/consensus_pool.rs` + 子模块 `consensus_pool/{vote_pool.rs, parent_ready_tracker.rs, slot_stake_counters.rs, stats.rs}`；线程侧 `consensus_pool_service.rs`（+ `staked_status.rs`、`stats.rs`）。
 
@@ -435,7 +363,6 @@ CLI（`validator/src/commands/run/args.rs`）：`--num-votor-endpoints`（L563-5
 | `Skip` | 60% | L113-116 | parent tracker `add_new_skip` |
 | `Finalize` | 60% | L113-116 | 若该块已 notarized → `Finalized{..., false}`（slow） |
 | `FinalizeFast` | 80% | L117 | `Finalized{..., true}`（fast） |
-| `Genesis` | 82%（`GENESIS_VOTE_THRESHOLD`） | L118 | `MigrationStatus::set_genesis_certificate` |
 
 `FinalizedSlot`（`votor-messages/src/finalized_slot.rs` L9）区分 `Slow` / `Fast`，`impl Ord` 在同 slot 时让 Fast 更大 —— 这样「取最高已 finalized」自然偏好快确认。
 `ConsensusPool::get_highest_finalization_certs`（L582）返回 `Option<ValidatedBlockFinalizationCert>`；`highest_finalized_slot`（L411）。
@@ -466,7 +393,7 @@ CLI（`validator/src/commands/run/args.rs`）：`--num-votor-endpoints`（L563-5
 
 ---
 
-## 8. How：投票生成、BLS keypair 与发送
+## 7. How：投票生成、BLS keypair 与发送
 
 ### 8.1 `voting_utils.rs`
 
@@ -503,7 +430,7 @@ reward 复制：`reward_slot = vote.slot() + NUM_SLOTS_FOR_REWARD`（L156），`
 
 ---
 
-## 9. How：入站验签（`bls-sigverify` / `bls-cert-verify`）
+## 8. How：入站验签（`bls-sigverify` / `bls-cert-verify`）
 
 ### 9.1 `bls-sigverify/src/bls_sigverifier.rs`
 
@@ -531,7 +458,7 @@ BLS 原语来自外部 crate：`Cargo.toml` L372 `solana-bls-signatures = { vers
 
 ---
 
-## 10. How：传输层 `votor-transport`
+## 9. How：传输层 `votor-transport`
 
 ### 10.1 常量（`votor-transport/src/lib.rs`）
 
@@ -562,7 +489,7 @@ BLS 原语来自外部 crate：`Cargo.toml` L372 `solana-bls-signatures = { vers
 
 ---
 
-## 11. How：与 Replay / 出块 / root 的衔接
+## 10. How：与 Replay / 出块 / root 的衔接
 
 ### 11.1 谁产生 `VotorEvent`
 
@@ -573,7 +500,7 @@ BLS 原语来自外部 crate：`Cargo.toml` L372 `solana-bls-signatures = { vers
 | 出块循环（本机 leader 出块完成） | `Block` | `core/src/block_creation_loop.rs`（见 [15-PoH与出块.md](15-PoH与出块.md)） |
 | `EventHandler` / `ConsensusPoolService` | 其余 10 类 | §6、§7 |
 
-统一门：所有生产者先问 `migration_status.should_send_votor_event(slot)`（`votor-messages/src/migration.rs` `+98`→L244）。
+统一门：迁移完成后 `should_send_votor_event` 恒返回 `true`（`migration.rs` L244），代码已移除该门。
 
 ### 11.2 `ReplayStage` 当前形态（`core/src/replay_stage.rs`，2211 行）
 
@@ -596,11 +523,11 @@ BLS 原语来自外部 crate：`Cargo.toml` L372 `solana-bls-signatures = { vers
 ### 11.4 commitment
 
 `votor/src/commitment.rs`：`enum CommitmentType` L7、`struct CommitmentAggregationData` L15、`fn update_commitment_cache` L21。
-`AggregateCommitmentService` 由 `core/src/tvu.rs` L447 构造，消费 `commitment_sender`。`migration_status.should_report_commitment_or_root`（`+62`→L205）是上报门。
+`AggregateCommitmentService` 由 `core/src/tvu.rs` L447 构造，消费 `commitment_sender`。迁移完成后 `should_report_commitment_or_root` 恒返回 `true`（`migration.rs` L205），代码已移除该门。
 
 ---
 
-## 12. 已移除能力的历史与对照（旧 Tower 路径）
+## 11. 已移除能力的历史与对照（旧 Tower 路径）
 
 > 本节是历史归档，描述的是 `edced10b` 之前的代码；当前工作区**不存在**这些能力。保留它是为了让读到旧文档 / 旧分支的人知道该对应到哪里。
 
@@ -608,7 +535,7 @@ BLS 原语来自外部 crate：`Cargo.toml` L372 `solana-bls-signatures = { vers
 |---|---|---|
 | `Tower` lockout 栈、`TowerVoteState`（旧 §4） | 无。Alpenglow 用「已投过的槽 + 证书」取代 lockout | `grep -rln 'struct Tower\b\|TowerVoteState'` 全仓 0 命中 |
 | `VOTE_THRESHOLD_DEPTH`（默认 8）与浅阈值 4/5×38%（旧 §5） | 无对应常量。当前阈值只有证书阈值（60/80/82）与 SafeToNotar/SafeToSkip（40/20+60/40） | `core/src/consensus/vote_stake_tracker.rs` 不存在 |
-| `SWITCH_FORK_THRESHOLD`（38%）与 `make_check_switch_threshold_decision`（旧 §6） | 只有 `migration.rs` L81-83 注释保留推导；运行时不存在 | 同上 |
+| `SWITCH_FORK_THRESHOLD`（38%）与 `make_check_switch_threshold_decision`（旧 §6） | 只有历史注释保留推导；运行时不存在 | 同上 |
 | `HeaviestSubtreeForkChoice::compute_bank_stats` / `select_forks`（旧 §7） | 函数不存在；HSFC 仅剩 `tree_diff` / 权重工具供 repair 使用 | 使用方只有 `core/src/repair/{repair_weighted_traversal,repair_weight,repair_generic_traversal}.rs` |
 | `select_vote_and_reset_forks` / `handle_votable_bank`（旧 §8） | 无。PoH / 出块由 `ProduceWindow` 事件 + `core/src/block_creation_loop.rs` 决定 | `replay_stage.rs` 2211 行内无这些符号 |
 | `TowerStorage`（`FileTowerStorage` / `NullTowerStorage`）、tower.bin 签名信封（旧 §9） | `VoteHistoryStorage`（`FileVoteHistoryStorage` / `NullVoteHistoryStorage`），落盘 vote_history（§12.1） | `core/src/consensus/tower_storage.rs` 不存在 |
@@ -627,12 +554,11 @@ BLS 原语来自外部 crate：`Cargo.toml` L372 `solana-bls-signatures = { vers
 
 ---
 
-## 13. 关键调用表
+## 12. 关键调用表
 
 | 场景 | 入口（文件 + 符号） | 关键下游 |
 |---|---|---|
 | 启动 consensus | `core/src/tvu.rs` L456 `VotorConfig{...}` → L490 `Votor::new` | `EventHandler::new`、`ConsensusPoolService::new`、`TimerManager` |
-| 迁移完成才开工 | `votor/src/event_handler.rs` `event_loop +14`（128） | `MigrationStatus::wait_for_migration_or_exit +360`（662） |
 | 冻结块 → 投票 | `core/src/replay_stage.rs` `alpenglow_handle_newly_frozen_banks +328`（733） | `VotorEvent::Block` → `EventHandler::handle_event +184`（298） → `try_notar +680`（794） |
 | 投票落地 | `votor/src/voting_utils.rs` `insert_vote_and_create_bls_message`（288） | `VoteHistory::add_vote +114`（205） → `create_and_send_own_vote_message`（313） → `VotingService`（71/79） |
 | 证书生成 | `votor/src/consensus_pool/vote_pool.rs` `VotePool::try_produce_cert +8`（41） | `AggregateAccumulator::try_build_base2_cert`（98） → `VotorEvent::BlockNotarized` / `Finalized` |
@@ -646,40 +572,27 @@ BLS 原语来自外部 crate：`Cargo.toml` L372 `solana-bls-signatures = { vers
 
 ---
 
-## 14. Mermaid：状态机与时序
+## 13. Mermaid：状态机与时序
 
-### 14.1 迁移相位
-
-```mermaid
-stateDiagram-v2
-  [*] --> PreFeatureActivation
-  PreFeatureActivation --> Migration : record_feature_activation (+130)
-  Migration --> ReadyToEnable : set_genesis_certificate 82% (+236)
-  ReadyToEnable --> AlpenglowEnabled : enable_alpenglow_during_startup (+288)
-  AlpenglowEnabled --> FullAlpenglowEpoch : alpenglow_rooted_new_epoch (+314)
-  Migration --> Migration : set_genesis_block 双82% => panic (L522/L575)
-```
-
-### 14.2 Votor 事件环（EventHandler）
+### 14.1 Votor 事件环（EventHandler）
 
 ```mermaid
 flowchart TD
-  A[event_loop +14] --> B[wait_for_migration_or_exit]
-  B --> C[handle_set_identity +584]
-  C --> D[send_vote_history_to_consensus_pool +634]
-  D --> E[handle_event +184]
-  E -->|Block| F[try_notar +680]
-  F -->|成功| G[insert_vote_and_create_bls_message]
-  F -->|失败| H[pending_blocks -> check_pending_blocks +737]
-  E -->|BlockNotarized| I[add_block_notarized + try_final +771 + request_repair]
-  E -->|ParentReady| J[handle_parent_ready_event +134]
-  J --> K[LatestSwitchRequest.try_advance]
-  J --> L[TimerManager set_timeouts]
-  J -->|本机是下一窗 leader| M[ProduceWindow -> block_creation_loop]
-  E -->|Timeout / TimeoutCrashedLeader| N[try_skip_window +802]
-  E -->|SafeToNotar / SafeToSkip| O[skip + fallback vote]
-  E -->|Finalized| P[check_and_handle_new_root]
-  E -->|Standstill| Q[refresh_votes +833]
+  A[event_loop +14] --> B[handle_set_identity +584]
+  B --> C[send_vote_history_to_consensus_pool +634]
+  C --> D[handle_event +184]
+  D -->|Block| E[try_notar +680]
+  E -->|成功| F[insert_vote_and_create_bls_message]
+  E -->|失败| G[pending_blocks -> check_pending_blocks +737]
+  D -->|BlockNotarized| H[add_block_notarized + try_final +771 + request_repair]
+  D -->|ParentReady| I[handle_parent_ready_event +134]
+  I --> J[LatestSwitchRequest.try_advance]
+  I --> K[TimerManager set_timeouts]
+  I -->|本机是下一窗 leader| L[ProduceWindow -> block_creation_loop]
+  D -->|Timeout / TimeoutCrashedLeader| M[try_skip_window +802]
+  D -->|SafeToNotar / SafeToSkip| N[skip + fallback vote]
+  D -->|Finalized| O[check_and_handle_new_root]
+  D -->|Standstill| P[refresh_votes +833]
 ```
 
 ### 14.3 投票与证书时序（单块）
@@ -732,7 +645,7 @@ flowchart TD
 
 ---
 
-## 15. 测试证据
+## 14. 测试证据
 
 > 全部为静态阅读（`#[cfg(test)]` 模块内的用例名与断言），**未执行** `cargo nextest`。
 
@@ -777,18 +690,17 @@ flowchart TD
 
 ---
 
-## 16. 从零重实现清单
+## 15. 从零重实现清单
 
 按依赖顺序，每步都能独立验证：
 
 1. **数据类型层**（对应 `votor-messages/`）：`Block{slot, block_id}`、`BlockId`、`Vote` 六变体及子结构、`VoteMessage{signature, rank, stake}`、`Certificate` 四型 + `CertificateType::threshold`（60/80/82）、`FinalizedSlot{Slow,Fast}`（Ord 偏好 Fast）、`NUM_SLOTS_FOR_REWARD = 8`、`Fraction`、wire V1 编解码（带 `ExpectedShredVersion`）。
-2. **迁移相位机**：五相位枚举 + 15 个 `should_*` / `is_*` 门闩 + `wait_for_migration_or_exit`；genesis 阈值 82%，双 82% 直接 fatal。
-3. **BLS 层**：从投票 keypair 用固定 seed `b"alpenglow"` 派生 BLS keypair；`VotePayloadToSign` 决定被签的字节；rank 由 epoch stakes 的 rank map 给出（不是 pubkey）。
-4. **聚合与证书**：`AggregateAccumulator`（上限 `max_validators`、`try_build_base2_cert`）+ `VotePool` / `VotePools`（环形 purge）+ `AccumulatorsFreeList`；验证侧实现 base2 / base3 折叠与 `check_disjoint`。
-5. **共识池**：`add_pool_msg` → 阈值判定 → 事件；`SlotStakeCounters`（40 / 20+60 / 40）→ `SafeToNotar` / `SafeToSkip`；`ParentReadyTracker`（`MAX_NOTAR_FALLBACK_BLOCKS = 4`）；`maybe_prune(root)`。
-6. **事件环**：13 类事件 + `try_notar` / `try_final` / `try_skip_window` 三动作 + `should_ignore(root)`；线程退出必须带动整机退出（`ExitOnDrop`）。
-7. **超时**：`DELTA 250ms` / `DELTA_TIMEOUT 400ms` / `DELTA_STANDSTILL 10s`；standstill 下 `1.05^n` 放大并 clamp 到 3600s。
-8. **传输**：QUIC datagram + ALPN `alpenglow-v1`；全局握手速率 2000/s、burst 400、每 peer ≤2 入站、最多 8 endpoint、`MAX_INCOMING_DELAY` 200ms、空闲 5s、keep-alive 2s。
+2. **BLS 层**：从投票 keypair 用固定 seed `b"alpenglow"` 派生 BLS keypair；`VotePayloadToSign` 决定被签的字节；rank 由 epoch stakes 的 rank map 给出（不是 pubkey）。
+3. **聚合与证书**：`AggregateAccumulator`（上限 `max_validators`、`try_build_base2_cert`）+ `VotePool` / `VotePools`（环形 purge）+ `AccumulatorsFreeList`；验证侧实现 base2 / base3 折叠与 `check_disjoint`。
+4. **共识池**：`add_pool_msg` → 阈值判定 → 事件；`SlotStakeCounters`（40 / 20+60 / 40）→ `SafeToNotar` / `SafeToSkip`；`ParentReadyTracker`（`MAX_NOTAR_FALLBACK_BLOCKS = 4`）；`maybe_prune(root)`。
+5. **事件环**：13 类事件 + `try_notar` / `try_final` / `try_skip_window` 三动作 + `should_ignore(root)`；线程退出必须带动整机退出（`ExitOnDrop`）。
+6. **超时**：`DELTA 250ms` / `DELTA_TIMEOUT 400ms` / `DELTA_STANDSTILL 10s`；standstill 下 `1.05^n` 放大并 clamp 到 3600s。
+7. **传输**：QUIC datagram + ALPN `alpenglow-v1`；全局握手速率 2000/s、burst 400、每 peer ≤2 入站、最多 8 endpoint、`MAX_INCOMING_DELAY` 200ms、空闲 5s、keep-alive 2s。
 9. **入站准入**：`max_admitted_vote_slot(root, highest_parent_ready)`（+40 裕度）与证书 `root + NUM_SLOTS_FOR_VERIFY` 上界；违规 ban 10s。
 10. **持久化**：`VoteHistory`（投过什么 / notarized / parent ready / root）+ `FileVoteHistoryStorage`（wincode 版本化）；重启后 `restore` 回放到 pool。
 11. **衔接**：`BankForksController::enqueue_set_root(Block)`、`LatestSwitchRequest` 单格、`ProduceWindow → 出块`、`request_repair → 修复`。
@@ -798,7 +710,7 @@ flowchart TD
 
 ---
 
-## 17. 阅读顺序建议
+## 16. 阅读顺序建议
 
 1. §快速摘要 → §2 术语表（先把 notarize / finalize / skip / fallback / ParentReady 分清楚）。
 2. `votor/src/event.rs`（13 个事件 + `LatestSwitchRequest`）——全模块的词汇表。
@@ -809,7 +721,7 @@ flowchart TD
 7. `votor/src/voting_utils.rs` + `voting_service.rs`（票怎么出去）。
 8. `bls-sigverify/src/bls_sigverifier.rs` + `bls-cert-verify/src/cert_verify.rs`（对端怎么验）。
 9. `votor/src/root_utils.rs` + `runtime/src/bank_forks_controller.rs`（root 怎么落地）。
-10. `votor-messages/src/migration.rs`（相位与门闩）——放在最后读，因为前面每个模块都能看到它的影子。
+10. 其他 `votor-messages/` 与 `votor-transport/` 细节
 11. 交叉：[14-TVU重放修复与窗口.md](14-TVU重放修复与窗口.md)（`request_repair` 的另一端）、[15-PoH与出块.md](15-PoH与出块.md)（`ProduceWindow` 的另一端）。
 
 ---
@@ -832,7 +744,7 @@ flowchart TD
 | root / commitment / 指标 | `votor/src/root_utils.rs`（L30 / L37 / L102 / L203）、`votor/src/commitment.rs`（L7 / L15 / L21）、`votor/src/consensus_metrics.rs`（L115） |
 | slot 时钟 | `votor/src/slot_clock.rs`（`AlpenglowSlotInfo` L13、`SharedAlpenglowSlotClock` L24） |
 | 阈值常量 | `votor/src/common.rs`（L10 / L12-L17 / L20 / L25 / L28） |
-| 数据类型 | `votor-messages/src/{vote.rs,certificate.rs,consensus_message.rs,migration.rs,finalized_slot.rs,reward_certificate.rs,fraction.rs,stake.rs,unverified_vote_message.rs,wire.rs}` |
+| 数据类型 | `votor-messages/src/{vote.rs,certificate.rs,consensus_message.rs,finalized_slot.rs,reward_certificate.rs,fraction.rs,stake.rs,unverified_vote_message.rs,wire.rs}` |
 | 传输 | `votor-transport/src/{lib.rs,transport.rs,endpoint.rs,server.rs,client.rs,error.rs,stats.rs}` |
 | 验签 | `bls-sigverify/src/`（17 项，主文件 `bls_sigverifier.rs`）、`bls-cert-verify/src/{cert_verify.rs,lib.rs}` |
 | core 侧衔接 | `core/src/tvu.rs`（L322..L547 装配）、`core/src/validator.rs`（L1518 / L1631-1656 / L1697 / L1968 / L3188）、`core/src/replay_stage.rs`（L401..L2211）、`core/src/commitment_service.rs` |

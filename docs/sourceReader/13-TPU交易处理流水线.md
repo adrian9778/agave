@@ -2,9 +2,10 @@
 
 > 状态：已复核（HEAD 对齐）
 > 生成日期：2026-12-09
-> 基准提交：`a949e797668070e5493bca693c5f1e9fced8b161`
-> 上一版基准：`edced10bf1f55b169ba72484804a39e5c3a891a1`
-> 工作区：clean（HEAD a949e797…）
+> 基准提交：`cce236efca337cc2cc1590503a9ff66304c11878`
+> 复核日期：2026-12-17（对照 `adrian @ cce236efca337cc2cc1590503a9ff66304c11878` 重核）
+> 上一版基准：`a949e797668070e5493bca693c5f1e9fced8b161`
+> 工作区：源码 clean（仅 `docs/sourceReader/.progress/` 有本地改动）
 > 源码范围（实际核对）：`core/src/tpu.rs`、`core/src/fetch_stage.rs`、`core/src/sigverify.rs`、`core/src/sigverify_stage.rs`、`core/src/banking_stage.rs`、`core/src/banking_channels.rs`、`core/src/banking_stage/`（全部现存文件：`alpenglow_timing.rs`、`committer.rs`、`consume_worker.rs`、`consumer.rs`、`decision_maker.rs`、`leader_slot_timing_metrics.rs`、`progress_tracker.rs`、`qos_service.rs`、`scheduler_messages.rs`、`tpu_to_pack.rs`、`transaction_scheduler/`）、`core/src/forwarding_stage.rs`、`core/src/forwarding_stage/packet_container.rs`、`core/src/tpu_entry_notifier.rs`、`core/src/scheduler_bindings_server.rs`、`core/src/validator.rs`（TPU 装配点 + unified scheduler pool）、`core/src/block_creation_loop.rs`（TPU↔PoH 交接）、`core/src/staked_nodes_updater_service.rs`、`streamer/src/quic.rs`、`net-utils/src/quic_socket.rs`、`banking-stage-ingress-types/src/lib.rs`、`unified-scheduler-pool/`、`unified-scheduler-logic/`、`scheduling-utils/`、`tls-utils/`、`xdp/`、`io-uring/`
 > 生成方式：静态分析（`sr_drift.py` / `sr_tools.py` anchors 取证），**未运行测试**
 > 交叉链接：[01-架构总览.md](01-架构总览.md)、[02-运行入口与生命周期.md](02-运行入口与生命周期.md)、[15-PoH与出块.md](15-PoH与出块.md)、[16-共识Votor与Alpenglow.md](16-共识Votor与Alpenglow.md)
@@ -289,15 +290,17 @@ TLS：`tls-utils/`（`agave_tls_utils`）提供 QUIC 证书与密钥更新（`Ke
 ### 4.5 与 PoH / Broadcast 的接口（边界，细节见 15）
 
 ```text
-Consumer::execute_and_commit_transactions_locked
+Consumer::execute_and_commit_transactions
   → TransactionRecorder::record_transactions(bank_id, txs)
-      → PohRecorder / PohService 把交易编进 entry
+      → record_transactions() 内部把交易编进 entry
           → entry_receiver: Receiver<WorkingBankMessage>
               → 可选 TpuEntryNotifier →（BlockCreationLoop 取 entry）
               → BroadcastStage（Turbine shred）
 ```
 
-`TpuEntryNotifier`（`core/src/tpu_entry_notifier.rs:new` L46）：从 `entry_receiver` 消费，把 entry 扇出到 `entry_notification_sender`（BlockCreationLoop / 插件）与 `broadcast_message_sender`（bounded `WORKING_BANK_CHANNEL_CAPACITY`）。注释：*"If BroadcastStage falls behind, the notifier blocks here and propagates backpressure to PohRecorder."*
+`TpuEntryNotifier`（`core/src/tpu_entry_notifier.rs:new +46`）：从 `entry_receiver` 消费，把 entry 扇出到 `entry_notification_sender`（BlockCreationLoop / 插件）与 `broadcast_message_sender`（bounded `WORKING_BANK_CHANNEL_CAPACITY`）。注释：*"If BroadcastStage falls behind, the notifier blocks here and propagates backpressure to PohRecorder."*
+
+> **Alpenglow 出块侧变更**：PoH service/controller 已在 `ccd378c073 "poh: remove PoH service/controller (Alpenglow block production)"` 中删除；`poh/src/poh_service.rs`、`core/src/poh_service.rs` 已不存在。出块现由 `core/src/block_creation_loop.rs`（本篇 M）+ `validator/src/commands/run/execute.rs` 承担。`core/src/validator.rs` 中 `Tower|tower` 零命中。
 
 ---
 
@@ -464,16 +467,18 @@ recv(Bytes) → preferred_working_bank()
 
 `process_and_record_transactions_with_pre_results`（L185）：
 1. `QosService::select_and_accumulate_transaction_costs`（`qos_service.rs` L38）：算成本，按 block/account/vote/data 限制挑选，**先**把成本累进 `cost_tracker`。
-2. `bank.prepare_sanitized_batch_with_results` 锁账户。`AccountInUse` 等变 retryable。
-3. `execute_and_commit_transactions_locked`（L266）：
+2. `bank.prepare_unlocked_batch_with_results`（无账户锁，`bfa15c0fcb` 起）。`AccountInUse` 等变 retryable。
+3. `execute_and_commit_transactions`（L266）：
    - SVM 加载执行。
-   - 统计将写入 entry 的序列化字节，`bank.entry_bytes_budget().reserve`；超限当 `MaxHeightReached`。
+   - 统计将写入 entry 的序列化字节，`bank.entry_bytes_budget().reserve`；超限当 `RecordRejected`。
    - **先** `transaction_recorder.record_transactions(bank_id, processed_txs)`。
    - 记录失败：所有已 processed 标 `immediately_retryable`，**不** commit，返回 `Err(PohRecorderError)`。
    - 记录成功且 `processed_count != 0`：`Committer::commit_transactions`（`committer.rs` L55）→ `bank.commit_transactions` + `prioritization_fee_cache.update` + `collect_balances_and_send_status_batch`（可选 RPC status）。
 4. `QosService::remove_or_update_costs`：未入块的退还预留成本，成功的改成实际 CU。
 
 `lock_results` 归类（L270-300）：`AccountInUse` → `immediately_retryable=true`；`WouldExceedMaxBlockCostLimit` / `WouldExceedMaxVoteCostLimit` → `immediately_retryable=false`。
+
+> **新增拒绝分支（`1dd951ffab`）**：`consume_worker.rs` 与 `check_worker.rs` 各新增 7 行——当 `consume`/`check` 返回的响应体超过分配大小（`allocation_size`）时，整批拒收，不再逐笔处理。具体：`consume_worker.rs` 在 `consume` 返回后检查 `response.len() > allocation_size` 则 `return Err`；`check_worker.rs` 在 `run_check_worker` 内对 `CheckBatchResponse` 做同判。
 
 ---
 

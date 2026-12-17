@@ -1,9 +1,10 @@
 # 21 Runtime 与 Bank
 
 > 状态：已复核（HEAD 对齐）
-> 生成日期：2026-08-15（重核日期：2026-12-09）
-> 基准提交：`a949e797668070e5493bca693c5f1e9fced8b161`
-> 上一版基准：`edced10bf1f55b169ba72484804a39e5c3a891a1`（其间 1492 提交）
+> 生成日期：2026-08-15（重核日期：2026-12-17）
+> 基准提交：`cce236efca337cc2cc1590503a9ff66304c11878`
+> 复核日期：2026-12-17（对照 `adrian @ cce236efca337cc2cc1590503a9ff66304c11878` 重核）
+> 上一版基准：`a949e797668070e5493bca693c5f1e9fced8b161`（其间 103 提交）
 > 工作区：clean
 > 源码范围：`runtime/src/**`（尤其 `bank.rs`、`bank_forks.rs`、`bank_forks_controller.rs`、`validated_block_finalization.rs`、`validated_reward_certificate.rs`、`commitment.rs`、`accounts_background_service.rs`、`installed_scheduler_pool.rs`、`snapshot_controller.rs`、`transaction_execution.rs`、`stakes.rs`、`epoch_stakes.rs`、`status_cache.rs`、`runtime_config.rs`）、`runtime-transaction/`
 > 生成方式：源码、测试、配置与部署资产静态分析；**未运行测试**（静态对照）
@@ -28,9 +29,9 @@
 1. 创建：`Bank::new_from_genesis`（slot 0）或 `Bank::new_from_parent`（子 slot）。后者**先 `parent.freeze()`**，再共享 `AccountsDb`、克隆 `status_cache` / stakes，调用 `prepare_for_block_execution`。
 2. 插入 fork 图：`BankForks::insert`（或经 `BankForksControllerHandle::insert_bank` 串行到 ReplayStage）。若已 `install_scheduler_pool`，会取出一个 `InstalledScheduler` 包成 `BankWithScheduler`。
 3. 交易进入：
-   - **重放路径**：`ledger/src/blockstore_processor.rs:process_entries` → `BankWithScheduler::schedule_transaction_executions` → `unified-scheduler-pool::DefaultTaskHandler::handle` → `runtime::transaction_execution::execute_batch`。
-   - **领导者路径**：`core/src/banking_stage/consumer.rs:Consumer::execute_and_commit_transactions_locked` → `Bank::load_and_execute_transactions` → PoH `record_transactions` → `Bank::commit_transactions`。这条路径**不**走 `execute_batch`。
-4. 执行核心：`Bank::load_and_execute_transactions` 先 `check_transactions`，再调用 SVM 的 `TransactionBatchProcessor::load_and_execute_sanitized_transactions`；commit 时 `Accounts::store_accounts_seq` 写账户、更新 stakes / status cache。
+   - **重放路径**：`ledger/src/blockstore_processor.rs:process_entries` → `BankWithScheduler::schedule_transaction_executions` → `unified-scheduler-pool::DefaultTaskHandler::handle` → `runtime::transaction_execution::execute_transaction`。
+   - **领导者路径**：`core/src/banking_stage/consumer.rs:Consumer::execute_and_commit_transactions` → `Bank::load_and_execute_transactions` → PoH `record_transactions` → `Bank::commit_transactions`。这条路径**不**走 `execute_transaction`（它逐笔构建 `prepare_unlocked_batch_from_single_tx`）。
+4. 执行核心：`Bank::load_and_execute_transactions` 先 `check_transactions_before_execution`，再调用 SVM 的 `TransactionBatchProcessor::load_and_execute_sanitized_transactions`；commit 时 `Accounts::store_accounts_seq` 写账户、更新 stakes / status cache。
 5. 结束 slot：ReplayStage 先 `wait_for_completed_scheduler`，再 `Bank::freeze`（或 `freeze_and_verify_bank_hash`）。`hash_internal_state` 把 parent hash、signature_count、last_blockhash、accounts lattice hash 压成 bank hash。
 6. Root：共识选出 root 后 `BankForks::set_root` → `Bank::squash` → `SnapshotController::handle_new_roots` 可能发快照请求 → `prune_non_rooted` 把剪掉的 `BankWithScheduler` 交给 `DropBankService`。`Bank::drop` 通过 `SendDroppedBankCallback` 通知 ABS 去 `purge_slot`。
 
@@ -41,7 +42,7 @@
 - `freeze()` 抢 `hash` 的写锁，与 BankingStage 的 `freeze_lock()`（读锁）互斥：成功记入 PoH 的交易必须在 freeze 前 commit。测试 `test_race_register_tick_freeze` 就是在卡这条竞态。
 - `wait_for_completed_scheduler()` 必须在 `freeze()` 之前显式调用。`Bank::freeze` 本身是 infallible 的，不会帮你等调度器。
 - `process_entries` 在 `ledger/` 而不在 `runtime/`。重放时若 Bank 没有 installed scheduler 会 `assert!`（slot 0 是纯 tick，不会走到交易分支）。
-- `execute_batch` 在重放里对「处理失败」是硬错误：`pre_commit_callback` 发现第一条 `Err` 就取消 commit。Leader 路径相反，失败交易可以不进 PoH。
+- `execute_transaction` 在重放里对「处理失败」是硬错误：内联的 `pre_commit_callback` 发现单笔 `Err` 就取消 commit。Leader 路径相反，失败交易可以不进 PoH。
 - `BankForks::set_root` 会保留「本地 root 之下、但 ≥ 集群 super-majority root」的祖先，给 RPC Finalized/Confirmed 查询用。测试 `test_bank_forks_with_highest_super_majority_root`。
 - Drop 路径：生产环境必须装 `SendDroppedBankCallback`，否则 `Drop for Bank` 会在调用线程上直接 `purge_slot`（测试默认路径）。`DropBankService` 必须在 **没有** `BankForks` 写锁时 drop `BankWithScheduler`，否则调度器 `wait_for_termination` 会死锁。
 - Status cache 按 20 字节 key slice 存；同一 slot 重复签名是死块特征，`clear_slot_entries` 会 warn。`RuntimeConfig::skip_transaction_signatures_in_status_cache` 仍会存 message hash，只是 RPC 按签名查不到。
@@ -148,8 +149,8 @@ AccountsBackgroundService ← 不在热路径：purge 死 slot、snapshot、clea
 | `bank_forks.rs` | fork DAG、`SharableBanks`、`set_root`、`ForkGraph` |
 | `bank_forks_controller.rs` | 非 Replay 线程把 insert/clear/set_root 串行到 ReplayStage |
 | `installed_scheduler_pool.rs` | `InstalledScheduler` / `BankWithScheduler` / `SchedulerStatus` |
-| `transaction_execution.rs` | `execute_batch`、`TransactionStatusSender` |
-| `transaction_batch.rs` | 一批已加锁交易；`Drop` 时 `unlock_accounts` |
+| `transaction_execution.rs` | `execute_transaction`、`TransactionStatusSender` |
+| `transaction_batch.rs` | 一批交易与校验结果（不再自行加锁/解锁；锁由调度器管理） |
 | `commitment.rs` | `BlockCommitment` / `BlockCommitmentCache` |
 | `accounts_background_service.rs` | ABS 主循环、snapshot 请求优先级、死 slot purge |
 | `snapshot_controller.rs` | 在 `set_root` 时决定是否 squash + 发 `SnapshotRequest` |
@@ -158,7 +159,8 @@ AccountsBackgroundService ← 不在热路径：purge 死 slot、snapshot、clea
 | `runtime_config.rs` | compute budget、日志字节上限、锁账户上限、是否跳过签名入 cache |
 | `bank/check_transactions.rs` | age / nonce / status cache / v1 tx 过滤 |
 | `bank/partitioned_epoch_rewards/` | 跨多个 slot 发放 epoch 奖励 |
-| `block_component_processor.rs` | Alpenglow header/footer/genesis cert 顺序与时钟边界 |
+| `block_component_processor.rs` | Alpenglow header/footer/marker 顺序与时钟边界 |
+| `block_component_processor/vote_reward.rs` | Alpenglow 投票奖励计算与 vote state 更新（`calc_vote_rewards_update_vote_states`、`EpochInflationAccountState`、`VOTE_REWARD_ACCOUNT_ADDR` PDA） |
 | `validated_block_finalization.rs` | Alpenglow 最终化证书在 Bank 侧的已校验形态（stake 加权校验 + 签名人提取） |
 | `validated_reward_certificate.rs` | Alpenglow 投票奖励证书在 Bank 侧的 slot/签名人校验 |
 | ~~`vote_sender_types.rs`~~ | **已删除**：重放把 vote 交易转给共识的类型（Alpenglow BLS 投票管线取代，见「已移除能力与搬家对照」） |
@@ -173,7 +175,7 @@ AccountsBackgroundService ← 不在热路径：purge 死 slot、snapshot、clea
 |---|---|---|
 | 存储与谱系 | `rc: BankRc`（`accounts`、`parent`、`bank_id_generator`）、`ancestors`、`slot`、`bank_id`、`parent_slot`、`parent_hash` | 子 Bank 新建 `Accounts` 包装，但 `accounts_db` 与 parent 共享 |
 | 重复交易 | `status_cache: Arc<RwLock<BankStatusCache>>`、`store_transaction_signatures_in_status_cache` | 整条 fork **共享同一个** status cache Arc |
-| 执行 | `transaction_processor: TransactionBatchProcessor<BankForks>`、`feature_set`、`compute_budget`、`fee_structure`、`cost_tracker` | SVM 批处理器；`BankForks` 作为 `ForkGraph` |
+| 执行 | `transaction_processor: TransactionBatchProcessor`、`feature_set`、`compute_budget`、`fee_structure`、`cost_tracker` | SVM 批处理器；fork 关系由 `program_cache.prune(slot, purge_stale_envs, bank_forks)` 以 `BankForks` 作 `ForkGraph` 传入 |
 | 共识输入 | `stakes_cache`、`epoch_stakes`、`leader`、`is_alpenglow` | 当前 fork 的 vote/stake；epoch 边界冻结的 VersionedEpochStakes |
 | 冻结承诺 | `hash`、`freeze_started`、`accounts_lt_hash`、`expected_bank_hash`、`block_id`、`bank_hash_stats` | `hash != default` 即 frozen |
 | 记账 | `transaction_count`、`signature_count`、`capitalization`、`tick_height`、`is_delta`、`collector_fee_details` | freeze 前可变；tick 到达 `max_tick_height` 即 block 边界 |
@@ -353,13 +355,13 @@ Alpenglow 迁移给 `Bank` 加了「块身份 + 证书裁决」两组状态。�
 **`runtime/src/validated_reward_certificate.rs`：投票奖励证书校验**（约 330 行）
 
 - `ValidatedRewardCert` `+0`（L76）= `{ validators: HashSet<Pubkey>, reward_slot: Slot }`。
-- `ValidatedRewardCert::try_new(bank, shred_version, &Option<SkipRewardCertificate>, &Option<NotarRewardCertificate>)` `+0`（L85）：先 `extract_slot`（`+0`（L41）——skip / notar 的 slot 必须一致，且 `reward_slot + NUM_SLOTS_FOR_REWARD == current_slot`、`reward_slot > get_alpenglow_migration_slot()`，Tower 时代的 slot 直接拒绝）；再从 `epoch_stakes_from_slot(reward_slot)` 取 rank map，分别对 skip vote（`Vote::new_skip_vote`）与 notar vote（`Vote::new_notarization_vote(Block { slot, block_id })`）用 `agave_bls_cert_verify::cert_verify::verify_base2` 验聚合签名；validators 为空时返回 `Ok(None)`。
+- `ValidatedRewardCert::try_new(bank, shred_version, &Option<SkipRewardCertificate>, &Option<NotarRewardCertificate>)` `+0`（L85）：先 `extract_slot`（`+0`（L41）——skip / notar 的 slot 必须一致，且 `reward_slot + NUM_SLOTS_FOR_REWARD == current_slot`；不再检查 Alpenglow 迁移槽，该检查随 `get_alpenglow_migration_slot` 移除）；再从 `epoch_stakes_from_slot(reward_slot)` 取 rank map，分别对 skip vote（`Vote::new_skip_vote`）与 notar vote（`Vote::new_notarization_vote(Block { slot, block_id })`）用 `agave_bls_cert_verify::cert_verify::verify_base2` 验聚合签名；validators 为空时返回 `Ok(None)`。
 - `ValidatedRewardCert::try_new_for_leader` `+0`（L150）：本节点出块侧，选票已由 reward cert builder 验过，只做 extract_slot + 收集 validators。
 - `slot()` `+0`（L169）/ `validators()` `+0`（L173）`pub(crate)` 访问器。
 - 与 votor-messages 的关系：`SkipRewardCertificate` / `NotarRewardCertificate` / `NUM_SLOTS_FOR_REWARD = 8` 定义在 `votor-messages/src/reward_certificate.rs`（L34 / L88 / L20）；runtime 侧只做「stake 加权 + BLS 聚合签名」的最终校验，产出奖励发放用的 validator 集合。
-- 测试：`test_extract_slot_rejects_tower_slots`（L242）、`validate_try_new`（L290）。
+- 测试：`validate_try_new`（L290）。旧测试 `test_extract_slot_rejects_tower_slots` 已随迁移槽检查删除。
 
-**消费链**：footer → `runtime/src/block_component_processor.rs` · `BlockComponentProcessor::process_footer` `+0`（L594 附近）——L621 调 `ValidatedRewardCert::try_new`、L631 调 `ValidatedBlockFinalizationCert::try_from_footer`，结果存入 `PendingFooter`（L651–657），**推迟到 `apply_pending_footer()`（L786）在本 slot 全部交易执行完后才落账户**；最终化证书本身与块内容无关，立即发给共识池。奖励发放由 `runtime/src/block_component_processor/vote_reward.rs` · `calc_vote_rewards_update_vote_states` `+0`（L406）消费 `ValidatedRewardCert` 与 final cert 的签名人。
+**消费链**：footer → `runtime/src/block_component_processor.rs` · `BlockComponentProcessor::on_footer` `+0`（L338）——L361 调 `ValidatedRewardCert::try_new`、L371 调 `ValidatedBlockFinalizationCert::try_from_footer`，结果存入 `PendingFooter`（L392），**推迟到 `apply_pending_footer()`（L525）在本 slot 全部交易执行完后才落账户**；最终化证书本身与块内容无关，立即发给共识池。奖励发放由 `runtime/src/block_component_processor/vote_reward.rs` · `calc_vote_rewards_update_vote_states` `+0`（L405）消费 `ValidatedRewardCert` 与 final cert 的签名人。
 
 ```mermaid
 flowchart TD
@@ -456,8 +458,8 @@ ReplayStage 在 Alpenglow 启用后处理这些命令（`is_alpenglow_enabled` �
 | 层级 | 符号 | 谁调用 | 做什么 |
 |---|---|---|---|
 | 测试/RPC 简便 | `Bank::process_transaction` / `process_transactions` / `process_entry_transactions` | 单元测试、`BankClient`、部分 RPC 模拟 | sanitize → lock → `load_execute_and_commit_transactions` |
-| 原子执行+提交 | `Bank::load_execute_and_commit_transactions[_with_pre_commit_callback]` | `execute_batch`、测试 | check + SVM + 可选 pre_commit + `commit_transactions` |
-| 拆开的 leader 路径 | `load_and_execute_transactions` 然后稍后 `commit_transactions` | `Consumer::execute_and_commit_transactions_locked` | 中间夹着 PoH record 和 `freeze_lock` |
+| 原子执行+提交 | `Bank::load_execute_and_commit_transactions[_with_pre_commit_callback]` | `execute_transaction`、测试 | check + SVM + 可选 pre_commit + `commit_transactions` |
+| 拆开的 leader 路径 | `load_and_execute_transactions` 然后稍后 `commit_transactions` | `Consumer::execute_and_commit_transactions` | 中间夹着 PoH record 和 `freeze_lock` |
 
 ### 6.2 重放路径（validator）
 
@@ -473,32 +475,33 @@ ReplayStage::replay_active_bank
   → freeze / freeze_and_verify_bank_hash
 ```
 
-`process_entries` 把 entry 里的交易索引widen成 `OrderedTaskId`（u128），交给 unified scheduler 按账户冲突排序。真正执行在 handler 线程：
+`process_entries` 把 entry 里的交易索引 widen 成 `OrderedTaskId`（u128），交给 unified scheduler 按账户冲突排序。真正执行在 handler 线程：
 
 `unified-scheduler-pool::DefaultTaskHandler::handle`：
 
 1. `bank.prepare_unlocked_batch_from_single_tx`（调度器已保证无写冲突，故**不再 lock_accounts**）。
-2. `execute_batch(&TransactionBatchWithIndexes { batch, transaction_indexes }, ...)`。
+2. `runtime::transaction_execution::execute_transaction`（单笔执行+提交，内联 `pre_commit_callback`：单笔 `Err` 即取消 commit）。
 
-`runtime::transaction_execution::execute_batch`：
+`runtime::transaction_execution::execute_transaction`：
 
-1. `pre_commit_callback = get_first_error`：任一条处理 `Err` 则整个 batch 不 commit（重放必须与 leader 一致；一条坏交易意味着块无效）。
-2. `load_execute_and_commit_transactions_with_pre_commit_callback`。
-3. `check_block_cost_limits`（用 **实际 executed_units** 更新 `CostTracker`）。
-4. `bank_utils::find_and_send_votes` 把 vote 交易发给 ReplayVoteSender。
-5. 可选更新 `PrioritizationFeeCache`、经 `TransactionStatusSender` 把状态发给 RPC 流水线。
+1. 构建 batch via `bank.prepare_unlocked_batch_from_single_tx(transaction)`。
+2. 内联 `pre_commit_callback`：单笔 `TransactionProcessingResult` 若 `Err` 即 `warn!` + `datapoint_error(validator_process_entry_error)` + 返回 `Err`（重放必须与 leader 一致；一条坏交易意味着块无效）。
+3. `load_execute_and_commit_transactions_with_pre_commit_callback`。
+4. `CostModel::calculate_cost_for_executed_transaction`（用 **实际 executed_units** 更新 `CostTracker`）。
+5. `bank_utils::find_and_send_votes` 把 vote 交易发给 ReplayVoteSender。
+6. 可选更新 `PrioritizationFeeCache`、经 `TransactionStatusSender` 把状态发给 RPC 流水线。
 
-测试：`ledger` 里大量 `test_process_entries_*`；runtime 侧 `test_execute_batch_cancels_commit_on_processing_error`、`test_get_first_error`、`test_check_block_cost_limit`。`test_process_entries_asserts_installed_scheduler` 钉死「有交易就必须有 scheduler」。
+测试：`ledger` 里大量 `test_process_entries_*`；runtime 侧 `test_execute_transaction_cancels_commit_on_processing_error`、`test_check_block_cost_limit`、`test_check_noop_cost_units_and_replay`。`test_process_entries_asserts_installed_scheduler` 钉死「有交易就必须有 scheduler」。
 
 ### 6.3 领导者路径（TPU）
 
 详见 [13-TPU交易处理流水线.md](13-TPU交易处理流水线.md)。与 Bank 的接缝：
 
 ```text
-ConsumeWorker::execute_batch（注意：这是 banking_stage 自己的方法，不是 runtime::execute_batch）
+ConsumeWorker::execute_batch（注意：这是 banking_stage 自己的方法，不是 runtime::execute_transaction）
   → Consumer::process_and_record_aged_transactions
-      → execute_and_commit_transactions_locked
-          bank.load_and_execute_transactions(...)   // 含 check_transactions
+      → execute_and_commit_transactions
+          bank.load_and_execute_transactions(...)   // 含 check_transactions_before_execution
           过滤出 was_processed 的交易
           bank.freeze_lock()                        // hash.read()，挡住 freeze
           entry_bytes_budget.reserve
@@ -510,13 +513,13 @@ ConsumeWorker::execute_batch（注意：这是 banking_stage 自己的方法，�
 与重放的关键差异：
 
 - Leader **先执行再决定是否记录**。PoH 失败（slot 结束）则交易变成 retryable，不 commit。
-- `TransactionProcessingConfig`：`limit_to_load_programs: true`、`strict_nonce_size_check: true`、`drop_noop_transactions: true`。重放 `execute_batch` 里这些是 false / false / 默认。
-- 账户锁在 `prepare_sanitized_batch` 时通过 `Accounts::lock_accounts` 拿；`TransactionBatch` drop 时 unlock。
+- `TransactionProcessingConfig`：`limit_to_load_programs: true`、`strict_nonce_size_check: true`、`drop_noop_transactions: true`。重放 `execute_transaction` 里这些是 false / false / 默认。
+- **不再由 Bank 拿账户锁**；冲突检测在 unified scheduler（`ThreadAwareAccountLocks` / `GreedyScheduler`）完成，`prepare_unlocked_batch_from_single_tx` 仅返回校验结果。
 - 不走 unified scheduler 的 `schedule_execution`（当前 production 出块是 BankingStage 的外部 pack + consume worker）。
 
 ### 6.4 `load_and_execute_transactions` 内部
 
-1. `check_transactions`（`bank/check_transactions.rs`）：lock 结果、blockhash age、durable nonce、status cache（message hash / 签名）、可选过滤 v1 交易。
+1. `check_transactions_before_execution`（`bank/check_transactions.rs`）：lock 结果、blockhash age、durable nonce、status cache（message hash / 签名）、可选过滤 v1 交易。
 2. 组装 `TransactionProcessingEnvironment`：blockhash、lamports_per_signature、`alpenglow_migration_succeeded`、epoch total stake、feature_set、program runtime environments、rent。
 3. `transaction_processor.load_and_execute_sanitized_transactions(self, ...)` —— 进入 SVM。`self` 作为 `TransactionProcessingCallback + InvokeContextCallback`。
 4. 累加 error metrics / timings，`collect_logs`。
@@ -694,8 +697,6 @@ Bank **调用**下层，不反向被依赖。重实现时把这些 API 当成稳
 | Bank 侧调用 | Accounts / AccountsDb API | 何时 |
 |---|---|---|
 | `TransactionProcessingCallback::get_account_shared_data` | `Accounts::load_with_fixed_root(&ancestors, pubkey)` | SVM 加载账户 |
-| `try_lock_accounts` | `Accounts::lock_accounts(txs, tx_results, lock_limit)` | leader 批处理；重放 scheduler 路径通常跳过 |
-| `TransactionBatch::drop` / `unlock_accounts` | `Accounts::unlock_accounts` | 批结束 |
 | `commit_transactions` | `store_accounts_seq(slot, accounts, bank_id, geyser_txs, ancestors)` | 提交 |
 | `squash` | `Accounts::add_root(slot)` | 设 root |
 | `freeze` | `AccountsDb::mark_slot_frozen(slot)` | 冻结后禁止再写该 slot |
@@ -704,13 +705,15 @@ Bank **调用**下层，不反向被依赖。重实现时把这些 API 当成稳
 | ABS 空闲 | `flush_accounts_cache` / `clean_accounts` / shrink | 后台 |
 | snapshot 加载 stakes | `load_with_fixed_root_do_not_populate_read_cache` | 避免污染 read cache |
 
+**账户锁由 unified scheduler（`ThreadAwareAccountLocks` / `GreedyScheduler`）管理，Bank 层已移除 `try_lock_accounts` / `unlock_accounts` / `TransactionBatch` Drop 解锁。**
+
 Bank 还维护 `accounts_lt_hash`：每笔 on-chain store 入队更新，freeze 时 `finish_accounts_lt_hash_updates`。这是 bank hash 的一部分，不是 AccountsDb 文件格式的一部分。测试在 `bank/accounts_lt_hash.rs`：`test_update_accounts_lt_hash`、`test_verify_accounts_lt_hash_at_startup`、`test_snapshots`。
 
 Geyser：若 `accounts_db.has_accounts_update_notifier()`，commit 时收集 `SanitizedTransaction` 引用传给 store（插件接口见文档 23）。
 
 ### 10.2 Bank → SVM `TransactionBatchProcessor`（文档 22）
 
-`Bank.transaction_processor: TransactionBatchProcessor<BankForks>`。
+`Bank.transaction_processor: TransactionBatchProcessor`（**无泛型**；`fork_graph` 在 `global_program_cache.prune(slot, purge_stale_envs, bank_forks)` 时显式传入，不再由 Bank 持有 `Weak<BankForks>`）。
 
 Bank 实现两个 callback trait（`solana_svm_callback`）：
 
@@ -796,10 +799,14 @@ pub struct RuntimeConfig {
 
 ### 11.5 其它 runtime 模块（本篇不展开算法）
 
-- **Partitioned epoch rewards**：奖励计算在 epoch 第一个 slot，发放拆到后续多个 slot，避免一个 block 写爆 AccountsDb。测试 `test_rewards_computation_and_partitioned_distribution_*`。
-- **`block_component_processor`**：Alpenglow 块必须 header →（可选 genesis cert）→ entries → footer；校验 parent_slot 与时钟漂移。测试 `test_complete_workflow_success`、`test_clock_bounds_*`。
-- **`prioritization_fee_cache`**：RPC 估算优先费；`execute_batch` 在 commit 后更新。
+- **Partitioned epoch rewards**：奖励计算在 epoch 第一个 slot，发放拆到后续多个 slot，避免一个 block 写爆 AccountsDb。`REWARD_CALCULATION_NUM_BLOCKS: u64 = 1`（`partitioned_epoch_rewards/mod.rs:32`）。`PartitionedStakeRewards` / `InflationReward { stake, stake_reward, commission_bps: Option<u16> }`；用 `solana_epoch_rewards_hasher::EpochRewardsHasher` 算 root hash。关键函数：`begin_partitioned_rewards`(257)、`calculate_rewards`(318)、`distribute_reward_commissions`(372)、`recalculate_partitioned_rewards_if_active`(878)。Bank 调用：`process_new_epoch` 里 `distribute_partitioned_epoch_rewards()`、snapshot restore 里 `recalculate_partitioned_rewards_if_active`、feature 变更时 `apply_partitioned_epoch_rewards_config_for_active_features` 重算 `stake_account_stores_per_block`。测试 `test_rewards_computation_and_partitioned_distribution_*`。
+- **`block_component_processor`**：Alpenglow 块必须 header →（可选 genesis cert）→ entries → footer；校验 parent_slot 与时钟漂移。Handler：`on_header`(148)、`on_entry_batch`(168)、`on_update_parent`(181)、`on_footer`(338)、`on_alpentick`(230)、`on_final`(245)、`on_marker`(301)；`apply_pending_footer`(525) 推迟落账户、`update_bank_with_footer_fields`(548)。测试 `test_complete_workflow_success`、`test_clock_bounds_*`。
+- **`vote_reward` / `epoch_inflation_account_state`**：`calc_vote_rewards_update_vote_states`(405) 消费 `ValidatedRewardCert` + final cert 签名人发放奖励。`EpochInflationAccountState` 存 prev+current epoch 的 `EpochInflationState { max_possible_validator_reward, slots_per_epoch, epoch }`，frozen_abi digest CrSvqX8ZAYxjZ6XoTp9Z1ED6McdnqhXq8zYFWBDkCwJs；PDA `VOTE_REWARD_ACCOUNT_ADDR = [b"vote_reward_account"]` under `alpenglow::id()`。
+- **`prioritization_fee_cache`**：RPC 估算优先费；`execute_transaction` 在 commit 后更新。
 - **`rent_collector`**：epoch 级 rent 参数；sysvar 更新走 `adjust_sysvar_balance_for_rent`。
+- **`reward_epoch_delegated_stakes`**：取代旧 `alpenglow_epoch_type`，供 `inflation_rewards` 计算用。`CalculatedStakePoints` 只保留 `ag_points`（Tower `tower_points` 已移除）。
+- **`inflation_rewards`**：`CalculationEnvironment.point_value` → `total_rewards_for_epoch`；`redeem_rewards`/`redeem_stake_rewards`/`calculate_stake_rewards` 签名改为 `reward_epoch_delegated_stakes: &RewardEpochDelegatedStakes`。
+- **`validated_reward_certificate`**：`extract_slot` 只检 `reward_slot + NUM_SLOTS_FOR_REWARD == current_slot`（不再检迁移槽）。
 
 ---
 
@@ -816,7 +823,13 @@ crate `solana-runtime-transaction`，feature 同样是 `agave-unstable-api`。
 
 `TransactionWithMeta` 给 Bank/SVM：`as_sanitized_transaction()` 只为 Geyser 准备，会分配，热路径不要用。
 
-测试：`test_runtime_transaction_static_meta`、`test_runtime_transaction_is_vote_meta`、`test_simd_406_instruction_accounts_limit`、`test_try_into_config_v1_*`（compute unit / heap / loaded accounts 钳制）、`test_get_signature_details_*`。
+**新增模块 `transaction_limits`（`1a96ede32f` 从 accounts-db 迁出并公开）**：
+- `DEFAULT_TX_ACCOUNT_LOCKS: usize = 64`。
+- `TransactionAccountLockLimits { legacy, v0, v1 }` + `fn new(override_limit: Option<usize>, feature_set: &FeatureSet)`：v1 随 feature `increase_tx_v1_account_lock_limit_96`/`_128` 分级 64/96/128；legacy/v0 取 override 或 64。`fn for_version(self, version: TransactionVersion) -> TransactionResult<usize>`。
+- `validate_account_locks(account_keys: AccountKeys, tx_account_lock_limit: usize) -> TransactionResult<()>`：账户数超限 → `TooManyAccountLocks`；去重发现重复 → `AccountLoadedTwice`（static + dynamic keys 全部参与）。
+- 调用点：`Bank::get_transaction_account_lock_limits()` → `Bank::validate_account_locks_with_results`（private，去重 message hash → `AlreadyProcessed`，再逐笔 `validate_account_locks`）；`prepare_unlocked_batch_with_results` / `prepare_unlocked_batch_from_single_tx` 只保存校验结果，**不加锁**；`prioritization_fee_cache.rs` RPC 估算路径也调 `validate_account_locks`；replay `blockstore_processor.rs` `validate_entry_transactions` 逐笔校验后交给 `schedule_transaction_executions`。
+
+测试：`test_runtime_transaction_static_meta`、`test_runtime_transaction_is_vote_meta`、`test_simd_406_instruction_accounts_limit`、`test_try_into_config_v1_*`（compute unit / heap / loaded accounts 钳制）、`test_get_signature_details_*`；`transaction_limits` 单测覆盖 static/dynamic 组合与重复键。
 
 Bank 侧消费点：`prepare_entry_batch` 用 `RuntimeTransaction::try_create(..., bank, reserved_keys)`；`commit` 用 `message_hash()` / `signature()` / `is_simple_vote_transaction()`。
 
@@ -840,10 +853,10 @@ Bank 侧消费点：`prepare_entry_batch` 用 `RuntimeTransaction::try_create(..
 | 调用方文件与符号 | 关系 | 被调用方文件与符号 | 触发与输入 | 返回与后续处理 | 错误、状态与副作用 |
 |---|---|---|---|---|---|
 | `ledger/src/blockstore_processor.rs:process_entries` | 调用 | `BankWithScheduler::schedule_transaction_executions` | replay 到 Transactions entry | `Result<()>`；abort 则块失败 | 不加账户锁；tick 延后 register |
-| `unified-scheduler-pool/...:DefaultTaskHandler::handle` | 调用 | `runtime/src/transaction_execution.rs:execute_batch` | scheduler 选出可并行的单笔 tx | 写入 `ResultWithTimings` | 失败 → scheduler abort |
-| `transaction_execution.rs:execute_batch` | 调用 | `Bank::load_execute_and_commit_transactions_with_pre_commit_callback` | batch + indexes | commit 结果；发 vote/status | `get_first_error` 阻止坏交易提交 |
-| `core/src/banking_stage/consumer.rs:execute_and_commit_transactions_locked` | 调用 | `Bank::load_and_execute_transactions`、PoH `record_transactions`、`Committer::commit_transactions` | leader 批次 | 成功则账户已 store | record 失败不 commit；持 `freeze_lock` |
-| `Bank::load_and_execute_transactions` | 调用 | `Bank::check_transactions`、`TransactionBatchProcessor::load_and_execute_sanitized_transactions` | 已锁 batch | `LoadAndExecuteTransactionsOutput` | Bank 作为 SVM callback 读账户 |
+| `unified-scheduler-pool/...:DefaultTaskHandler::handle` | 调用 | `runtime/src/transaction_execution.rs:execute_transaction` | scheduler 选出可并行的单笔 tx | 写入 `ResultWithTimings` | 失败 → scheduler abort |
+| `transaction_execution.rs:execute_transaction` | 调用 | `Bank::load_execute_and_commit_transactions_with_pre_commit_callback` | single-tx batch | commit 结果；发 vote/status | 单笔 `Err` 即取消 commit |
+| `core/src/banking_stage/consumer.rs:execute_and_commit_transactions` | 调用 | `Bank::load_and_execute_transactions`、PoH `record_transactions`、`Committer::commit_transactions` | leader 批次 | 成功则账户已 store | record 失败不 commit；持 `freeze_lock` |
+| `Bank::load_and_execute_transactions` | 调用 | `Bank::check_transactions_before_execution`、`TransactionBatchProcessor::load_and_execute_sanitized_transactions` | 已校验 batch | `LoadAndExecuteTransactionsOutput` | Bank 作为 SVM callback 读账户 |
 | `Bank::commit_transactions` | 调用 | `Accounts::store_accounts_seq`、`update_stakes_cache`、`StatusCache::insert` | processing_results | `Vec<TransactionCommitResult>` | `is_delta`、计数器、program cache merge |
 
 ### 13.3 Fork 管理与后台
@@ -856,7 +869,8 @@ Bank 侧消费点：`prepare_entry_batch` 用 `RuntimeTransaction::try_create(..
 | `SnapshotController::handle_new_roots` | 发送 | `SnapshotRequestSender` | interval 命中或 fastboot | ABS 稍后打包 | 提前拷贝 status cache deltas |
 | `Bank::drop` | 回调 | `SendDroppedBankCallback` | 最后一个 Arc 释放 | `(slot, bank_id)` 入队 | ABS `purge_slot` |
 | `AggregateCommitmentService` | 写入 | `BlockCommitmentCache` | 新的 vote 快照或 Alpenglow 证书 | RPC 读 Processed/Confirmed/Finalized | 与 BankForks.root 独立 |
-| `BlockComponentProcessor::process_footer`（`runtime/src/block_component_processor.rs`） | 校验+暂存 | `validated_reward_certificate.rs:ValidatedRewardCert::try_new`、`validated_block_finalization.rs:ValidatedBlockFinalizationCert::try_from_footer` | footer 携带 skip/notar 奖励证书与 final cert | reward cert 与 final cert input 进 `PendingFooter`，final cert 立即发共识池 | slot 不合法/验签失败 → 整块拒绝 |
+| `BlockComponentProcessor::on_footer`（`runtime/src/block_component_processor.rs`） | 校验+暂存 | `validated_reward_certificate.rs:ValidatedRewardCert::try_new`、`validated_block_finalization.rs:ValidatedBlockFinalizationCert::try_from_footer` | footer 携带 skip/notar 奖励证书与 final cert | reward cert 与 final cert input 进 `PendingFooter`，final cert 立即发共识池 | slot 不合法/验签失败 → 整块拒绝 |
+| `BlockComponentProcessor::apply_pending_footer` | 落账户 | `vote_reward.rs:calc_vote_rewards_update_vote_states` | slot 结束，交易执行完 | 奖励入账 | final cert 已发共识池 |
 | 共识池复用（`core`，Votor） | 已验证证书复用 | `validated_block_finalization.rs:from_validated_slow/_fast` | bls-sigverify 已验证的 Finalize/Notar/FastFinalize 证书 | `ValidatedBlockFinalizationCert` 供 root 判定与奖励 | — |
 
 动态分派：`InstalledSchedulerPool` 运行期唯一生产实现是 `solana_unified_scheduler_pool::SchedulerPool`（Validator 启动时注入）。测试里是 mockall 生成的 `MockInstalledScheduler`。
@@ -872,7 +886,7 @@ classDiagram
     class Bank {
         +rc: BankRc
         +status_cache: Arc~RwLock~StatusCache~~
-        +transaction_processor: TransactionBatchProcessor~BankForks~
+        +transaction_processor: TransactionBatchProcessor
         +stakes_cache: StakesCache
         +epoch_stakes: HashMap~Epoch, VersionedEpochStakes~
         +hash: RwLock~Hash~
@@ -890,7 +904,6 @@ classDiagram
     }
     class Accounts {
         +accounts_db: Arc~AccountsDb~
-        +lock_accounts()
         +store_accounts_seq()
         +load_with_fixed_root()
         +add_root()
@@ -977,17 +990,17 @@ sequenceDiagram
     participant PE as process_entries
     participant BWS as BankWithScheduler
     participant USP as PooledScheduler
-    participant EB as execute_batch
+    participant ET as execute_transaction
     participant SVM as TransactionBatchProcessor
     participant Acc as Accounts
 
     RS->>PE: entries of slot N
     PE->>BWS: schedule_transaction_executions(tx, task_id)
     BWS->>USP: schedule_execution
-    USP->>EB: DefaultTaskHandler.handle
-    EB->>SVM: load_and_execute_sanitized_transactions via Bank callback
+    USP->>ET: DefaultTaskHandler.handle
+    ET->>SVM: load_and_execute_sanitized_transactions via Bank callback
     SVM->>Acc: get_account_shared_data
-    EB->>Acc: store_accounts_seq in commit_transactions
+    ET->>Acc: store_accounts_seq in commit_transactions
     RS->>BWS: wait_for_completed_scheduler
     RS->>BWS: freeze / freeze_and_verify_bank_hash
 ```
@@ -1018,11 +1031,10 @@ sequenceDiagram
 | `test_two_payments_to_one_party` / `test_one_source_two_tx_one_batch` | 同批冲突与串行结果 |
 | `test_one_tx_two_out_atomic_fail` / `_pass` | 指令原子性 |
 | `test_detect_failed_duplicate_transactions` / `test_tx_already_processed` / `test_bank_parent_already_processed` | status cache |
-| `test_interleaving_locks` / `test_readonly_accounts` / `test_readonly_relaxed_locks` | 账户锁 |
 | `test_load_and_execute_commit_transactions_*` | 成功/失败/仅收费 |
 | `test_commit_noop_transaction_no_fees` | noop 与 fee payer feature |
 | `test_nonce_*` | durable nonce |
-| `test_execute_batch_cancels_commit_on_processing_error` | 重放路径遇错不提交 |
+| `test_execute_transaction_cancels_commit_on_processing_error` | 重放路径遇错不提交 |
 
 ### 15.3 BankForks / scheduler / ABS / snapshot / commitment
 
@@ -1045,7 +1057,6 @@ sequenceDiagram
 |---|---|---|
 | `test_verify_final_cert_valid`（L492） / `test_verify_final_cert_insufficient_stake`（L646） | `validated_block_finalization.rs` | final cert 通过/失败（stake 不足）校验 |
 | `test_slow_finalization_signers_include_notarize_and_finalize_signers`（L588） | `validated_block_finalization.rs` | 慢速路径签名人 = notarize ∪ finalize |
-| `test_extract_slot_rejects_tower_slots`（L242） | `validated_reward_certificate.rs` | `reward_slot + 8 == current` 且必须大于迁移槽 |
 | `validate_try_new`（L290） | `validated_reward_certificate.rs` | skip/notar 聚合签名校验与 validators 集合 |
 | `calculate_and_pay_sets_root_slot_for_signer_in_final_cert`（L738） / `calculate_and_pay_uses_reward_slot_vote_when_signer_absent_from_final_cert`（L808） | `block_component_processor/vote_reward.rs` | final cert 签名人与 reward cert 投票者的奖励归属 |
 | `test_bank_forks_controller_keeps_highest_pending_set_root`（L233） / `test_set_root_command_matches_frozen_bank`（L277） | `bank_forks_controller.rs` | Alpenglow root 入口的 enqueue/消费语义 |
@@ -1063,16 +1074,16 @@ sequenceDiagram
 
 1. `runtime/src/bank.rs` 模块文档（生命周期）→ `struct Bank` 字段 → `new_from_parent` → `freeze` → `hash_internal_state` → `Drop`。
 2. `bank/tests.rs`：`test_bank_parents`、`test_tx_already_processed`、`test_bank_hash_internal_state`、`test_bank_squash`。
-3. `transaction_execution.rs:execute_batch` 与 `Bank::load_and_execute_transactions` / `commit_transactions`。
+3. `transaction_execution.rs:execute_transaction` 与 `Bank::load_and_execute_transactions` / `commit_transactions`。
 4. `ledger/src/blockstore_processor.rs:process_entries`（看清它不在 runtime）。
 5. `installed_scheduler_pool.rs`（trait + `BankWithScheduler`）→ `unified-scheduler-pool/src/lib.rs` 的 `DefaultTaskHandler`（点到为止，细节归文档 22）。
 6. `validated_block_finalization.rs`（最终化证书校验与共识池复用）与 `validated_reward_certificate.rs`（投票奖励证书提取与 BLS 校验）。
 7. `bank_forks.rs`：`insert`、`set_root`、`prune_non_rooted` 的 ASCII 图 → 对应三个测试。
 8. `bank_forks_controller.rs` + ReplayStage 里对 `InsertBank` 的 match。
-9. `core/src/banking_stage/consumer.rs:execute_and_commit_transactions_locked`（leader 与 replay 的差异）。
+9. `core/src/banking_stage/consumer.rs:execute_and_commit_transactions`（leader 与 replay 的差异）。
 10. `commitment.rs` + `core/src/commitment_service.rs` 的更新函数。
 11. `snapshot_controller.rs` + `accounts_background_service.rs` 主循环。
-12. `stakes.rs` / `epoch_stakes.rs` / `status_cache.rs` / `runtime_config.rs` / `runtime-transaction/src/runtime_transaction.rs`。
+12. `stakes.rs` / `epoch_stakes.rs` / `status_cache.rs` / `runtime_config.rs` / `runtime-transaction/src/runtime_transaction.rs` / `transaction_limits.rs`。
 13. 对照 [20-AccountsDB账户存储.md](20-AccountsDB账户存储.md) 的 `Accounts` API 与 [22-SVM程序执行.md](22-SVM程序执行.md) 的 `TransactionBatchProcessor`。
 
 ---
@@ -1093,10 +1104,10 @@ sequenceDiagram
 
 组件与调用顺序：
 
-- [ ] 实现 `Accounts` 外观：`lock_accounts` / `load_with_fixed_root` / `store_accounts_seq` / `add_root` / `purge_slot`。
+- [ ] 实现 `Accounts` 外观：`load_with_fixed_root` / `store_accounts_seq` / `add_root` / `purge_slot`（**账户锁由 unified scheduler 管理，不在 Accounts 接口**）。
 - [ ] 实现 SVM callback：Bank 提供读账户、epoch stake、precompile。
-- [ ] 重放：`process_entries` → scheduler → `execute_batch` → freeze。
-- [ ] 出块：lock → load_and_execute → freeze_lock → record → commit → unlock。
+- [ ] 重放：`process_entries` → scheduler → `execute_transaction` → freeze。
+- [ ] 出块：scheduler 已保证无写冲突 → load_and_execute → freeze_lock → record → commit（无 Bank 层加/解锁）。
 - [ ] `BankForks` 维护 descendants、SharableBanks、insert 唯一 slot。
 - [ ] 写 BankForks 的非 Replay 线程必须走 controller。
 - [ ] `set_root` 触发 squash + 可选 snapshot 请求 + prune；在写锁外 drop 带 scheduler 的 bank。
@@ -1108,10 +1119,10 @@ sequenceDiagram
 - [ ] `test_bank_hash_consistency` 及 hash 相关单测在固定 genesis 下输出不变。
 - [ ] `test_tx_already_processed` 与 `test_bank_parent_already_processed` 通过。
 - [ ] `test_bank_forks_with_highest_super_majority_root` 的保留/删除集合与文档 ASCII 表一致。
-- [ ] `test_execute_batch_cancels_commit_on_processing_error`：处理错误后账户不变。
+- [ ] `test_execute_transaction_cancels_commit_on_processing_error`：处理错误后账户不变。
 - [ ] `test_race_register_tick_freeze`：无丢失 tick、无 freeze 后 commit。
 - [ ] ledger `test_process_entries_asserts_installed_scheduler`：无 scheduler 时有交易会崩。
-- [ ] 教学实现若跳过 unified scheduler，必须在文档中声明：重放将退回单线程 `execute_batch`，且不能与生产节点互操作并发行为（但 hash 仍应一致）。
+- [ ] 教学实现若跳过 unified scheduler，必须在文档中声明：重放将退回单线程 `execute_transaction`，且不能与生产节点互操作并发行为（但 hash 仍应一致）。
 
 可以替换：
 

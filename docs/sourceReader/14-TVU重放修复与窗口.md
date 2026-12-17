@@ -2,9 +2,9 @@
 
 > 状态：已复核（HEAD 对齐）
 > 生成日期：2026-08-15
-> 基准提交：`a949e797668070e5493bca693c5f1e9fced8b161`（当前 HEAD）
-> 复核日期：2026-12-09（对照 `adrian @ a949e797668070e5493bca693c5f1e9fced8b161` 重核）
-> 上一版基准：`edced10bf1f55b169ba72484804a39e5c3a891a1`（区间 1492 提交）
+> 基准提交：`cce236efca337cc2cc1590503a9ff66304c11878`（当前 HEAD）
+> 复核日期：2026-12-17（对照 `adrian @ cce236efca337cc2cc1590503a9ff66304c11878` 重核）
+> 上一版基准：`a949e797668070e5493bca693c5f1e9fced8b161`（区间 103 提交）
 > 工作区：clean
 > 源码范围：`core/src/tvu.rs`、`core/src/shred_fetch_stage.rs`、`core/src/window_service.rs`、`core/src/replay_stage.rs`、`core/src/replay_stage/`、`core/src/repair/**`、`core/src/completed_data_sets_service.rs`（旧 `core/src/cluster_slots_service.rs` 已移除）、`core/src/cost_update_service.rs`、`core/src/drop_bank_service.rs`；再传衔接 `turbine/src/retransmit_stage.rs`、`turbine/src/sigverify_shreds.rs`。装配入口还读了 `core/src/validator.rs` 中 `ServeRepairService` / `CompletedDataSetsService` / `Tvu::new` 的调用点。
 > 生成方式：源码、测试、配置与部署资产静态分析
@@ -110,7 +110,7 @@ Validator::new_with_exit
 - 让 repair 客户端（缺数据）和 repair 服务端（给别人数据）用不同套接字、不同背压，避免自己的请求把服务端口打满。
 - 让 Bank 的 `drop` 离开 Replay 锁（`DropBankService`），避免 unified scheduler 在 `BankForks` 写锁里阻塞。
 
-TowerBFT 与 Alpenglow 共存期间，TVU 必须同时喂两条共识：旧路径用 `VotingService` + `Tower`，新路径用 `Votor` + `BLSVotingService`。`MigrationStatus` 是这条分叉的总闸，细节见 [16](16-共识Votor与Alpenglow.md)。
+TowerBFT 与 PoH service 已由 `ccd378c073 "poh: remove PoH service/controller (Alpenglow block production)"` 从出块路径删除（`poh/src/poh_service.rs`、`core/src/poh_service.rs`、`core/src/consensus/{fork_choice.rs,tower.rs}` 均已不存在；`core/src/consensus/` 现只剩 `heaviest_subtree_fork_choice.rs`、`progress_map.rs`、`tree_diff.rs`；`grep -nE "Tower|tower" core/src/validator.rs` 零命中）。出块现由 `core/src/block_creation_loop.rs` + `validator/src/commands/run/execute.rs` 承担。当前 TVU 的投票路径只剩 Votor 一条：`replay_stage` 只把 freeze 结果与 switch 决策喂给 `agave_votor`（`VotingService` / `voting_service` 是 Votor 的投票出口），不再有 Tower 分支。历史上的 `VotingService + Tower` / `MigrationStatus` 分叉总闸描述已废弃，细节见 [16](16-共识Votor与Alpenglow.md)。
 
 ---
 
@@ -213,7 +213,7 @@ Legacy 变体仍在枚举里，但 `verify_signed_packet` 会当成 `Unsigned` �
 
 `Tvu::new` 内部再按「共识传输 → Fetch → 验签 → Retransmit → Window/Repair → Replay/投票」顺序拉起线程。失败返回 `Result<Self, String>`；当前唯一显式 `Err` 是 Alpenglow QUIC endpoint 启动失败。其余多为 `unwrap`/`expect`（推断：套接字与线程创建失败视为进程不可恢复）。
 
-关闭：`Tvu::join` 先 `votor_transport_endpoint.stop()`，再按 Retransmit → Window → ClusterSlots → Fetch → shred_sigverify → BlockstoreCleanup → Replay → CostUpdate → Voting → BLSVoting → WarmQuic → DropBank → DuplicateShredListener → Votor transport → PeerList → bls_sigverifier → Votor → Commitment 的顺序 join。注释强调 endpoint 必须在 `bls_voting_service` 之前 stop，`peer_list_service` 必须在 endpoint join 之后。
+关闭：`Tvu::join` 先 `votor_transport_endpoint.stop()`，再按 Retransmit → Window → Fetch → shred_sigverify → BlockstoreCleanup → Replay → CostUpdate → Voting → DropBank → Votor transport → PeerList → bls_sigverifier → Votor → Commitment 的顺序 join。注释强调 `votor_transport_endpoint` 必须在 `bls_sigverifier`（历史名 `bls_voting_service`）之前 stop，`peer_list_service` 必须在 endpoint join 之后。`tvu.rs` 还另有一个 tokio runtime（`votor_transport_runtime`），join 到 endpoint 后 `shutdown_background`。这里已没有 ClusterSlots、BLSVoting、WarmQuic、DuplicateShredListener 服务。
 
 ### 3.2 `Tvu` 每个字段对应哪个 stage
 
@@ -224,17 +224,13 @@ Legacy 变体仍在枚举里，但 `verify_signed_packet` 会当成 `Unsigned` �
 | `fetch_stage: ShredFetchStage` | `ShredFetchStage::new` | `solRcvrShred*`、`solTvuPktMod`、`solRcvrShredRep`、`solTvuRepPktMod` | TVU UDP + repair UDP | `fetch_sender`（`SHRED_FETCH_CHANNEL_SIZE`） |
 | `shred_sigverify: JoinHandle<()>` | `spawn_shred_sigverify` | `solShredVerifr` + rayon `solSvrfyShred*` | `fetch_receiver` | `retransmit_sender` + 无界 `verified_sender` |
 | `retransmit_stage: RetransmitStage` | `RetransmitStage::new` | `solRetransmittr` + `solRetransmit*` | `retransmit_receiver` | UDP/XDP 再传；可选 `VotorEvent` |
-| `window_service: WindowService` | `WindowService::new` | `solWinInsert`、`solWinCheckDup`，内嵌 repair | `verified_receiver` | Blockstore；duplicate 信号；completed data sets |
-| `cluster_slots_service` | `ClusterSlotsService::new` | `solClusterSlots` | Replay 的 `cluster_slots_update_sender` | Gossip `EpochSlots` / `LowestSlot` |
+| `window_service: WindowService` | `WindowService::new` | `solWinInsert`、`solWinRecover`，内嵌 repair | `verified_receiver` | Blockstore；duplicate 检测；completed data sets |
 | `replay_stage` | `ReplayStage::new` | `solReplayStage` + `solReplayFork*` | `ledger_signal` 等 | freeze、投票、root、Votor 事件 |
 | `blockstore_cleanup_service` | `BlockstoreCleanupService::new` | ledger crate | `TvuConfig.blockstore_cleanup_strategy` | 按策略清旧 slot |
 | `cost_update_service` | `CostUpdateService::new` | `solCostUpdtSvc` | `CostUpdate::FrozenBank` | `CostTracker::report_stats` |
-| `voting_service` | `VotingService::new` | （见 16） | `VoteOp` | Gossip/TPU 投票 |
-| `bls_voting_service` | `BLSVotingService::new` | （见 16） | `BLSOp`（容量 `MAX_BLS_MESSAGES_TO_SEND`） | Alpenglow 投票出口 |
+| `voting_service` | `VotingService::new` | （见 16） | `VoteOp` | Votor 的 Gossip/TPU 投票出口 |
 | `peer_list_service` | `PeerListService::new` | （votor） | Gossip + stake | `watch::channel<PeerList>` |
-| `warm_quic_cache_service` | `create_cache_warmer_if_needed` | 仅 QUIC 投票缓存启用时 | `ConnectionCache` | 预热 QUIC |
 | `drop_bank_service` | `DropBankService::new` | `solDropBankSrvc` | `Vec<BankWithScheduler>` | 无锁 drop |
-| `duplicate_shred_listener` | `DuplicateShredListener::new` | Gossip crate | CRDS duplicate shred | `duplicate_slots_sender` |
 | `bls_sigverifier` | `bls_sigverifier::spawn_service` | （bls crate） | Votor QUIC ingress + blockstore cert | `consensus_message_sender` |
 | `votor` | `Votor::new` | （见 16） | `VotorConfig` | 证书、`RepairEvent`、`SetRoot` |
 | `commitment_service` | `AggregateCommitmentService::new` | （commitment） | lockouts / votor commitment | `BlockCommitmentCache` |
@@ -245,10 +241,12 @@ Legacy 变体仍在枚举里，但 `verify_signed_packet` 会当成 `Unsigned` �
 
 | 内部字段 | 创建 | 说明 |
 |---|---|---|
-| `t_insert` | `start_window_insert_thread` | 入库主循环 |
-| `t_check_duplicate` | `start_check_duplicate_thread` | `run_check_duplicate` |
-| `repair_service: RepairService` | `RepairService::new` | 线程 `solRepairSvc` + 可选 `AncestorHashesService` |
-| `block_id_repair_service` | `BlockIdRepairService::new` | Alpenglow 知情 repair |
+| `t_insert` | `start_window_insert_thread` | 入库主循环（线程 `solWinInsert`） |
+| `t_recovery` | `start_window_recovery_thread` | `run_recovery`：窗口恢复 / 完整性 / duplicate 检测（线程 `solWinRecover`） |
+| `repair_service: RepairService` | `RepairService::new` | 线程 `solRepairSvc`；通用缺口 repair |
+| `block_id_repair_service` | `BlockIdRepairService::new` | Alpenglow 按 `block_id` 拉交替块 |
+
+> 旧的 `t_check_duplicate` / `start_check_duplicate_thread` / `run_check_duplicate` 字段已不存在；duplicate 检测改由 `run_recovery` 承担，不再单开 `solWinCheckDup` 线程。`AncestorHashesService` 也不再是 WindowService 内部字段。
 
 `ReplaySenders` / `ReplayReceivers` 不是独立线程，而是 Replay 与邻居的管道清单，见 §3.6。
 
@@ -501,7 +499,7 @@ Peer 选择缓存 `REPAIR_PEERS_CACHE_CAPACITY = 128`、TTL 10s。Admin RPC 也�
 
 `dump_then_repair_correct_slots`：对 `DuplicateSlotsToRepair` 中哈希与本地冻结哈希不同的 slot，清 Blockstore 与 descendants，经 `dumped_slots_sender` 通知 `RepairService`，让普通 shred repair 重新拉取。自己当过 leader 则 panic。重试超过 10 次也 panic。
 
-### 3.6 ReplayStage：freeze Bank、通知 Votor / Tower
+### 3.6 ReplayStage：freeze Bank、通知 Votor
 
 `ReplayStage::new` 只 spawn 一条 `solReplayStage`。并行度来自：
 
@@ -515,21 +513,16 @@ flowchart TD
     A["exit?"] --> B["process_bank_forks_commands"]
     B --> C["handle_update_parent_interrupts"]
     C --> D["generate_new_bank_forks"]
-    D --> E["process_active_banks → confirm_slot"]
-    E --> F{"migration_status.is_alpenglow_enabled?"}
-    F -->|否 TowerBFT| G["process duplicate / gossip / pruned"]
-    G --> H["select_vote_and_reset_forks"]
-    H --> I["handle_votable_bank → Tower::record_bank_vote"]
-    I --> J["dump_then_repair_correct_slots"]
-    J --> K["maybe_start_leader"]
-    F -->|是 Alpenglow| L["drain Tower-only channels"]
-    L --> M["process_soft_dead_slots"]
-    M --> N["alpenglow_handle_newly_frozen_banks"]
-    N --> O["process_switch_bank_events"]
-    K --> P["select! ledger_signal / BankForksCommand / 100ms"]
-    O --> P
+    D --> E["process_active_banks → replay_active_banks / confirm_slot"]
+    E --> F["process_replay_results → freeze → VotorEvent::Block"]
+    F --> G["process_soft_dead_slots"]
+    G --> H["alpenglow_handle_newly_frozen_banks"]
+    H --> I["process_switch_bank_events"]
+    I --> P["select! ledger_signal / BankForksCommand / 100ms"]
     P --> A
 ```
+
+Tower 分支（`select_vote_and_reset_forks` / `handle_votable_bank` / `dump_then_repair_correct_slots` / `maybe_start_leader`）与 `migration_status.is_alpenglow_enabled` 分叉已随 Tower 移除而删除——主循环只剩 Votor 一条路径。
 
 `generate_new_bank_forks`：对每个已冻结且未 dead 的 parent，用 `blockstore.get_slots_since` 找子槽。若子槽 leader 是自己则 **跳过**——直播出块归 BCL/PoH，Replay 不给自己的 leader slot 建 bank。`child_bank_replay_start` 决定从 shred 0 还是从 `UpdateParent` FEC 边界开始。
 
@@ -545,67 +538,60 @@ flowchart TD
    - 若 `should_allow_block_markers` 且本节点不是该 slot leader → `bank.freeze_and_verify_bank_hash()`，与 footer 中 leader 声明的 hash 比对；失败当 dead（`test_cmr_mismatch_hard_dead` 一类路径）。
    - 否则 `bank.freeze()`。
 4. 发 `datapoint_info!("bank_frozen", slot, hash)`。
-5. Tower 路径：`heaviest_subtree_fork_choice.add_new_leaf_slot`，再 `check_slot_agrees_with_cluster(SlotStateUpdate::BankFrozen)`。
-6. **通知 Votor：** `should_send_votor_event(slot) && bank.block_id().is_some()` 时 `votor_event_sender.send(VotorEvent::Block(CompletedBlock { slot, bank }))`。Leader 块若 replay 先于 shredding 完成，由 `BroadcastStage` 通知，避免重复。
-7. `CostUpdate::FrozenBank`、`BankNotification::Frozen`、Geyser `notify_block_metadata`、`cluster_slots_update_sender`。
+5. 通知 Votor：`bank.block_id().is_some()` 时 `votor_event_sender.send(VotorEvent::Block(CompletedBlock { slot, bank }))`。Leader 块若 replay 先于 shredding 完成，由 `BroadcastStage` 通知，避免重复。
+6. `CostUpdate::FrozenBank`、`BankNotification::Frozen`、Geyser `notify_block_metadata`（此前的 `cluster_slots_update_sender` 已随 ClusterSlotsService 移除，不再有 ClusterSlots 通知）。
 
 `alpenglow_handle_newly_frozen_banks`：对开启 fast leader handover 的冻结 bank 可能 `optimistic_parent_sender` 通知 BCL；并更新 `ReplayHighestFrozen`，`notify_one` 唤醒出块循环。
 
-#### 3.6.3 如何通知 Tower
+#### 3.6.3 投票与 root（当前：Votor）
 
-仅 `!is_alpenglow_enabled()`：
+> 以下 Tower 时代流程（`compute_bank_stats` → `HeaviestSubtreeForkChoice::select_forks` → `select_vote_and_reset_forks` → `handle_votable_bank` → `reset_poh_recorder` → `maybe_start_leader`，以及 `tower.record_bank_vote` / `check_and_handle_new_root` / `root_utils::set_bank_forks_root`）**已随 Tower 移除全部删除**，不适用于当前代码。此前曾由 `core/src/consensus/fork_choice.rs` 承担，现该文件已不存在。
 
-1. `compute_bank_stats` 汇总 fork 上的投票。
-2. `HeaviestSubtreeForkChoice::select_forks` 选出最重 fork。
-3. 分叉选择重置：旧 `select_vote_and_reset_forks`（原 `core/src/consensus/fork_choice.rs`，已移除；分叉选择现由 `core/src/consensus/heaviest_subtree_fork_choice.rs:94 HeaviestSubtreeForkChoice` 维护）结合 Tower lockout / switch threshold 决定 `vote_bank` 与 `reset_bank`。
-4. `handle_votable_bank`：
-   - `tower.record_bank_vote(bank)` 可能返回新 root
-   - `check_and_handle_new_root` → `root_utils::set_bank_forks_root` → `drop_bank_sender`
-   - `update_commitment_cache` → `lockouts_sender` → `AggregateCommitmentService`
-   - `push_vote` → `voting_sender` → `VotingService`
-5. `reset_poh_recorder` 把 PoH 打到 reset fork，然后 `maybe_start_leader`。
+当前路径（Votor 一条）：
 
-Alpenglow 下 root 来自 Votor → `BankForksController` → `process_set_root_command`。命令必须仍能对上当前冻结 bank，否则视为过期忽略（`test_process_set_root_command_requires_matching_frozen_bank`）。
+1. freeze 后 Replay 只把 `VotorEvent::Block(CompletedBlock{ slot, bank })` 交给 Votor，不再自行算最重 fork、不再自行投票。
+2. Votor（`agave_votor`，见 [16](16-共识Votor与Alpenglow.md)）内部决定是否 vote；投出后经 `VotingService`（`voting_sender` / `VoteOp`）走 Gossip / TPU。
+3. root：Votor 通知 → `BankForksController` 产生 `BankForksCommand::SetRoot` → `process_bank_forks_commands` → `process_set_root_command`。命令必须仍能对上当前冻结 bank，否则视为过期忽略（`test_process_set_root_command_requires_matching_frozen_bank`）。
+4. 不再有 `reset_poh_recorder`（PoH service 已删）、不再有 `AggregateCommitmentService` 由 Replay 直接驱动投票链；`commitment_service` 仍由 Replay 经 `lockouts_sender` 接收 lockouts 更新。
 
 #### 3.6.4 Replay 的出入管道
 
-`ReplaySenders`（本 stage 发出）：
+`ReplaySenders`（本 stage 发出，即 `ReplayStageConfig::ReplaySenders`，见 `core/src/replay_stage.rs ReplaySenders`）：
 
-| 字段 | 下游 |
-|---|---|
-| `ancestor_hashes_replay_update_sender` | AncestorHashesService |
-| `retransmit_slots_sender` | 未传播 leader slot 再广播 |
-| `replay_vote_sender` | 投票监听 / 缓冲释放 |
-| `cluster_slots_update_sender` | ClusterSlotsService |
-| `cost_update_sender` | CostUpdateService |
-| `voting_sender` / `bls_sender` | 两套投票服务 |
-| `drop_bank_sender` | DropBankService |
-| `dumped_slots_sender` | RepairService |
-| `votor_event_sender` | Votor |
-| `own_votes_sender` / `footer_certs_sender` | Votor 自投票与 footer 证书 |
-| `optimistic_parent_sender` | BlockCreationLoop |
-| `lockouts_sender` | AggregateCommitmentService |
+| 字段 | 下游 | 说明 |
+|---|---|---|
+| `rpc_subscriptions` | RPC `slotSubscribe` / `signatureSubscribe` | 可选 |
+| `slot_status_notifier` | 前端状态 | 可选 |
+| `transaction_status_sender` | `TransactionStatusService` | 可选 |
+| `entry_notification_sender` | `EntryNotifier` | 可选 |
+| `bank_notification_sender` | `BankNotificationSenderConfig` | freeze / dropped 通知 |
+| `cost_update_sender` | `CostUpdateService` | 过账冻结统计 |
+| `drop_bank_sender` | `DropBankService` | 无锁 drop |
+| `block_metadata_notifier` | Geyser `notify_block_metadata` | 可选 |
+| `votor_event_sender` | Votor | freeze → `VotorEvent::Block` |
+| `footer_certs_sender` | Votor | 每个块的 footer 证书 |
+| `optimistic_parent_sender` | BlockCreationLoop | fast leader handover |
+| `votor_commitment_sender` | `AggregateCommitmentService` → Votor | `CommitmentAggregationData`（commitment 聚合） |
 
-`ReplayReceivers`（本 stage 接收）：
+> 已删除的旧 sender：`ancestor_hashes_replay_update_sender`、`retransmit_slots_sender`、`replay_vote_sender`、`cluster_slots_update_sender`、`voting_sender`/`bls_sender` 双投票、`dumped_slots_sender`、`lockouts_sender`→`AggregateCommitmentService`。
+
+`ReplayReceivers`（本 stage 接收，即 `ReplayReceivers`）：
 
 | 字段 | 上游 |
 |---|---|
-| `ledger_signal_receiver` | Blockstore |
+| `replay_wakeup_receiver` | 唤醒信号（`ReplayStage::new` 传入） |
 | `update_parent_receiver` | Blockstore `UpdateParent` 标记 |
 | `optimistic_parent_receiver` | 与 BCL 共享的乐观 parent |
-| `duplicate_slots_receiver` | Window + DuplicateShredListener |
-| `ancestor_duplicate_slots_receiver` | AncestorHashesService |
-| `duplicate_confirmed_slots_receiver` | Gossip 投票监听 |
-| `gossip_verified_vote_hash_receiver` | Gossip |
-| `popular_pruned_forks_receiver` | RepairService |
 | `bank_forks_controller_receiver` | Votor / BankForksController |
 | `latest_switch_request` | Votor 要求切换的 bank |
+
+> 已删除的旧 receiver：`duplicate_slots_receiver`（Window + DuplicateShredListener）、`ancestor_duplicate_slots_receiver`（AncestorHashesService）、`duplicate_confirmed_slots_receiver`（Gossip 投票监听）、`gossip_verified_vote_hash_receiver`、`popular_pruned_forks_receiver`（RepairService）、`ledger_signal_receiver`。
 
 ### 3.7 辅助服务：CompletedDataSets / ClusterSlots / CostUpdate / DropBank
 
 **CompletedDataSetsService** 不属于 `Tvu` 字段，由 Validator 按需创建。`WindowService` 只拿 `Option<CompletedDataSetsSender>`。`recv_completed_data_sets` 用 `blockstore.get_entries_in_data_block` 反序列化；RPC 路径抽签名做 `signatureSubscribe`；Geyser 路径 `notify_deshred_transaction`，ALT 解析用 **root bank** 以免泄漏 fork 本地状态。slot 被 `clear_unconfirmed_slot` 后迟到的通知必须静默（`test_recv_completed_data_sets_notifies_and_updates_max_slot`）。无 RPC 且无 deshred notifier 时整条服务不启动，避免无订户的 Blockstore 读。
 
-**ClusterSlotsService** 启动时 `push_lowest_slot` 与当前 frozen slots 到 Gossip。循环里用 Replay 完成的 slot 更新 `ClusterSlots`（repair peer 权重依赖它），有权益才 `push_epoch_slots`。完整 Alpenglow epoch 主动退出，因为 EpochSlots 只服务 Tower。
+> **ClusterSlotsService 已删除**（旧描述：启动时 `push_lowest_slot` 与当前 frozen slots 到 Gossip，用 Replay 完成的 slot 更新 `ClusterSlots`、有权益才 `push_epoch_slots`）。`core/src/` 中已无 `ClusterSlotsService` / `cluster_slots_service` 符号；完整 Alpenglow epoch 下 `EpochSlots` 只服务 Tower，已随 Tower 一并移除。repair peer 权重改由 `repair_handler` 直接依赖的 peer 权益 / stake 决定。
 
 **CostUpdateService** 等 `CostTracker::in_flight_transaction_count()==0`，最多 25 次、每次睡 10ms，然后 `report_stats`。避免 freeze 瞬间还有 in-flight 交易导致统计偏低。
 
@@ -618,37 +604,36 @@ Alpenglow 下 root 来自 Votor → `BankForksController` → `process_set_root_
 | 调用方文件与符号 | 关系 | 被调用方文件与符号 | 触发与输入 | 返回与后续处理 | 错误、状态与副作用 |
 |---|---|---|---|---|---|
 | `validator.rs:Validator::new_with_exit` | 调用 | `ServeRepairService::new` | 启动；`serve_repair` 套接字 | 持有服务端线程 | 听端口失败即进程失败 |
-| `Validator::new_with_exit` | 调用 | `Tvu::new` | `TvuSockets`、tower、votor_init | `Tvu` | QUIC endpoint 失败返回 `Err(String)` |
+| `Validator::new_with_exit` | 调用 | `Tvu::new` | `TvuSockets`、votor_init | `Tvu` | QUIC endpoint 失败返回 `Err(String)` |
 | `Tvu::new` | 调用 | `ShredFetchStage::new` | fetch/repair 套接字、`fetch_sender` | 收包线程 | 过滤错误 shred_version / 过远 slot |
 | `Tvu::new` | 调用 | `spawn_shred_sigverify` | `fetch_receiver`、nonce→location 闭包 | JoinHandle | 验签失败 discard；channel 断则退出 |
 | `spawn_shred_sigverify` / `run_shred_sigverify` | 发送 | `RetransmitStage` 的 receiver | 非 repair payload | 再传 | Full 则丢并计数 |
 | `run_shred_sigverify` | 发送 | `WindowService` `verified_receiver` | 全部已验签 shred | 入库 | unbounded send 失败则验签线程退出 |
-| `WindowService::run_insert` | 调用 | `Blockstore::insert_shreds_at_location_handle_duplicate` | shred + location | completed data sets | duplicate 回调；RocksDB 错记 metrics |
-| `insert_shreds_*` | 回调 | `check_duplicate_shred` / `run_check_duplicate` | `PossibleDuplicateShred` | Gossip push + `duplicate_slots_sender` | Alpenglow 不 send 给 Replay |
+| `WindowService::run_insert` | 调用 | `Blockstore::insert_shreds_at_location_handle_duplicate` | shred + location | completed data sets | duplicate 回调 `run_recovery`（`WindowService` 内部）；RocksDB 错记 metrics |
 | `ShredRecoveryContext::try_retransmit_shreds` | 发送 | `RetransmitStage` | 纠删恢复 payload | 再传恢复片 | `try_send` 忽略满 |
-| `Blockstore` 插入 | 唤醒 | `ReplayStage` `ledger_signal_receiver` | `bool` 信号 | 开始 `generate_new_bank_forks` | 通道断 Replay 退出 |
+| `Blockstore` 插入 | 唤醒 | `ReplayStage` `replay_wakeup_receiver` | `()` 信号（`blockstore.set_shred_progress_signal`） | 开始 `generate_new_bank_forks` | 通道断 Replay 退出 |
 | `ReplayStage::generate_new_bank_forks` | 调用 | `BankForks::insert` / `new_bank_from_parent_with_notify` | 子 slot、parent bank | 新的可重放 bank | 自己的 leader slot 跳过 |
 | `ReplayStage::process_active_banks` | 调用 | `blockstore_processor::confirm_slot` | bank、shred_version | 执行 entry | 失败 → `mark_replay_dead_slot` |
 | `process_replay_results` | 调用 | `Bank::freeze` 或 `freeze_and_verify_bank_hash` | 完整 bank | 冻结 hash | hash 不匹配 → dead |
 | `process_replay_results` | 发送 | `Votor` `votor_event_sender` | `VotorEvent::Block` | 证书/投票 | leader 无 block_id 时由 broadcast 代发 |
-| `handle_votable_bank` | 调用 | `Tower::record_bank_vote` | 冻结 bank | 可选新 root | 写 tower 存储；推进 commitment |
-| `handle_votable_bank` | 发送 | `VotingService` | `VoteOp` | 网络投票 | `wait_to_vote_slot` 前不投 |
 | `Votor` | 发送 | `BankForksController` `SetRoot` | 认证 root | `process_set_root_command` | 冻结 bank 对不上则忽略 |
 | `Votor` | 发送 | `BlockIdRepairService` | `RepairEvent::FetchBlock` | 拉 Alternate 列 | 通道 100；满表示 Votor 异常 |
 | `RepairService::generate_repairs_for_slot` | 读取 | `Blockstore::find_missing_data_indexes` | consumed/received | `ShredRepairType` | 受 `RepairEligibility` 250ms 约束 |
 | `RepairService` | 组包发送 | 对端 `ServeRepair::handle_repair` | `RepairProtocol` | shred+nonce | ping 挑战；12MB/s 限额 |
-| `ServeRepair::handle_repair` | 调用 | `StandardRepairHandler::run_window_request` 等 | slot/index | `PacketBatch` | miss 不回包 |
-| `AncestorHashesService` | 请求 | 对端 `ServeRepair` `AncestorHashes` | dead/duplicate slot | `(Slot, Hash)[]` | 样本够 → Replay dump-then-repair |
-| `dump_then_repair_correct_slots` | 写入 | Blockstore 清除错误版本 | `DuplicateSlotsToRepair` | `dumped_slots_sender` | 本 leader slot 或重试>10 则 panic |
-| `ReplayStage::handle_new_root` | 发送 | `DropBankService` | 被淘汰的 `BankWithScheduler` | 异步 drop | 避免在 `BankForks` 锁内执行 |
 | `process_replay_results` | 发送 | `CostUpdateService` | `FrozenBank` | 指标 | 等待 in-flight 归零 |
-| `ReplayStage` | 发送 | `ClusterSlotsService` | 完成的 slot 列表 | Gossip EpochSlots | 无权益则丢更新；Alpenglow 满 epoch 停 |
+| `ReplayStage::progress.handle_new_root` | 发送 | `DropBankService` | 被淘汰的 `BankWithScheduler` | 异步 drop | 避免在 `BankForks` 锁内执行 |
+
+> 以下旧行已删除（历史实现，现不存在）：
+> - `insert_shreds_*` 回调 `check_duplicate_shred`/`run_check_duplicate` + `duplicate_slots_sender` → 旧 duplicate 检测路径，现由 `run_recovery` 内部处理，不再送 Replay。
+> - `handle_votable_bank` → `Tower::record_bank_vote` / `VotingService` → Tower 时代投票/root，现由 Votor 内部决定。
+> - `AncestorHashesService` 请求对端 `ServeRepair` / `dump_then_repair_correct_slots` → 旧 duplicate-confirm/dump-repair，现不存在。
+> - `ReplayStage` → `ClusterSlotsService` → ClusterSlotsService 已删除。
 
 静态类型 vs 运行期实现：
 
 - `RepairHandler` trait → 生产路径 `StandardRepairHandler`；`local-cluster` 可通过 `RepairHandlerType::Malicious` 换成 `MaliciousRepairHandler`。
 - `TowerStorage` / `VoteHistoryStorage` 在 `ReplayStageConfig` / `VotorConfig` 注入，TVU 不选择实现。
-- `BankForksController` 在 Alpenglow 下由 Votor 发命令，Replay 执行 `InsertBank` / `ClearBank` / `SetRoot`。
+- `BankForksController` 在 Alpenglow 下由 Votor 发命令，Replay 执行 `InsertBank` / `ClearBank` / `SetRoot`.
 
 ---
 
@@ -669,9 +654,11 @@ stateDiagram-v2
     Frozen --> Duplicate: 第二份冲突 shred 或 Gossip 证明
     Duplicate --> DumpRepair: 集群确认另一哈希
     DumpRepair --> Collecting: 清除错误版本后重新 repair
-    Frozen --> Rooted: Tower root 或 Votor SetRoot
-    HardDead --> DumpRepair: DeadDuplicateConfirmed 走祖先哈希
+    Frozen --> Rooted: Votor SetRoot
+    HardDead --> DumpRepair: 经 BlockIdRepairService 拉 Alternate 列并切换
 ```
+
+> ⚠️ **历史状态（Tower 时代，已删除）**：旧 mermaid 含 `Tower root`、`DeadDuplicateConfirmed`、`AncestorHashesReplayUpdate`、`AncestorHashesService`、`process_duplicate_slots`、`check_slot_agrees_with_cluster`、`DuplicateSlotsToRepair`、`dump_then_repair_correct_slots`、`wait_to_vote_slot`、`wait_for_vote_to_start_leader`、`load_tower`。这些均不再存在于代码中（Tower 随 PoH service 一起移除，commit ccd378c073）。
 
 ### 5.1 缺失 shred
 
@@ -687,20 +674,20 @@ Channel 满：Fetch/Retransmit 丢 batch。推断：短暂拥塞优于反压阻�
 
 ### 5.2 Duplicate slot
 
-检测点：
+> ⚠️ **历史实现（Tower 时代，已删除）**：`PossibleDuplicateShred`、`store_duplicate_slot`、`push_duplicate_shred`、`duplicate_slots_sender`、`DuplicateShredListener`、`process_duplicate_slots`、`check_slot_agrees_with_cluster`、`DuplicateSlotsToRepair`、`dump_then_repair_correct_slots`、`AncestorHashesService`、`AncestorHashesReplayUpdate`、`DeadDuplicateConfirmed` 均已随 Tower 移除。
 
-1. Window 入库：`PossibleDuplicateShred` → `store_duplicate_slot` + 可选 Gossip `push_duplicate_shred`。
-2. Gossip `DuplicateShredListener` 收到别人的证明，同样 `duplicate_slots_sender`。
-3. Replay freeze 后发现 Blockstore 已有 duplicate proof，补一次 `SlotStateUpdate::Duplicate`。
-
-Tower 处理：`process_duplicate_slots` → `check_slot_agrees_with_cluster`。若集群 duplicate-confirm 的哈希与本地不同 → `DuplicateSlotsToRepair` → dump → `RepairService` 再拉。PoH 仍建在重复叉上时跳过 dump（避免与 BankingStage 并发改状态）。
-
-Alpenglow：不把 duplicate 送进 Tower 状态机；Votor 用证书决定要哪一个 `block_id`，`BlockIdRepairService` 写入 Alternate 列，`process_switch_bank_events` 切换。
-
-集成测试：`test_duplicate_shreds_broadcast_leader`（投票直接 duplicate-confirm）、`test_duplicate_shreds_broadcast_leader_ancestor_hashes`（只有后代被确认，必须走祖先哈希）、`test_duplicate_with_pruned_ancestor`、`test_duplicate_shreds_switch_failure`。
+**当前实现（Votor + BlockIdRepairService）**：
+- Window 入库时内部 `run_recovery` 检测同一 slot 两份冲突 payload → 持久化 duplicate proof 到 Blockstore（无 Gossip 推送）。
+- Replay freeze 后发现 Blockstore 已有 duplicate proof → `SlotStateUpdate::Duplicate`（仅本地标记，不送 Tower/Votor）。
+- Votor 用证书决定采纳哪个 `block_id` → `BlockIdRepairService` 写入 Alternate 列表（`block_id_repair_service.rs:OutgoingMessage::FetchBlock`）。
+- `process_switch_bank_events` 处理 Votor 发来的 `SwitchBank` 事件，切换到正确 bank。
+- 集成测试：`test_duplicate_shreds_broadcast_leader`（投票直接 duplicate-confirm）、**历史** `test_duplicate_shreds_broadcast_leader_ancestor_hashes`（AncestorHashesService，已移除）、**历史** `test_duplicate_with_pruned_ancestor`（popular pruned fork → 祖先哈希，已移除）、**历史** `test_duplicate_shreds_switch_failure`（Tower switch threshold 死锁，已移除）。
 
 ### 5.3 Dead slot
 
+> ⚠️ **历史实现（Tower 时代，已删除）**：`SlotStateUpdate::Dead`、`AncestorHashesReplayUpdate::Dead` / `DeadDuplicateConfirmed`、`Tower` 投票缓冲释放、`ReplayVoteMessage` 释放缓冲票。
+
+**当前实现**：
 `mark_replay_dead_slot`（`dead_slots.rs`）根据错误分类：
 
 | 错误 | 结果 | 日志级别 |
@@ -712,7 +699,7 @@ Alpenglow：不把 duplicate 送进 Tower 状态机；Votor 用证书决定要�
 | `AbandonedBank(update_parent)` | `handle_abandoned_bank` 按 UpdateParent 重启 | — |
 | 仍可能被后续 UpdateParent 作废的前缀错误 | **soft-dead** 只写 `ProgressMap`，不写 Blockstore | — |
 
-hard-dead：`blockstore.set_dead_slot`、RPC `SlotUpdate`、`ReplayVoteMessage` 释放缓冲票、Tower 路径 `SlotStateUpdate::Dead`。随后可能 `AncestorHashesReplayUpdate::Dead` / `DeadDuplicateConfirmed`。
+hard-dead：`blockstore.set_dead_slot`、RPC `SlotUpdate`。随后可能触发 `BlockIdRepairService` 拉 Alternate 列表。
 
 soft-dead：`process_soft_dead_slots` 在 Alpenglow 循环里复查；`test_soft_dead_restarts`、`test_full_soft_dead_hardens`、`test_before_update_soft_dead`、`test_after_update_hard_dead` 锁定边界。
 
@@ -720,11 +707,12 @@ soft-dead：`process_soft_dead_slots` 在 Alpenglow 循环里复查；`test_soft
 
 ### 5.4 其它边界
 
-- **身份热替换：** Replay 启动时若 `my_pubkey != tower.node_pubkey`，Tower 路径重新 `load_tower`，失败则 `Finalizer` 置 exit 拆整进程。Alpenglow 只 `migration_status.set_pubkey`。
-- **`wait_to_vote_slot`：** 避免重启后对已投 slot 再投导致 slashing。
-- **`wait_for_vote_to_start_leader`：** 在自己的票被 root 之前不 `maybe_start_leader`。
-- **VAT 健康检查：** 每 30s 查下一 epoch 投票资格，失败只打日志，不停止 replay。
-- **Channel 断开：** Replay `select!` 收到 `Err` 退出；Window `RecvTimeout::Disconnected` / `Send` 退出；Repair 看 `exit` 标志。
+> ⚠️ **历史实现（Tower 时代，已删除）**：`wait_to_vote_slot`（避免重启后对已投 slot 再投导致 slashing）、`wait_for_vote_to_start_leader`（在自己的票被 root 之前不 `maybe_start_leader`）、`my_pubkey != tower.node_pubkey` → 重新 `load_tower` / `Finalizer` exit、VAT 健康检查（每 30s 查下一 epoch 投票资格）。
+
+**当前实现**：
+- **身份热替换**：Replay 启动时不再检查 Tower pubkey；`migration_status` 已随 Tower 移除（tvu.rs 不再调用 `bank_forks.read().unwrap().migration_status()`）。
+- **Votor 健康检查**：Votor 内部自带证书有效性校验，失败打日志不停止 replay。
+- **Channel 断开**：Replay `select!` 收到 `Err` 退出；Window `RecvTimeout::Disconnected` / `Send` 退出；Repair 看 `exit` 标志。
 
 ---
 
@@ -743,9 +731,9 @@ soft-dead：`process_soft_dead_slots` 在 Alpenglow 循环里复查；`test_soft
 | 校验回收 | `test_complete_replay_verification_recycles_async_verification`、`test_complete_bank_replay_sends_bank_complete` | 异步校验 freelist；BankComplete 必发 |
 | 迁移 | `test_cmr_mismatch_hard_dead`、`test_alpenglow_migration_transition_does_not_mark_bank_dead` | footer hash 错 → dead；迁移中断 ≠ dead |
 | UpdateParent / soft-dead | `test_update_parent_*`、`test_pre_update_soft_dead`、`test_after_update_hard_dead`、`test_soft_dead_restarts`、`test_full_soft_dead_hardens` | FLH 前缀可软死；无法恢复则硬化 |
-| Duplicate dump | `test_purge_unconfirmed_duplicate_slot`、`test_dump_then_repair_correct_slots`、`test_duplicate_rollback_then_vote_*` | dump 后重挂；lockout 阻止错误切换 |
+| Duplicate dump | `test_purge_unconfirmed_duplicate_slot`、**历史** `test_dump_then_repair_correct_slots`、`test_duplicate_rollback_then_vote_*` | dump 后重挂；lockout 阻止错误切换 |
 | 分叉选择 | `test_same_weight_select_lower_slot`、`test_child_bank_heavier` | 同权选低 slot |
-| Tower 加载 | `test_tower_load*`、`test_tower_sync_from_bank_failed_*` | 缺文件、switch/lockout 失败 |
+| **历史** Tower 加载 | **历史** `test_tower_load*`、`test_tower_sync_from_bank_failed_*` | 缺文件、switch/lockout 失败（Tower 已移除） |
 | 传播 | `test_should_retransmit`、`test_check_propagation_for_start_leader` | 未传播的 leader slot 再传；传播门槛与出块 |
 
 ### 6.2 `core/src/repair/**` 测试
@@ -772,9 +760,9 @@ soft-dead：`process_soft_dead_slots` 在 Alpenglow 循环里复查；`test_soft
 | 测试 | 意图 |
 |---|---|
 | `test_duplicate_shreds_broadcast_leader` | 领袖广播重复 shred；节点靠对该 slot 的投票 duplicate-confirm 后修正确版本 |
-| `test_duplicate_shreds_broadcast_leader_ancestor_hashes` | 只 confirm 后代，迫使走 `AncestorHashesService` |
-| `test_duplicate_with_pruned_ancestor` | 重复块建在已剪枝祖先上；popular pruned fork → 祖先哈希 → dump & repair → 继续出 root |
-| `test_duplicate_shreds_switch_failure` | duplicate-confirm 与 switch threshold 死锁后，靠重新发现 duplicate 恢复 fork choice |
+| **历史** `test_duplicate_shreds_broadcast_leader_ancestor_hashes` | 只 confirm 后代，迫使走 **历史** `AncestorHashesService`（已移除） |
+| **历史** `test_duplicate_with_pruned_ancestor` | 重复块建在已剪枝祖先上；popular pruned fork → **历史** 祖先哈希 → dump & repair → 继续出 root（已移除） |
+| **历史** `test_duplicate_shreds_switch_failure` | duplicate-confirm 与 **历史** switch threshold 死锁后，靠重新发现 duplicate 恢复 fork choice（Tower 已移除） |
 
 相关但名称不含 repair：`test_snapshots_blockstore_floor`（快照重启后只修 floor 以上）、`test_kill_partition_*`（分区修复与 switch）、`test_alpenglow_basic_equivocation`（Alpenglow 双头）。`integration_tests.rs:wait_for_duplicate_proof` 是等 Blockstore 出现 duplicate proof 的辅助函数。
 
@@ -792,9 +780,9 @@ soft-dead：`process_soft_dead_slots` 在 Alpenglow 循环里复查；`test_soft
 - [ ] 已验签 shred 先进入再传队列再入库（或并行但再传不依赖 RocksDB 完成）。
 - [ ] `SlotMeta` 缺口在 FEC 静默一段时间后才请求；空槽允许立即 `HighestShred`。
 - [ ] Repair **客户端**与 **服务端** 使用不同套接字；服务端有身份签名、时间窗、ping 挑战与出站带宽限制。
-- [ ] Duplicate 两份 payload 持久化；Tower 路径能 dump 错误版本并重拉；禁止 dump 本节点 leader slot。
+- [ ] Duplicate 两份 payload 持久化；**历史** Tower 路径能 dump 错误版本并重拉；禁止 dump 本节点 leader slot。现由 `BlockIdRepairService` 写 Alternate 列 + `process_switch_bank_events` 切换。
 - [ ] Replay 只在 bank complete 后 freeze；footer hash 不匹配则 dead。
-- [ ] Tower 投票经由独立 Voting 服务；Alpenglow 经由 `VotorEvent::Block` 且 root 回灌 Replay。
+- [ ] **历史** Tower 投票经由独立 Voting 服务；Alpenglow 经由 `VotorEvent::Block` 且 root 回灌 Replay。现 Votor 内部决定投票并经 `VotingService` 发网络，root 经 `BankForksController::SetRoot` 回灌。
 - [ ] Dead 写入账本；soft-dead 在 UpdateParent 仍可能挽救时不写账本。
 - [ ] 被 root 淘汰的 Bank 在持有 `BankForks` 锁之外 drop。
 - [ ] Fetch/Retransmit 有界队列满时丢包并计数，而不是阻塞收包。
@@ -813,7 +801,7 @@ soft-dead：`process_soft_dead_slots` 在 Alpenglow 循环里复查；`test_soft
 2. **纠删 + 再传：** FEC 恢复缺失 data shred 并转发给假邻居。
 3. **Repair 请求/响应：** 两个进程，B 缺片向 A 要，nonce 校验。
 4. **Duplicate/dead：** 注入冲突 shred 与坏 entry，断言 dump 与 dead。
-5. **Tower 投票：** freeze 后选出 fork 并持久化 tower。
+5. **历史** Tower 投票：**历史** freeze 后选出 fork 并持久化 tower（已移除）。
 6. **Alpenglow：** `VotorEvent::Block` + `FetchBlock` 拉 Alternate 列并 `SetRoot`。
 
 客观验收：
@@ -821,7 +809,7 @@ soft-dead：`process_soft_dead_slots` 在 Alpenglow 循环里复查；`test_soft
 - `test_tvu_exit` 能 join。
 - `test_process_shred` + `test_run_check_duplicate` 通过。
 - `test_generate_repairs` / `test_highest_repair_waits` 通过。
-- `test_dead_fork_entry_verification_failure` 与 `test_dump_then_repair_correct_slots` 通过。
+- `test_dead_fork_entry_verification_failure` 与 **历史** `test_dump_then_repair_correct_slots` 通过。
 - 有条件跑 `local-cluster` 的 `test_duplicate_shreds_broadcast_leader`。
 
 ---
@@ -835,12 +823,12 @@ soft-dead：`process_soft_dead_slots` 在 Alpenglow 循环里复查；`test_soft
 3. `core/src/shred_fetch_stage.rs` 全文（短）：两路 receiver + nonce。
 4. `turbine/src/sigverify_shreds.rs`：`spawn_shred_sigverify`、`run_shred_sigverify` 里 retransmit/repair 拆分。
 5. `turbine/src/retransmit_stage.rs`：`RetransmitStage::new`、`retransmit`（细节回 [18](18-Turbine广播.md)）。
-6. `core/src/window_service.rs`：`run_insert`、`check_duplicate_shred`、测试模块。
+6. `core/src/window_service.rs`：`run_insert`、**历史** `check_duplicate_shred`（现 `run_recovery`）、测试模块。
 7. `core/src/repair/serve_repair.rs`：`RepairProtocol`、`ShredRepairType`、`handle_repair`、`listen`。
 8. `core/src/repair/repair_service.rs`：`RepairEligibility`、`generate_repairs_for_slot`、`run`。
 9. 旧 `core/src/repair/ancestor_hashes_service.rs`（已移除）：历史上的 `AncestorHashesReplayUpdate` → 采样 → `ancestor_duplicate_slots_sender` 流程仅供考古。
 10. `core/src/repair/block_id_repair_service.rs`：`RepairEvent` 与 `OutgoingMessage` 优先级。
-11. `core/src/replay_stage.rs`：`ReplayStage::new` 主循环，先 Tower 分支再 Alpenglow 分支。
+11. `core/src/replay_stage.rs`：`ReplayStage::new` 主循环，**历史** 先 Tower 分支再 Alpenglow 分支（现仅 Alpenglow）。
 12. `core/src/replay_stage/dead_slots.rs` 与 `update_parent.rs`。
 13. `core/src/replay_stage/tests.rs` 按 §6.1 主题跳读，不要从头线性扫 7000 行。
 14. `local-cluster/tests/local_cluster.rs` 四个 duplicate 测试的注释（每个测试前有多段场景说明）。

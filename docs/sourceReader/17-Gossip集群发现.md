@@ -1,11 +1,12 @@
 # 17 Gossip 集群发现
 
 > 状态：已复核（HEAD 对齐）
-> 生成日期：2026-08-15（本稿重校 2026-12-09）
-> 基准提交：`a949e797668070e5493bca693c5f1e9fced8b161`（旧版基线 `edced10bf1f55b169ba72484804a39e5c3a891a1`）
+> 生成日期：2026-08-15（本稿重校 2026-12-17）
+> 基准提交：`cce236efca337cc2cc1590503a9ff66304c11878`（旧版基线 `edced10bf1f55b169ba72484804a39e5c3a891a1`）
+> 复核日期：2026-12-17（对照 `adrian @ cce236efca337cc2cc1590503a9ff66304c11878` 重核）
 > 源码范围：顶层 crate `gossip/src/**`（`cluster_info.rs`、`gossip_service.rs`、`crds*.rs`、`contact_info.rs`、`node.rs`、`crds_gossip_push.rs`、`crds_gossip_pull.rs`、`ping_pong.rs`、`protocol.rs`、`crds_data.rs`、`crds_value.rs`、`push_active_set.rs`、`received_cache.rs`、`sigverify_cache.rs`、`weighted_shuffle.rs`），以及 Validator / bootstrap / TVU / Turbine / Repair / Votor 的调用方
 > 生成方式：源码、测试静态分析；**未运行任何测试**
-> 上一版基准：`edced10bf1f55b169ba72484804a39e5c3a891a1`（gossip/ 顶层 crate 语义，含 Vote/EpochSlots/DuplicateShred CRDS 变体）
+> 上一版基准：`a949e797668070e5493bca693c5f1e9fced8b161`（gossip/ 顶层 crate 语义，含 Vote/EpochSlots/DuplicateShred CRDS 变体）
 
 ---
 
@@ -20,7 +21,7 @@
 | `CrdsValue::verify_with_cache` + `SigVerifyCache`（双 LRU：`VerifiedCrdsCache` + `VerifyingKeyCache`） | `gossip/src/sigverify_cache.rs` L10/L31/L59；`crds_value.rs` `verify_with_cache` L101 | 高速重复包验签：已验证哈希短路 + 缓存解压 Ed25519 公钥，避免每包重复 dalek 验签 |
 | `gossip_responder` 支持 **XDP** 直发 | `gossip_service.rs` `GossipResponderSocket` L350 / `GossipXdpSender` L398 | 低延迟高吞吐发包路径，替代 UDP 栈；生产由 `--xdp-transmit` 注入 `gossip_xdp_sender` |
 | `pull_request_budget` per-IP token bucket | `cluster_info.rs` `KeyedRateLimiter` L209 区 / `try_consume_pull_request_scan_budget` L1384 / 测试 L2334..2404 | 对等节点 pull 应答扫描的**分 IP 反熵预算**，防单个恶意对端耗尽 CPU |
-| `EpochSpecs` trait（`gossip/src/epoch_specs.rs` L6）注入质押表 | `gossip_service.rs` `listen`/`gossip` 传 `epoch_specs.clone_box()`；`core/src/validator.rs:1392` `crate::epoch_specs::EpochSpecs::from(bank_forks)` | 从 bank_forks 实时拉当前 epoch 质押，支撑 push active-set 的 stake 分桶与 trim 保质押 |
+| `EpochSpecs` trait（`gossip/src/epoch_specs.rs` L6）注入质押表 | `gossip_service.rs` `listen`/`gossip` 传 `epoch_specs.clone_box()`；`core/src/validator.rs:1390` `crate::epoch_specs::EpochSpecs::from(bank_forks)` | 从 bank_forks 实时拉当前 epoch 质押，支撑 push active-set 的 stake 分桶与 trim 保质押 |
 | `Votor` datagram 端点（`votor/src/peer_list_updater.rs` L130） | `query_contact_infos(..., \|node\| node.alpenglow())` | **投票路径与 Gossip 解耦**：voter 地址不再走 CRDS `Vote` 值，而是 Votor 每 500ms 直接从 `ContactInfo.alpenglow`（`SOCKET_TAG_ALPENGLOW=13`）构建 datagram peer_list |
 
 ### 0.2 已删除（基线有、HEAD 无；只能写进「已移除能力的历史与对照」章节，同行含否定词）
@@ -60,7 +61,7 @@ Gossip 是验证节点的**控制面**：在 UDP（或可选 XDP）上用 CRDS�
 
 依赖方向：
 
-- **调用方**：`core/src/validator.rs` 在加载账本后创建 `ClusterInfo` 并启动 `GossipService`（`validator.rs:1392` 造 `EpochSpecs`、`:1477` 起服务）；`validator/src/commands/run/execute.rs` 的 bootstrap 会临时起一份 Gossip 只为找 RPC peer 下载 snapshot。TVU、TPU、Turbine、Repair、Votor 都**读** `ClusterInfo` 里的端口，但**不**把区块 payload 塞进 Gossip。
+- **调用方**：`core/src/validator.rs` 在加载账本后创建 `ClusterInfo` 并启动 `GossipService`（`validator.rs:1390` 造 `EpochSpecs`、`:1474` 起服务）；`validator/src/commands/run/execute.rs` 的 bootstrap 会临时起一份 Gossip 只为找 RPC peer 下载 snapshot。TVU、TPU、Turbine、Repair、Votor 都**读** `ClusterInfo` 里的端口，但**不**把区块 payload 塞进 Gossip。
 - **被调用方**：`streamer` 收发包，`solana-bloom` 做 pull 过滤器（经 `crds_gossip_pull`），`solana-sigverify`（rayon 池）验签。
 
 ### 核心调用序列（逐步逻辑）
@@ -288,7 +289,7 @@ execute
 | 参数 | bootstrap 取值 | 正式 Validator 取值 |
 |---|---|---|
 | ContactInfo | 仅 gossip 端口 + shred version | `node.info` 全端口 |
-| `epoch_specs` | `None` | `Some(Box<dyn EpochSpecs>)`（`validator.rs:1392-1393`） |
+| `epoch_specs` | `None` | `Some(Box<dyn EpochSpecs>)`（`validator.rs:1390`） |
 | `restore_contact_info` 的 save interval | `0`（不周期保存） | `config.contact_save_interval`（默认 60s） |
 | `xdp_sender` | `None` | 可能有（`--xdp-transmit` 的 gossip 组件） |
 | `stats_reporter_sender` | `None` | `Some` |
@@ -306,10 +307,10 @@ bootstrap 结束后会 `shutdown_gossip_service`。若身份有质押，bootstra
 4. `set_entrypoints(cluster_entrypoints)`（L292）。
 5. `restore_contact_info(ledger_path, config.contact_save_interval)`（L397）。
 6. 可选 Geyser `set_contact_info_sender`（L312）。
-7. 造 `EpochSpecs`（`validator.rs:1392` `crate::epoch_specs::EpochSpecs::from(bank_forks)`），之后才启动 RPC 等服务；**GossipService 在 RPC 之后、wait_for_supermajority 之前**：
+7. 造 `EpochSpecs`（`validator.rs:1390` `crate::epoch_specs::EpochSpecs::from(bank_forks)`），之后才启动 RPC 等服务；**GossipService 在 RPC 之后、wait_for_supermajority 之前**：
 
 ```text
-GossipService::new(                              // validator.rs:1477
+GossipService::new(                              // validator.rs:1474
     &cluster_info,
     Some(epoch_specs),                           // Box<dyn EpochSpecs>
     node.sockets.gossip,
@@ -822,7 +823,7 @@ flowchart TB
 | 消费者 | 文件 | 关系 |
 |---|---|---|
 | Turbine | `turbine/src/cluster_nodes.rs` | `tvu_peers` 建树；shred 走 TVU 套接字，见 [18](18-Turbine广播.md) |
-| Repair / ServeRepair | `core/src/repair/serve_repair.rs`（`repair_peers` L1893、`lookup_contact_info` L1009） | `repair_peers()` / serve_repair UDP |
+| Repair / ServeRepair | `core/src/repair/serve_repair.rs` `ServeRepair::repair_peers`（L1876；L1886 按 repair-validators 条目逐个 `lookup_contact_info`，L1893 兜底走 `ClusterInfo::repair_peers` L850） | `repair_peers()` / serve_repair UDP |
 | 转发 | `core/src/forwarding_stage.rs:122` | `lookup_contact_info(..., tpu_forwards(QUIC))` |
 | Votor | `votor/src/peer_list_updater.rs:130` | `query_contact_infos(..., alpenglow())` 建 datagram peer_list |
 | 交易入口 | `tpu_peers` | TPU QUIC |
@@ -831,7 +832,7 @@ flowchart TB
 | wait_for_supermajority | `core/src/validator.rs` | 在线质押百分比 |
 | Geyser | `contact_info_notifier.rs` | 可选 ContactInfo 快照（含 alpenglow L87） |
 
-Gossip **不**调用 BankingStage、ReplayStage、PohService、VotingService。反向也成立：这些流水线只读 `ClusterInfo` 的端口或写 SnapshotHashes。
+Gossip **不**调用 BankingStage、ReplayStage 等数据面 / 共识流水线。反向也成立：这些模块只读 `ClusterInfo` 的端口或写 SnapshotHashes。（旧 `PohService`（`core/src/poh.rs`）与 `VotingService` 已从仓库移除——Tower/PoH service 删除见 [16](16-共识Votor与Alpenglow.md)；投票路径现由 `votor` crate 承担，见 §0.1/§18 Votor 行。）
 
 ---
 
@@ -840,8 +841,8 @@ Gossip **不**调用 BankingStage、ReplayStage、PohService、VotingService。�
 | 调用方文件与符号 | 关系 | 被调用方文件与符号 | 触发与输入 | 返回与后续处理 | 错误、状态与副作用 |
 |---|---|---|---|---|---|
 | `core/src/validator.rs:new_with_exit` | 构造 | `cluster_info.rs:ClusterInfo::new`（L209） | `node.info`、identity、`socket_addr_space` | 插入本机 ContactInfo | pubkey 与 keypair 不一致则 assert |
-| `core/src/validator.rs:1392` | 构造 | `core/src/epoch_specs.rs:EpochSpecs::from(bank_forks)` | bank_forks | `Box<dyn EpochSpecs>` | 按 root bank epoch 缓存质押表 |
-| `core/src/validator.rs:1477` | 构造 | `gossip_service.rs:GossipService::new`（L49） | sockets.gossip、xdp、epoch_specs、duplicate 开关 | 六线程 | 线程 spawn unwrap |
+| `core/src/validator.rs:1390` | 构造 | `core/src/epoch_specs.rs:EpochSpecs::from(bank_forks)` | bank_forks | `Box<dyn EpochSpecs>` | 按 root bank epoch 缓存质押表 |
+| `core/src/validator.rs:1474` | 构造 | `gossip_service.rs:GossipService::new`（L49） | sockets.gossip、xdp、epoch_specs、duplicate 开关 | 六线程 | 线程 spawn unwrap |
 | `gossip_service.rs:new` | 启动 | `streamer::receiver` | gossip UDP | PacketBatch | `exit` 停止 |
 | `gossip_service.rs:new` | 启动 | `cluster_info.rs:start_socket_consume_thread`（L1986） | PacketBatch | 验签后 Protocol | 验签失败丢包 |
 | `gossip_service.rs:new` | 启动 | `cluster_info.rs:listen`（L2018） | Protocol 队列 | 改 CRDS、回包 | DuplicateNodeInstance → exit(1) |
@@ -916,7 +917,7 @@ Gossip **不**调用 BankingStage、ReplayStage、PohService、VotingService。�
 
 1. `gossip/tests/gossip.rs` 的 `test_node` + `gossip_ring`（L118，先看收敛长什么样）。
 2. `gossip/src/gossip_service.rs:GossipService::new`（L49，线程清单）。
-3. `core/src/validator.rs` 里 `ClusterInfo::new` 到 `GossipService::new`（L1392/L1477）那一段，对照 [02](02-运行入口与生命周期.md)。
+3. `core/src/validator.rs` 里 `ClusterInfo::new` 到 `GossipService::new`（L1390/L1474）那一段，对照 [02](02-运行入口与生命周期.md)。
 4. `cluster_info.rs:new`（L209）→ `restore_contact_info`（L397）→ `gossip` 循环（L1190）→ `process_packets`（L1752）。
 5. `contact_info.rs`：端口 tag（L38..51）、`check_duplicate`（L524）、`hot_swap_pubkey`（L285）、`overrides`（L534）。
 6. `node.rs:new_with_external_ip`（L136）：哪些 fd 进 `Sockets`、哪些进广告。
@@ -977,7 +978,7 @@ Gossip **不**调用 BankingStage、ReplayStage、PohService、VotingService。�
 | 查询 API | `gossip/src/cluster_info.rs:rpc_peers` L797 / `all_peers` L811 / `contact_infos` L819 / `gossip_peers` L826 / `tvu_peers` L838 / `repair_peers` L850 / `tpu_peers` L882 / `query_contact_infos` L499 / `lookup_contact_info` L484 |
 | Votor 消费 | `votor/src/peer_list_updater.rs:PeerListUpdater`（`query_contact_infos(alpenglow)` L130） |
 | 转发消费 | `core/src/forwarding_stage.rs:122` |
-| Repair 消费 | `core/src/repair/serve_repair.rs:1009` / `1893` |
+| Repair 消费 | `core/src/repair/serve_repair.rs:1886` / `1893` |
 | TVU 接线 | `core/src/tvu.rs:213`（`EvictingSender<VerifiedVotorSlotsMessage>`） |
 | 历史对照 | `gossip/src/crds_data.rs` L35..34（Deprecated 变体）；§17 本文 |
 

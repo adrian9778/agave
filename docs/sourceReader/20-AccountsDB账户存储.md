@@ -2,9 +2,9 @@
 
 > 状态：已复核（HEAD 对齐）
 > 生成日期：2026-08-15
-> 基准提交：`a949e797668070e5493bca693c5f1e9fced8b161`（当前 HEAD）
-> 复核日期：2026-12-09（对照 `adrian @ a949e797668070e5493bca693c5f1e9fced8b161` 重核）
-> 上一版基准：`edced10bf1f55b169ba72484804a39e5c3a891a1`（区间 1492 提交）
+> 基准提交：`cce236efca337cc2cc1590503a9ff66304c11878`（当前 HEAD）
+> 复核日期：2026-12-17（对照 `adrian @ cce236efca337cc2cc1590503a9ff66304c11878` 重核）
+> 上一版基准：`a949e797668070e5493bca693c5f1e9fced8b161`（区间 103 提交）
 > 工作区：clean
 > 源码范围：`accounts-db/src/**`（尤其 `accounts_db.rs`、`accounts.rs`、`accounts_index.rs`、`append_vec.rs`、`accounts_cache.rs`、`accounts_file.rs`、`ancestors.rs`、`accounts_hash.rs`、`partitioned_rewards.rs`）、`bucket_map/`、以及 Bank/snapshot 的直接调用边界（`runtime/src/bank.rs`、`runtime/src/serde_snapshot.rs`、`runtime/src/accounts_background_service.rs`）
 > 生成方式：源码、测试、配置与部署资产静态分析
@@ -161,7 +161,7 @@ crate `solana-accounts-db`，`accounts-db/src/lib.rs`。整个 crate 被 `#![cfg
 | `accounts_scan.rs` | `ScanGuard`、`ScanTracker`、`ScanError` |
 | `storable_accounts.rs` | 把「要写入的账户列表」抽象成 trait，避免拷贝 |
 | `partitioned_rewards.rs` | 每 block 最多写多少 stake 奖励账户的配置 |
-| `account_locks.rs` | 交易级读写锁，防止并行 Banking 改同一账户 |
+| `scheduling-utils/thread_aware_account_locks.rs` (原 `account_locks.rs`，已迁移) | 交易级读写锁，防止并行 Banking 改同一账户 |
 | `obsolete_accounts.rs` | 文件内已对索引不可见、但快照仍可能需要的账户 |
 | `ancient_append_vecs.rs` | 把超过约一个 epoch 的旧 storage 打包合并 |
 | `accounts_update_notifier_interface.rs` | Geyser 通知 trait |

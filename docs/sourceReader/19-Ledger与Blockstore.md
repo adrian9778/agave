@@ -1,8 +1,9 @@
 # 19 Ledger 与 Blockstore
 
 > 状态：已复核（HEAD 对齐）
-> 基准提交：`a949e797668070e5493bca693c5f1e9fced8b161`
-> 上一版基准：`edced10bf1f55b169ba72484804a39e5c3a891a1`
+> 基准提交：`cce236efca337cc2cc1590503a9ff66304c11878`
+> 复核日期：2026-12-17（对照 `adrian @ cce236efca337cc2cc1590503a9ff66304c11878` 重核）
+> 上一版基准：`a949e797668070e5493bca693c5f1e9fced8b161`
 > 工作区：clean
 > 源码范围：`ledger/src/**`，重点 `ledger/src/blockstore.rs`、`ledger/src/blockstore_db.rs`、`ledger/src/blockstore_meta.rs`、`ledger/src/blockstore_options.rs`、`ledger/src/blockstore_processor.rs`、`ledger/src/blockstore/column.rs`、`ledger/src/blockstore/blockstore_purge.rs`、`ledger/src/blockstore/cleanup_service.rs`、`ledger/src/shred/**`、`ledger/src/shredder.rs`、`ledger/src/leader_schedule_cache.rs`、`ledger/src/bank_forks_utils.rs`、`ledger/src/entry_notifier_service.rs`
 > 生成方式：静态分析，未运行测试
@@ -34,7 +35,7 @@ crate 入口 `ledger/src/lib.rs` 用 `#![cfg(feature = "agave-unstable-api")]` �
 
 **A. 运行期 ingest（TVU / 本机 leader）**
 
-1. `core/src/window_service.rs` 把已验签 shred 交给 `Blockstore::insert_shreds_at_location_handle_duplicate`（外端）；本机出块走 `insert_cow_shreds`，**不做** erasure recovery。
+1. `core/src/window_service.rs` 把已验签 shred 交给 `Blockstore::insert_shreds_at_location_handle_duplicate`（外端）；本机出块走 `insert_shreds_for_bank`，**不做** erasure recovery（无 `ShredRecoveryContext`）。
 2. `do_insert_shreds` 持 `insert_shreds_lock`，按 data/code 分别写入 CF，更新 `SlotMeta` / `Index` / `ErasureMeta` / `MerkleRootMeta`。
 3. slot 变满时 `send_signals` 发出 completed slot；`consumed` 前进时发出 replay wake-up。
 4. `ReplayStage` 被 `ledger_signal_receiver` 唤醒后，用 `confirm_slot` 从 Blockstore 取 `BlockComponent`，把 entry 调度进 `Bank`。
@@ -44,11 +45,11 @@ crate 入口 `ledger/src/lib.rs` 用 `#![cfg(feature = "agave-unstable-api")]` �
 1. `core/src/validator.rs` 打开 Blockstore，并行 `try_load_bank_forks_from_snapshot`（见 [24](24-快照与启动引导.md)）。
 2. `process_blockstore_from_root` 从当前 root `Bank` 出发，沿 `SlotMeta.next_slots` 只重放 **full** slot。
 3. 每个 slot：`confirm_slot` → `process_entries` → `Bank::schedule_transaction_executions` → `freeze_and_verify_bank_hash`。
-4. 发现 cluster supermajority root 后 `BankForks::set_root`，并把新 root 写回 `cf::Root`。
+4. 发现 cluster supermajority root（Votor 产生的 root，不再用 `supermajority_root_from_vote_accounts`）后 `BankForks::set_root`，并把新 root 写回 `cf::Root`。
 
 ### 易错点与边界条件
 
-- **`AccessType::ReadOnly` 是打开瞬间的静态快照**，看不到 Primary 之后的写入；测试 `test_process_blockstore_with_custom_options` 因此在只读路径里重新 `open`。
+- **`AccessType::ReadOnly` 是打开瞬间的静态快照**，看不到 Primary 之后的写入；测试 `test_process_blockstore_with_custom_options` 因此在只读路径里重新 `open`（验证器启动会再次以 Primary 打开）。
 - **`is_trusted=true` 会跳过重复/完整性检查**。本机 leader 插入用它；网络 shred 必须 `false`。
 - **completed slot 信号只对 `BlockLocation::Original` 发出**；alternate 列（Alpenglow block-id repair）不唤醒 replay。
 - **`completed_slots_senders` 有界 `100_000`，满了只打 `blockstore_error` datapoint，不阻塞插入**。`new_shreds_signals` 容量为 1（`MAX_REPLAY_WAKE_UP_SIGNALS`），满了 `try_send` 丢弃。
@@ -56,6 +57,16 @@ crate 入口 `ledger/src/lib.rs` 用 `#![cfg(feature = "agave-unstable-api")]` �
 - **slot 0 没有 BlockMarker**；`confirm_slot` 对 genesis 跳过 `BlockComponentProcessor` 校验。
 - **`process_entries` 要求 Bank 已安装 unified scheduler**；slot 0 是 tick-only，测试里必须先 `install_scheduler_pool`。
 - **Shredder 的 parent 偏移是 `u16`**：`slot - parent_slot > u16::MAX` 直接 `InvalidParentSlot`。
+- **SIMD-0504**：data shred 先入 `deferral` 模块延迟队列，待 FEC 组通过 `Enforce` 模式验证（chained merkle root + 奇偶校验）后再写入。`FecValidationMode::{Skip, Observe, Enforce}` 决定是否强制阻塞 replay。
+- **Recovery worker** 独立线程 `solWinRecover`（`WindowService::start_window_recovery_thread`）处理 `ShredRecoveryTask`，产出 `RecoveredShredBatch` 经 `recovered_sender` 回主插入路径；重试结果若过期（`is_obsolete()`）则丢弃。
+- **FEC 动作计算重构**：`blockstore.rs::fec_set_actions` 替代 `ErasureMeta::should_recover_shreds`；`can_rebuild`/`just_crossed_recovery_threshold`/`recover_missing_data_shreds`/`run_fec_checks` 四元组。
+- **ParentInfo 替代 UpdateParent 解析**：`blockstore.rs::ParentInfo`、`maybe_parse_update_parent`、`parse_parent_info`、`check_parent_info`；`has_update_parent()` 与 `replay_fec_set_index` 搬进 `ParentInfo` 与 `SlotMetaV3`。
+- **SlotMetaV3 字段扩展**：`blockstore_meta.rs::SlotMetaV3` 新增 `parent_block_id: BlockId`、`replay_fec_set_index: u32`（V2 兼容靠 `DefaultOnEmptyRead`）。
+- **DoubleMerkleMeta 计算与 CF**：`blockstore.rs::compute_double_merkle_meta_for_newly_completed_slots`、`column.rs::DoubleMerkleMeta` 新 CF，键 `slot(8) || location`；叶子 = `hashv(parent_slot || parent_block_id || fec_set_count)`。
+- **broadcast_stage 迁移**：`turbine/src/broadcast_stage.rs` 从 `core/` 移至 `turbine/` crate；`insert_shreds_for_bank` 调用点：votor/event_handler、rpc/pubsub、replay_stage/tests。
+- **SIMD-0340 chained merkle 一致性** 融入 FEC 验证路径（`run_fec_checks` 分支）；旧独立函数 `check_chained_merkle_root_consistency` 已移除。
+- **MigrationStatus / vote_only / check_chained_block_id / AlpenglowMigrationTransition 清除**：7f5f80786a 等提交；启动重放不再有 migration 分支；root 由 Votor 直接持久化。
+- **新增测试族**：`blockstore/tests.rs`：`test_async_recovery`、`test_fec_set_check_*`、`test_fec_set_actions` 等，覆盖 async recovery、adversarial parity、threshold gating、validation modes.
 
 ---
 
@@ -238,6 +249,24 @@ pub enum AccessType {
 - `ledger/src/thread_pool.rs` 已物理删除（c39ec54ee0 #16416），已由通用工组线程池 `agave_worker_pool::WorkerPool` 全面替代（在 `ledger/src/shred/filter.rs:558 pub type RetransmitSender = Arc<agave_worker_pool::WorkerPool<ShredBatch>>`）。
 
 ---
+### 3.5 新增核心能力（本区间）
+
+本基准区间（a949e79766..cce236efca，103 提交）新增的关键能力清单，供后续文档同步对照：
+
+| 能力 | 关键文件/符号 | 说明 |
+|---|---|---|
+| **Shred 延迟插入** | `ledger/src/blockstore.rs::mod deferral`、 `ShredInsertionState`、`DeferredDataShreds`、 `ShredRecoveryWork` | Data shred 先入延迟队列，等 FEC 组通过 SIMD-0504 验证后再落盘；`FecValidationMode` 三档（Skip/Observe/Enforce）控制阻塞力度 |
+| **Recovery worker 线程化** | `core/src/window_service.rs::start_window_recovery_thread`、`ShredRecoveryTask`、`RecoveredShredBatch`、`RECOVERY_PUBLICATION_BATCH_SIZE` | 独立线程 `solWinRecover` 消费 `ShredRecoveryTask`，产出重建 shred 回主插入路径；结果过期即丢弃（`is_obsolete()`） |
+| **FEC 动作计算重构** | `blockstore.rs::fec_set_actions` | 替代 `ErasureMeta::should_recover_shreds`；`can_rebuild`/`just_crossed_recovery_threshold`/`recover_missing_data_shreds`/`run_fec_checks` 四元组 |
+| **ParentInfo 替代 UpdateParent 解析** | `blockstore.rs::ParentInfo`、`maybe_parse_update_parent`、`parse_parent_info`、`check_parent_info` | `has_update_parent()` 与 `replay_fec_set_index` 搬进 `ParentInfo` 与 `SlotMetaV3` |
+| **SlotMetaV3 字段扩展** | `blockstore_meta.rs::SlotMetaV3` | 新增 `parent_block_id: BlockId`、`replay_fec_set_index: u32`（V2 兼容靠 `DefaultOnEmptyRead`） |
+| **DoubleMerkleMeta 计算与 CF** | `blockstore.rs::compute_double_merkle_meta_for_newly_completed_slots`、`column.rs::DoubleMerkleMeta` | 新 CF，键 `slot(8) || location`；叶子 = `hashv(parent_slot || parent_block_id || fec_set_count)` |
+| **broadcast_stage 迁移** | `turbine/src/broadcast_stage.rs` | 从 `core/` 移至 `turbine/` crate；`insert_shreds_for_bank` 调用点：votor/event_handler、rpc/pubsub、replay_stage/tests |
+| **SIMD-0340 chained merkle 一致性** | 融入 FEC 验证路径（`run_fec_checks` 分支） | 旧独立函数 `check_chained_merkle_root_consistency` 已移除 |
+| **MigrationStatus / vote_only / check_chained_block_id / AlpenglowMigrationTransition 清除** | 7f5f80786a 等提交 | 启动重放不再有 migration 分支；root 由 Votor 直接持久化 |
+| **新增测试族** | `blockstore/tests.rs`：`test_async_recovery`、`test_fec_set_check_*`、`test_fec_set_actions` 等 | 覆盖 async recovery、adversarial parity、threshold gating、validation modes |
+
+---
 
 ## 4. RocksDB column family
 
@@ -295,10 +324,10 @@ CF 名称全部来自 `ledger/src/blockstore/column.rs` 的 `ColumnName::NAME`�
 ### 4.5 键编码要点
 
 - Slot 列：8 字节 big-endian，便于 `delete_range_cf`。
-- shred：`slot(8) || index(8)`。
-- alt shred：`slot(8) || block_id(32) || index(8)`。
-- `double_merkle_meta`：`slot(8) || location.as_bytes()`；Original 的 hash 是 `Hash::default()`。
-- `SlotMeta` 的 `Option<u64>` 在磁盘上用 `u64::MAX` 表示 `None`（`wincode_compat::OptionCompat`），以兼容旧布尔/`u64` 布局。
+- shred：`slot(8) || index(8)`.
+- alt shred：`slot(8) || block_id(32) || index(8)`.
+- `double_merkle_meta`：`slot(8) || location.as_bytes()`；`location` 为 `BlockLocation`（Original/Alternate），Original 的 hash 为 `Hash::default()`.
+- `SlotMeta` 的 `Option<u64>` 在磁盘上用 `u64::MAX` 表示 `None`（`wincode_compat::OptionCompat`），兼容旧布尔/`u64` 布局；V3 新字段缺省靠 `DefaultOnEmptyRead`.
 - `SlotMeta` 当前类型别名是 `SlotMetaV3`；V3 增加 `parent_block_id` 与 `replay_fec_set_index`，旧 V2 字节用 `DefaultOnEmptyRead` 缺省。column 测试 `test_slot_meta_column_deserialize_from_v2_bytes` 锁住这条兼容性。
 
 未知 CF：Primary 打开时 `DB::list_cf`，不在 24 个已知名里的仍会以「1MB write buffer + 禁用 compaction」打开，避免新版本加列后旧二进制打不开库。
@@ -313,11 +342,11 @@ CF 名称全部来自 `ledger/src/blockstore/column.rs` 的 `ColumnName::NAME`�
 SlotMeta {
     slot, consumed, received, first_shred_timestamp,
     last_index: Option<u64>,          // 见到 LAST_SHRED_IN_SLOT 才有
-    parent_slot: Option<Slot>,        // None ⇒ orphan
+    parent_slot: Option<Slot>,        // None ⇒ orphan（Original 仅 data shred 0 有）
     next_slots: SmallVec<[Slot; 2]>,  // 孩子
     connected_flags: ConnectedFlags,  // CONNECTED | PARENT_CONNECTED
     completed_data_indexes: BitVec,   // 哪些 index 带 DATA_COMPLETE
-    parent_block_id: Hash,            // V3：header / UpdateParent
+    parent_block_id: BlockId,         // V3：block header / UpdateParent 的 `BlockId`（slot+block_hash）
     replay_fec_set_index: u32,        // V3：非 0 表示从 UpdateParent 处起播
 }
 ```
@@ -327,7 +356,7 @@ SlotMeta {
 连通性（注释写在 `ConnectedFlags` 上，必须保持）：
 
 1. root 自己是 connected（genesis 的 parent 被视为 connected，以启动归纳；snapshot 槽在启动时 `set_and_chain_connected_on_root_and_next_slots`）。
-2. 一个 slot 变成 connected，当且仅当 **parent 已 connected 且自己 full**。
+2. 一个 slot 变成 connected，当且仅当 **parent 已 connected 且自己 full**（Alternate 不参与 chaining）。
 
 ```mermaid
 stateDiagram-v2
@@ -449,7 +478,7 @@ sequenceDiagram
 | 调用方 | 入口 | recovery | location | 典型用途 |
 |---|---|---|---|---|
 | `core/src/window_service.rs` | `insert_shreds_at_location_handle_duplicate` | 有，`ShredRecoveryContext` | Original 或 Alternate | TVU 收到的 shred（见 [14](14-TVU重放修复与窗口.md)） |
-| BroadcastStage / 本机 | `insert_cow_shreds` / `insert_shreds` | **无**（`None`） | Original | 自己产的 shred，不恢复、不重传 |
+| BroadcastStage / 本机 | `insert_shreds_for_bank` / `insert_shreds` | **无**（`None`） | Original | 自己产的 shred，不恢复、不重传 |
 | 单测 | `insert_shreds(shreds, is_trusted)` | 无 | Original | `ledger/src/blockstore/tests.rs` |
 
 `is_trusted=true` 跳过 duplicate / `should_insert_*` / merkle 一致性。`test_trusted_insert_shreds` 覆盖这条捷径。
@@ -458,8 +487,8 @@ sequenceDiagram
 
 1. **加锁** `insert_shreds_lock`。整个 read-modify-write 必须串行。
 2. `attempt_shred_insertion`：按 `ShredType` 分发。
-   - Data → `check_insert_data_shred`
-   - Code → `check_insert_coding_shred`（仅 Original）
+   - Data → `check_insert_data_shred` → 先入 `deferral::DeferredDataShreds`，等 `FecValidationMode::Enforce` 通过再落盘
+   - Code → `check_insert_coding_shred`（仅 Original），直写
 3. 失败且不是 `Exists`：`mark_slot_dead_if_not_full`（slot 已 full 则不标死）。
 4. 若有 `ShredRecoveryContext`：`handle_shred_recovery` → `try_shred_recovery`。规则（源码注释）：
    - 只对刚有新 shred 的 erasure set 尝试；
@@ -467,7 +496,7 @@ sequenceDiagram
    - **只在 Original 列恢复**；
    - 恢复出的 data shred 验签后再走同一套 insert，并经 context 重传。
 5. `handle_chaining`：把新 slot 链到 parent，维护 `cf::Orphans`，若 newly completed 且 parent connected 则 `set_connected` 并向下传播 `PARENT_CONNECTED`。Alternate 不 chaining。
-6. `check_chained_merkle_root_consistency`：SIMD-0340，前后 FEC 的 chained merkle 必须对上，否则 `PossibleDuplicateShred::FixedFECChainedMerkleRootConflict`。
+6. **SIMD-0340 chained merkle 一致性** 融入 `fec_set_actions.run_fec_checks` 分支：仅当 FEC 组首次达到 32 片阈值（`just_crossed_recovery_threshold`）时触发 `run_fec_checks`，内部校验 `chained_merkle_root` 连续性与奇偶正确性；失败记 `FixedFECChainedMerkleRootConflict` 并标死。
 7. `compute_double_merkle_meta_for_newly_completed_slots`：叶子 = 各 FEC merkle root + `hashv(parent_slot || parent_block_id || fec_set_count)`，原子写入 `double_merkle_meta`。
 8. `commit_updates_to_write_batch`：把 dirty 的 SlotMeta / ErasureMeta / MerkleRootMeta / Index 放进 `WriteBatch`，同时算出 `SignalUpdates`。
 9. `write_batch` 一次提交。
@@ -524,16 +553,18 @@ sequenceDiagram
 |---|---|---|---|---|---|
 | `core/src/window_service.rs` insert 线程 | 调用 | `Blockstore::insert_shreds_at_location_handle_duplicate` | 已验签 `(Cow<Shred>, is_repaired, BlockLocation)` | `Vec<CompletedDataSetInfo>` | 重复 shred 交给 `handle_duplicate`；completed data set 发给 `CompletedDataSetsService` |
 | `insert_shreds_at_location_handle_duplicate` | 调用 | `do_insert_shreds(..., Some(recovery_ctx))` | 同上 | `InsertResults` | 遍历 `duplicate_shreds` 回调 |
-| `insert_cow_shreds` | 调用 | `do_insert_shreds(..., None)` | 本机 shred，`is_repaired=false`，Original | 只要 completed data sets | 跳过 recovery |
+| `insert_shreds_for_bank` | 调用 | `do_insert_shreds(..., None)` | 本机 shred，`is_repaired=false`，Original | 只要 completed data sets | 跳过 recovery（leader 路径） |
 | `do_insert_shreds` | 加锁调用 | `do_insert_shreds_locked` | 持 `insert_shreds_lock` | 同上 | 累加 `BlockstoreInsertionMetrics` |
 | `attempt_shred_insertion` | 调用 | `check_insert_data_shred` / `check_insert_coding_shred` | 逐片 | `Result<(), Insert*Error>` | `Exists` 只计数；其它错误可能 `mark_slot_dead_if_not_full` |
-| `check_insert_data_shred` | 调用 | `insert_data_shred` | 通过校验的 data shred | completed ranges | 写 batch；更新 working set |
+| `check_insert_data_shred` | 调用 | `insert_data_shred`（经 `deferral` 入队/释放） | 通过校验的 data shred | completed ranges | 写 batch；更新 working set |
 | `insert_data_shred` | 调用 | `update_slot_meta` → `update_completed_data_indexes` | flags + index + consumed | `CompletedDataSetInfo` 迭代器 | `Index` 置位；`slots_stats.record_shred` |
 | `ErasureMeta::should_recover_shreds` | 被调用 | `try_shred_recovery` | 该 FEC 的 `Index` | `bool` | data 已齐则 false；否则 `num_data <= data+coding` 才恢复 |
 | `handle_chaining_for_slot` | 调用 | `chain_new_slot_to_prev_slot` | 新 slot 或原 orphan 现有 parent | parent.`next_slots` 追加孩子 | 写/删 `cf::Orphans`；可能 `set_connected` |
 | `commit_slot_meta_working_set` | 写入 | `put_meta_in_batch` | dirty SlotMeta | `SignalUpdates` | 仅 Original 收集 newly completed |
 
 `PossibleDuplicateShred` 五种：`Exists`、`LastIndexConflict`、`ErasureConflict`、`MerkleRootConflict`、`FixedFECChainedMerkleRootConflict(Slot)`。WindowService 把它们送去 duplicate 处理 / 可能触发 repair（[14](14-TVU重放修复与窗口.md)）。
+
+> **SIMD-0504 关键改动**：`check_insert_data_shred` 不再直接写 data shred CF；data shred 先进 `ShredInsertionState.deferred_shreds`（`BTreeMap<Slot, DeferredDataShreds>`），等对应 FEC 组的 `FecValidationMode` 升为 `Enforce` 且 `fec_set_actions.run_fec_checks` 通过后，再由 `commit_updates_to_write_batch` 统一落盘。`FecValidationMode` 单调增强（Skip→Observe→Enforce），同一 FEC 组内以最强为准。Recovery worker 产出的 `RecoveredShredBatch` 同样走此流程。
 
 ---
 
@@ -545,7 +576,7 @@ sequenceDiagram
 |---|---|---|---|---|
 | `new_shreds_signals` | `Sender<bool>` | **1**（`MAX_REPLAY_WAKE_UP_SIGNALS`） | `slot_has_updates`（parent connected 且 consumed 前进） | `ReplayStage` 的 `ledger_signal_receiver` |
 | `completed_slots_senders` | `Sender<Vec<Slot>>` | 100_000 | Original 且 `is_newly_completed_slot` | TVU → `BlockIdRepairService` |
-| `update_parent_signals` | `Sender<UpdateParentSignal>` | 4_096 | Original 上 SlotMeta 从「只有 block header」变成「有 UpdateParent」 | ReplayStage：只当 wakeup，**必须再读 SlotMeta** |
+| `update_parent_signals` | `Sender<UpdateParentSignal>` | 4_096 | Original 上 SlotMeta 从「只有 block header」变成「有 UpdateParent」 | ReplayStage：只当 wakeup，**必须再读 SlotMeta**（当前仍在用） |
 
 `send_signals` 全部 `try_send`：
 
@@ -659,14 +690,15 @@ pub enum PurgeType {
 ### 10.2 `load_frozen_forks` 主循环
 
 ```text
-process_next_slots(root_bank, start_slot_meta)
+process_next_slots(root_bank, start_slot_meta, opts, leader_schedule_cache, ...)
     对每个 next_slot:
         halt_at_slot 则跳过
         dead 且 !allow_dead_slots 则跳过
         必须 is_full()          ← 半截槽留给 ReplayStage
-        Alpenglow 下核对 parent_block_id
-        Bank::new_from_parent_with_options(leader, vote_only_bank?)
-        set_alpenglow_ticks     ← Alpenglow bank 的 tick_height = max-1
+        若 Alpenglow：核对 `parent_block_id` 与 `replay_fec_set_index`（从 SlotMetaV3 读取）
+        Bank::new_from_parent_with_options(leader, runtime_config)
+        Bank::install_scheduler_pool（若未装）
+        `Alpenglow` 特性下 tick_height = max_tick - 1（`set_alpenglow_ticks`）
 pending 按 slot 降序，pop 最大的先处理
 
 while pending:
@@ -675,7 +707,6 @@ while pending:
     process_single_slot(...)
     失败:
         从 BankForks 移除
-        AlpenglowMigrationTransition → enable_alpenglow_during_startup，重建 pending
         abort_on_invalid_block → 返回 Err
         否则 continue（标死已在 process_single_slot 里做）
     成功 freeze 后，若该 slot 是 blockstore root 或发现更高 supermajority root
@@ -683,13 +714,16 @@ while pending:
     process_next_slots(这个 bank)
 ```
 
+> **已移除**：`check_chained_block_id`、`supermajority_root_from_vote_accounts`、`AlpenglowMigrationTransition`、`vote_only` bank 模式、`cleanup_and_populate_pending_from_alpenglow_genesis`（genesis restart 路径）。
+> **替代**：`ParentInfo::check_parent_info`（读 `SlotMetaV3.parent_block_id` + `replay_fec_set_index`），root 由 Votor 直接持久化（`BankForks::set_root` 写回 `cf::Root`），启动重放不再有 migration 分支。
+
 `supermajority_root_from_vote_accounts`：看 vote 账户里的 root 是否已达 `VOTE_THRESHOLD_SIZE`。测试 `test_supermajority_root_from_vote_accounts`、`test_process_blockstore_with_supermajority_root_*`（含 ReadOnly：只读时不写 blockstore root）。
 
 ### 10.3 `process_single_slot` → `confirm_slot` → `process_entries`
 
 | 步骤 | 符号 | 做什么 |
 |---|---|---|
-| 链上校验 | `check_chained_block_id` | Alpenglow 下孩子 shred 0 的 chained merkle 必须等于 parent block id；`Unavailable` 视为无 shred 可播；`Mismatch` 标死 |
+| 链上校验 | `ParentInfo::check_parent_info` | Alpenglow 下孩子 shred 0 解析出的 `parent_block_id` 必须等于 parent slot 的 `BlockId`（`SlotMetaV3.parent_block_id`） |
 | 装载 | `Blockstore::get_slot_components_with_shred_info(slot, progress.num_shreds, allow_dead)` | 从 `consumed` 已完成的 ranges 反序列化 `Vec<BlockComponent>` |
 | 组件循环 | `confirm_slot` | `EntryBatch` → `confirm_slot_entries`；`BlockMarker` → `Bank::block_component_processor.on_marker` |
 | tick 校验 | `verify_ticks` | 太多/太少 tick、未以 tick 结尾、`slot_full` 标志、Alpenglow 要求 `num_hashes == 1` |
@@ -800,8 +834,92 @@ Validator 加载顺序（`core/src/validator.rs`，与 [02](02-运行入口与�
 `halt_at_slot` 在打开后被设为 `blockstore.highest_slot()`，避免启动时重放「账本里最高槽之后还不存在的东西」——实际效果是启动重放上限为当前最高已有槽。
 
 ---
+## 13. 新增能力补写清单（本区间新增，旧文档缺失）
 
-## 13. EntryNotifier
+### 13.1 Shred 延迟插入
+
+| 项目 | 详情 |
+|---|---|
+| 模块 | `ledger/src/blockstore.rs::mod deferral`（L271 起） |
+| 核心类型 | `ShredInsertionState` { `deferred_shreds: BTreeMap<Slot, DeferredDataShreds>`, `recovery_work: ShredRecoveryWork` (BTreeMap<ErasureSetId, Arc<FecValidationMode>>), `pending_dead_slots: BTreeSet<Slot>` } |
+| 流程 | Data shred 进 `deferred_shreds`，等 `FecValidationMode::Enforce` + `fec_set_actions.run_fec_checks` 通过才落盘；Coding shred 直写 |
+| 验证模式 | `FecValidationMode::{Skip, Observe, Enforce}`（单调增强，同一 FEC 组取最强） |
+| 触发 | `fec_set_actions.run_fec_checks` 仅在 FEC 组首次跨过 32 片阈值（`just_crossed_recovery_threshold`）为真 |
+
+### 13.2 Recovery Worker 线程化
+
+| 项目 | 详情 |
+|---|---|
+| 线程名 | `solWinRecover` |
+| 启动 | `WindowService::start_window_recovery_thread`（L611）接收 `recovery_receiver: Receiver<Vec<ShredRecoveryTask>>`、`recovered_sender: Sender<RecoveredShredBatch>` |
+| 上下文 | `ShredRecoveryContext::new(root_bank, shred_version)` + 每轮 `maybe_update(root_bank)` |
+| 产出 | `RecoveredShredBatch` { `data_shreds`, `retransmit_shreds`, `merkle_root_meta`, `fec_set_check`, `validation_mode`, `recovery_work` } |
+| 过期判定 | `ShredRecoveryTask::is_obsolete()`：`Arc::strong_count(&recovery_work) == 1`（仅 worker 持有） |
+| 重传 | `recovered_sender` 回主插入路径，走 `insert_shreds_with_recovered`（同 SIMD-0504 deferral） |
+
+### 13.3 FEC 动作四元组
+
+| 字段 | 含义 |
+|---|---|
+| `can_rebuild` | `num_data + num_coding >= DATA_SHREDS_PER_FEC_BLOCK` (32) |
+| `just_crossed_recovery_threshold` | 首次达到阈值的批次，`can_rebuild && (num_shreds - num_inserted) < 32` |
+| `recover_missing_data_shreds` | 能重建且仍缺 data：`can_rebuild && num_data < 32` |
+| `run_fec_checks` | 仅 `just_crossed_recovery_threshold` 为真时触发 SIMD-0340 chained merkle + parity 校验 |
+
+### 13.4 ParentInfo 与 UpdateParent 解析
+
+| 符号 | 位置 | 说明 |
+|---|---|---|
+| `ParentInfo` | `blockstore.rs` L723 | `{ parent_block: Block{slot, block_id}, replay_fec_set_index: u32 }` |
+| `maybe_parse_update_parent` | L1409 | 从 shred 0 尝试解析 UpdateParent marker |
+| `parse_parent_info` | L1473 | 组装 `ParentInfo` |
+| `check_parent_info` | L1489 | 核对 `parent_block_id` 与 `replay_fec_set_index`；替代旧 `maybe_update_parent_info` |
+| `SlotMetaV3.has_update_parent` | `blockstore_meta.rs` | `replay_fec_set_index != 0` |
+
+### 13.5 DoubleMerkleMeta 与新 CF
+
+- CF：`double_merkle_meta`（键 `slot(8) || location`，值 `DoubleMerkleMeta`）
+- 计算：`compute_double_merkle_meta_for_newly_completed_slots`（L2318），叶子 = `hashv(parent_slot || parent_block_id || fec_set_count)` + 各 FEC merkle root
+- Original 的 hash 为 `Hash::default()`
+
+### 13.6 BroadcastStage 迁移
+
+- 新位置：`turbine/src/broadcast_stage.rs:164 pub struct BroadcastStage`
+- crate：`turbine/src/lib.rs:4 pub mod broadcast_stage`
+- `insert_shreds_for_bank` 调用点：`votor/src/event_handler.rs:1948`（leader）、`rpc/src/rpc_pubsub_service.rs:568`、`core/src/replay_stage/tests.rs:1247`
+
+### 13.7 移除清单
+
+| 符号/能力 | 移除提交 | 备注 |
+|---|---|---|
+| `MigrationStatus` | 7f5f80786a / d404ad7080 / d28a892605 / eeffcf4ab5 | 4 处副本同步清除 |
+| `vote_only` bank | 随同上 | grep 0 hits in ledger/src |
+| `check_chained_block_id` | 7f5f80786a | 替代为 `ParentInfo::check_parent_info` |
+| `supermajority_root_from_vote_accounts` | 7f5f80786a | root 由 Votor 直接持久化 |
+| `AlpenglowMigrationTransition` | 7f5f80786a | 启动重放不再有 migration 分支 |
+| `cleanup_and_populate_pending_from_alpenglow_genesis` | 7f5f80786a | genesis restart 路径删除 |
+| `check_chained_merkle_root_consistency` | 融入 FEC 验证 | 旧独立函数删除 |
+| `thread_pool`（线程池模块） | c39ec54ee0 | 替代为 `agave_worker_pool::WorkerPool` |
+
+### 13.8 新增测试族（`ledger/src/blockstore/tests.rs`）
+
+- `test_async_recovery` (L4952)
+- `test_stale_recovery_does_not_discard_current_batch` (L5039)
+- `test_skip_alt_recovery` (L5166)
+- `test_async_validation_gates_multi_fec_data_range_and_signals_replay` (L5616)
+- `test_fec_set_check_on_rebuild_threshold` (L5751) + `_adversarial` (L5850)
+- `test_fec_set_check_failure_metrics` (L5947)
+- `test_fec_set_check_invalid_parity_does_not_block_recovery` (L6006)
+- `test_fec_set_rebuild_failure_mixed_resigned` (L6067)
+- `test_fec_set_check_failure_marks_slot_dead` (L6128)
+- `test_fec_set_rebuild_failure_invalid_parity` (L6158)
+- `test_fec_set_actions` (L6229)
+
+---
+
+## 14. EntryNotifier
+
+### 13.1 概览
 
 重放时需要把「这个 slot 的第 i 个 entry」推给 Geyser / RPC 插件，但不能阻塞 replay 线程。
 
@@ -848,12 +966,14 @@ Validator 加载顺序（`core/src/validator.rs`，与 [02](02-运行入口与�
 | `test_process_ledger_simple` / `_with_one_tick_per_slot` | ticks 与 bankhash |
 | `test_process_entries_*collision*` | 账户冲突由 scheduler 排序；失败不影响其它成功 tx 的 bankhash（`test_transaction_result_does_not_affect_bankhash`） |
 | `test_process_blockstore_from_root` | 从非 0 的 snapshot-like root 继续 |
-| `test_supermajority_root_from_vote_accounts` | 启动期发现 cluster root |
 | `test_confirm_slot_entries_async_sigverify_fail` | 异步验签失败 |
 | `test_confirm_slot_block_with_markers_*` | 无 Alpenglow 时 BlockMarker 失败；有则成功 |
 | `test_confirm_slot_rejects_alpentick_before_footer` | Alpentick 必须在 footer 之后 |
-| `test_process_next_slots_sets_vote_only_bank_during_migration` | 迁移期子 bank 为 vote-only |
-| `test_startup_replay_enable_waits_for_poh_service_when_started` | 启用 Alpenglow 与 PoH 的交互 |
+| ~~`test_supermajority_root_from_vote_accounts`~~（已移除，`supermajority_root_from_vote_accounts` 删除） | 启动期发现 cluster root（已移除） |
+| ~~`test_process_next_slots_sets_vote_only_bank_during_migration`~~ | 迁移期子 bank 为 vote-only（已移除） |
+| ~~`test_startup_replay_enable_waits_for_poh_service_when_started`~~ | 启用 Alpenglow 与 PoH 的交互（已移除） |
+| `test_process_blockstore_with_supermajority_root_readonly`（ReadOnly 分支仍存活，不写 root） | ReadOnly 路径不写 root |
+| `test_forwards_entry_notifications_in_order` | Entry → UpdateParent → BlockFooter |
 
 ### 14.3 Shredder / 其它
 

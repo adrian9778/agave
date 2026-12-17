@@ -1,8 +1,9 @@
 # 22 SVM 程序执行
 
 > 状态：已复核（HEAD 对齐）
-> 基准提交：`a949e797668070e5493bca693c5f1e9fced8b161`
-> 上一版基准：`edced10bf1f55b169ba72484804a39e5c3a891a1`
+> 基准提交：`cce236efca337cc2cc1590503a9ff66304c11878`
+> 复核日期：2026-12-17（对照 `adrian @ cce236efca337cc2cc1590503a9ff66304c11878` 重核）
+> 上一版基准：`a949e797668070e5493bca693c5f1e9fced8b161`
 > 工作区：clean
 > 源码范围：`svm/src/**`、`svm-callback/`、`svm-feature-set/`、`svm-log-collector/`、`svm-measure/`、`svm-timings/`、`svm-type-overrides/`、`program-runtime/src/**`（含 `program-cache/` 子目录）、`syscalls/`、`transaction-context/`、`precompiles/`、`builtins/`、`programs/system`、`programs/vote`、`programs/bpf_loader`、`programs/compute-budget`、`programs/zk-elgamal-proof`、`compute-budget/`、`compute-budget-instruction/`、`unified-scheduler-pool/`（`execute_batch` 衔接）、`runtime/src/transaction_execution.rs`、`runtime/src/account_saver.rs`、`runtime/src/bank.rs`（SVM 回调与 commit）、`svm-conformance/`、`svm/tests/**`
 > 生成方式：源码、测试、配置与部署资产静态分析（未运行测试）
@@ -111,7 +112,7 @@ precompiles/{ed25519,secp256k1,secp256r1}         ← 由 Bank 回调验证，�
 
 | 层 | 真实类型 | 存活范围 | 干什么 |
 |---|---|---|---|
-| 批处理器 | `TransactionBatchProcessor<FG>` | 跟 `Bank` 走；`new_from(slot, epoch)` 每个 slot 克隆一份视图 | 编排一批交易，持有全局程序缓存 |
+| 批处理器 | `TransactionBatchProcessor`（`svm/src/transaction_processor.rs:TransactionBatchProcessor+0`） | 跟 `Bank` 走；`new_from(slot, epoch)` 每个 slot 克隆一份视图 | 编排一批交易，持有全局程序缓存 |
 | 批内账户缓存 | `AccountLoader` | 一次 `load_and_execute_sanitized_transactions` | 避免同批重复读 AccountsDB；成功交易的写集对后续交易可见 |
 | 交易上下文 | `TransactionContext` | 一笔交易 | 账户数组、指令栈、CPI trace、return data |
 | 调用上下文 | `InvokeContext` | 一笔交易（包着上面那个） | CU 计量、程序缓存局部视图、syscall/builtin 入口 |
@@ -182,7 +183,7 @@ precompiles/{ed25519,secp256k1,secp256r1}         ← 由 Bank 回调验证，�
 | `slot` / `epoch` | 当前 Bank 的 slot/epoch |
 | `sysvar_cache` | 转发给 `InvokeContext` 的 sysvar 快照 |
 | `epoch_boundary_preparation` | epoch 边界预编译下一环境 |
-| `global_program_cache` | 验证节点全局、分叉感知的程序缓存 |
+| `global_program_cache` | 验证节点全局程序缓存（`ProgramCache`，`program_cache/global.rs:ProgramCache+0`；不再持有 fork graph，分叉关系改在 `prune` 时以参数传入） |
 | `program_runtime_environment` | 本 epoch 的 syscall 注册表 + VM Config |
 | `builtin_program_ids` | 已注册 builtin 的 pubkey 集合 |
 | `builtin_program_cache` | `new_from()` 时从全局缓存抽出的 builtin 快照，避免每批都 `extract` |
@@ -207,7 +208,7 @@ precompiles/{ed25519,secp256k1,secp256r1}         ← 由 Bank 回调验证，�
 
 | 变体 | 含义 |
 |---|---|
-| `Loaded(Executable)` | 已验证（可能已 JIT）的 SBF |
+| `Loaded(Executable)` | 已验证（可能已 JIT 或 parrot 编译）的 SBF；编译模式选择见 `program-runtime/src/vm.rs:enable_parrot_jit` |
 | `Builtin(BuiltinProgram)` | native 入口 |
 | `Unloaded(env)` | 统计还在，ELF 被驱逐，下次用时重加载 |
 | `FailedVerification(env)` | 当前 feature set 下验证失败的墓碑 |

@@ -2,10 +2,10 @@
 
 > 状态：已复核（HEAD 对齐）
 > 生成日期：2026-12-09（首稿）
-> 复核日期：2026-12-09（对照 `adrian @ a949e797668070e5493bca693c5f1e9fced8b161` 重核）
-> 基准提交：`a949e797668070e5493bca693c5f1e9fced8b161`（当前 HEAD）
-> 上一版基准：`edced10bf1f55b169ba72484804a39e5c3a891a1`（区间 1492 提交）
-> 工作区：clean（仅 docs/sourceReader/ 与 scripts/sync.sh 未跟踪）
+> 复核日期：2026-12-17（对照 `adrian @ cce236efca337cc2cc1590503a9ff66304c11878` 重核）
+> 基准提交：`cce236efca337cc2cc1590503a9ff66304c11878`（当前 HEAD）
+> 上一版基准：`a949e797668070e5493bca693c5f1e9fced8b161`（区间 103 提交）
+> 工作区：源码 clean（仅 `docs/sourceReader/.progress/` 有本地改动）
 > 源码范围：`accounts-db/src/split_file/`（`mod.rs` 2151、`meta.rs` 877、`data.rs` 646、`error.rs` 191、`common.rs` 64、`as_bytes.rs` 43、`utils.rs` 41）、`accounts-db/src/account_storage/meta_entry_read.rs` 96、`accounts-db/src/bank_id.rs` 36、衔接面 `accounts-db/src/accounts_file.rs`（`AccountsFile` 枚举 :64、`AccountsFileProvider` :440）、`accounts-db/src/account_storage.rs:33 AccountStorage`、对比参照 `accounts-db/src/append_vec.rs`
 > 生成方式：源码、测试、配置与部署资产静态核实（未运行测试）
 

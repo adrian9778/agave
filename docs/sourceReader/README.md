@@ -2,10 +2,10 @@
 
 > 状态：已完成（27 篇均可独立阅读）
 > 生成日期：2026-08-15
-> 复核日期：2026-12-09（对照 `adrian @ a949e797668070e5493bca693c5f1e9fced8b161` 重核；全库引用核验 X/D 扫描归零，已删除/搬家组件均以「旧 …（已删除/已移除）」标注）
-> 基准提交：`a949e797668070e5493bca693c5f1e9fced8b161`（当前 HEAD）
-> 上一版基准：`edced10bf1f55b169ba72484804a39e5c3a891a1`（区间 1492 提交）
-> 工作区：clean（`adrian`，仅 docs/sourceReader/ 与 scripts/sync.sh 未跟踪）
+> 复核日期：2026-12-17（对照 `adrian @ cce236efca337cc2cc1590503a9ff66304c11878` 重核；全库引用核验 X/D 扫描归零，已删除/搬家组件均以「旧 …（已删除/已移除）」标注）
+> 基准提交：`cce236efca337cc2cc1590503a9ff66304c11878`（当前 HEAD）
+> 上一版基准：`a949e797668070e5493bca693c5f1e9fced8b161`（区间 103 提交）
+> 工作区：源码 clean（`adrian`；`scripts/sync.sh` 已跟踪，仅 `docs/sourceReader/.progress/` 有本地改动）
 > 源码范围：整个 Agave Cargo workspace（约 120+ crate；`programs/sbf` 与 `svm/tests/example-programs` 作为测试夹具覆盖）
 > 生成方式：源码、测试、配置与部署资产静态分析
 > 官方用户文档：已迁出到 [docs.anza.xyz](https://github.com/anza-xyz/docs.anza.xyz)；本目录只做**源码级可重构指南**，不替代运维手册
