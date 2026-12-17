@@ -44,3 +44,6 @@ log-*/
 
 __pycache__/
 *.pyc
+
+.codegraph
+.progress
