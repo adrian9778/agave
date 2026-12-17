@@ -168,7 +168,7 @@ pub fn execute_txn_proto(context: &ProtoTxnContext) -> ProtoTxnResult {
     let mut timings = ExecuteTimings::default();
     let mut metrics = TransactionErrorMetrics::default();
     let result = {
-        let batch = bank.prepare_locked_batch_from_single_tx(&runtime_transaction);
+        let batch = bank.prepare_unlocked_batch_from_single_tx(&runtime_transaction);
         bank.load_and_execute_transactions(
             &batch,
             MAX_PROCESSING_AGE,
@@ -450,18 +450,12 @@ mod tests {
     /// Every feature except `disable_sbpf_v0_execution`, so the v0
     /// `complex-transfer` program loads. `set_exempt_rent_epoch_max` is among
     /// them, matching the accounts' `u64::MAX` rent epoch.
-    ///
-    /// Filtering happens in fixture-id space, not pubkey space:
-    /// `reenable_sbpf_v0_execution` shares its first eight bytes with
-    /// `disable_sbpf_v0_execution`, so leaving it in would re-add the same id
-    /// and `feature_set_from_proto` would resolve it to either feature.
     fn proto_feature_set() -> ProtoFeatureSet {
-        let disabled = feature_id(&disable_sbpf_v0_execution::id());
         ProtoFeatureSet {
             features: FEATURE_NAMES
                 .keys()
+                .filter(|pubkey| **pubkey != disable_sbpf_v0_execution::id())
                 .map(feature_id)
-                .filter(|id| *id != disabled)
                 .collect(),
         }
     }

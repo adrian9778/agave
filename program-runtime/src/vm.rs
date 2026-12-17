@@ -16,7 +16,7 @@ use {
     solana_instruction_error::InstructionError,
     solana_program_entrypoint::SUCCESS,
     solana_sbpf::{
-        ebpf::{self, MM_HEAP_START, MM_RODATA_START, MM_STACK_START},
+        ebpf::{self, MM_BYTECODE_START, MM_HEAP_START, MM_RODATA_START, MM_STACK_START},
         elf::Executable,
         error::{EbpfError, ProgramResult},
         memory_region::{AccessType, MemoryMapping, MemoryRegion},
@@ -25,7 +25,12 @@ use {
     solana_svm_log_collector::ic_logger_msg,
     solana_svm_measure::measure::Measure,
     solana_transaction_context::IndexOfAccount,
-    std::{cell::RefCell, mem, time::Duration},
+    std::{
+        cell::RefCell,
+        mem,
+        sync::atomic::{AtomicBool, Ordering},
+        time::Duration,
+    },
 };
 
 thread_local! {
@@ -84,12 +89,18 @@ unsafe fn configure_program_regions<C: ContextObject>(
 ) -> Result<(), Box<dyn std::error::Error>> {
     let mapping = invoke_context.memory_contexts.memory_mapping_mut()?;
     let regions = mapping.get_regions_mut();
-    let [ro_area, stack_area, heap_area, ..] = regions else {
-        panic!("the regions vector must have at least three entries")
+    let [first, second, third, forth, ..] = regions else {
+        panic!("there must be at least four memory regions");
     };
-    *ro_area = executable.get_ro_region();
-    *stack_area = MemoryRegion::new(stack, MM_STACK_START);
-    *heap_area = MemoryRegion::new(heap, MM_HEAP_START);
+    if executable.get_sbpf_version().enable_lower_rodata_vaddr() {
+        *first = executable.get_ro_region();
+        *second = MemoryRegion::new(&[0u8; 0] as *const [u8], MM_BYTECODE_START);
+    } else {
+        *first = MemoryRegion::new(&[0u8; 0] as *const [u8], MM_RODATA_START);
+        *second = executable.get_ro_region();
+    }
+    *third = MemoryRegion::new(stack, MM_STACK_START);
+    *forth = MemoryRegion::new(heap, MM_HEAP_START);
     mapping
         .initialize()
         .map_err(|err| Box::new(err) as Box<dyn std::error::Error>)
@@ -139,6 +150,7 @@ unsafe fn set_memory_context<'b>(
     let heap_size = invoke_context.get_compute_budget().heap_size;
     let regions = [
         MemoryRegion::new_empty(MM_RODATA_START),
+        MemoryRegion::new_empty(MM_BYTECODE_START),
         MemoryRegion::new_empty(MM_STACK_START),
         MemoryRegion::new_empty(MM_HEAP_START),
     ]
@@ -152,9 +164,6 @@ unsafe fn set_memory_context<'b>(
             regions,
             executable.get_config(),
             executable.get_sbpf_version(),
-            invoke_context
-                .transaction_context
-                .access_violation_handler(),
         )
     };
 
@@ -168,7 +177,39 @@ unsafe fn set_memory_context<'b>(
         .map_err(|err| Box::new(err) as Box<dyn std::error::Error>)
 }
 
-#[cfg_attr(feature = "svm-internal", qualifiers(pub))]
+static PARROT_JIT: AtomicBool = AtomicBool::new(false);
+static PARROT_INTERPRETER: AtomicBool = AtomicBool::new(false);
+
+const PARROT_WARNING: &str = "This run is using the experimental Parrot backend! Feel free to \
+                              experiment, but avoid running on staked nodes yet!";
+
+/// Compile programs with the experimental parrot JIT.
+///
+/// Must be called before any program is loaded or executed.
+pub fn enable_parrot_jit() {
+    log::warn!("--experimental-parrot-jit: {PARROT_WARNING}");
+    PARROT_JIT.store(true, Ordering::Relaxed);
+}
+
+/// Run programs with the experimental parrot interpreter without compiling them. Takes precedence
+/// over [`enable_parrot_jit`].
+///
+/// Must be called before any program is loaded or executed.
+pub fn enable_parrot_interpreter() {
+    log::warn!("--experimental-parrot-interpreter: {PARROT_WARNING}");
+    PARROT_INTERPRETER.store(true, Ordering::Relaxed);
+}
+
+/// Whether programs should be compiled with the parrot JIT.
+pub fn parrot_jit_enabled() -> bool {
+    PARROT_JIT.load(Ordering::Relaxed) && !parrot_interpreter_enabled()
+}
+
+/// Whether programs should be run with the parrot interpreter (and not compiled at all).
+pub fn parrot_interpreter_enabled() -> bool {
+    PARROT_INTERPRETER.load(Ordering::Relaxed)
+}
+
 pub fn execute<'a, 'b: 'a>(
     executable: &'a Executable<InvokeContext<'static, 'static>>,
     invoke_context: &'a mut InvokeContext<'b, 'b>,
@@ -264,7 +305,12 @@ pub fn execute<'a, 'b: 'a>(
     };
 
     let execution_result = {
-        let mut execution_mode = ExecutionMode::PreferJit;
+        let mut execution_mode = if parrot_interpreter_enabled() {
+            ExecutionMode::ParrotInterpreted
+        } else {
+            // `PreferJit` runs whichever JIT compiled the program.
+            ExecutionMode::PreferJit
+        };
 
         #[cfg(feature = "sbpf-debugger")]
         if invoke_context.debug_port.is_some() {
@@ -346,7 +392,9 @@ pub fn execute<'a, 'b: 'a>(
         let this_call_us = this_call_ns / 1000;
         invoke_context.timings.execute_us += this_call_us;
         match execution_mode {
-            ExecutionMode::Interpreted => cache_entry.stats.interpreter_executed(this_call_us),
+            ExecutionMode::Interpreted | ExecutionMode::ParrotInterpreted => {
+                cache_entry.stats.interpreter_executed(this_call_us)
+            }
             ExecutionMode::Jit => cache_entry.stats.jit_executed(this_call_us),
             ExecutionMode::PreferJit => { /* not actually executed? */ }
         }

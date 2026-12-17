@@ -21,6 +21,7 @@ use {
             metrics::LoadProgramMetrics,
         },
         serialization::{SerializationResult, serialize_parameters},
+        vm::parrot_interpreter_enabled,
         with_mock_invoke_context,
     },
     solana_pubkey::Pubkey,
@@ -320,7 +321,11 @@ fn load_program<'a>(
     }
     .unwrap();
     #[cfg(all(not(target_os = "windows"), target_arch = "x86_64"))]
-    verified_executable.jit_compile().unwrap();
+    if solana_program_runtime::vm::parrot_jit_enabled() {
+        verified_executable.parrot_compile().unwrap();
+    } else if !parrot_interpreter_enabled() {
+        verified_executable.jit_compile().unwrap();
+    }
     unsafe {
         std::mem::transmute::<
             Executable<InvokeContext<'static, 'static>>,
@@ -537,9 +542,6 @@ pub fn program(ledger_path: &Path, matches: &ArgMatches<'_>) {
             regions,
             verified_executable.get_config(),
             verified_executable.get_sbpf_version(),
-            invoke_context
-                .transaction_context
-                .access_violation_handler(),
         )
     };
 
@@ -564,12 +566,16 @@ pub fn program(ledger_path: &Path, matches: &ArgMatches<'_>) {
     } else if mode == "debugger" {
         vm.debug_port = Some(matches.value_of("port").unwrap().parse::<u16>().unwrap());
         ExecutionMode::Interpreted
+    } else if parrot_interpreter_enabled() {
+        ExecutionMode::ParrotInterpreted
     } else {
         ExecutionMode::Interpreted
     };
     let mut call_frames = match execution_mode {
         ExecutionMode::Jit => vec![],
-        ExecutionMode::Interpreted | ExecutionMode::PreferJit => {
+        ExecutionMode::Interpreted
+        | ExecutionMode::PreferJit
+        | ExecutionMode::ParrotInterpreted => {
             vec![CallFrame::default(); verified_executable.get_config().max_call_depth]
         }
     };

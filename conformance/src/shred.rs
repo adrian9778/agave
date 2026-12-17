@@ -9,12 +9,10 @@ use {
     agave_feature_set::FeatureSet,
     agave_shred_wire_format::constants::{CODING_SHREDS_PER_FEC_BLOCK, DATA_SHREDS_PER_FEC_BLOCK},
     agave_transaction_view::transaction_view::SanitizedTransactionView,
-    agave_votor_messages::migration::MigrationStatus,
     prost::Message,
     protosol::protos::{BlockParseResult, FecSetParseResult, ShredParseContext, ShredParseEffects},
     solana_account::{AccountSharedData, state_traits::StateMutWincode as _},
     solana_accounts_db::{
-        account_locks::validate_account_locks,
         accounts::Accounts,
         accounts_db::{ACCOUNTS_DB_CONFIG_FOR_TESTING, AccountsDb, AccountsDbConfig},
         ancestors::Ancestors,
@@ -23,6 +21,7 @@ use {
     solana_epoch_schedule::EpochSchedule,
     solana_ledger::{
         blockstore::{Blockstore, BlockstoreInsertionMetrics, PurgeType},
+        blockstore_meta::BlockLocation,
         blockstore_processor::{set_alpenglow_ticks, verify_ticks},
         shred::{
             Shred,
@@ -36,7 +35,9 @@ use {
         bank::{Bank, BankFieldsToDeserialize, BankRc},
         epoch_stakes::VersionedEpochStakes,
     },
-    solana_runtime_transaction::runtime_transaction::RuntimeTransaction,
+    solana_runtime_transaction::{
+        runtime_transaction::RuntimeTransaction, transaction_limits::validate_account_locks,
+    },
     solana_sdk_ids::sysvar,
     solana_svm::conformance::fd_hash::fd_hash_or_zero,
     solana_transaction::sanitized::MessageHash,
@@ -118,10 +119,10 @@ pub fn execute_shred_parse(ctx: &ShredParseContext) -> ShredParseEffects {
     // Bank at the root slot: drives the filter/recovery slot bounds, verify_ticks
     // tick params, and the dup feature gate.
     // FD: resolver + sched config (shred_version, advance_slot_old(root_slot)).
-    let feature_set = FeatureSet::default();
+    let mut feature_set = FeatureSet::default();
+    feature_set.activate(&agave_feature_set::alpenglow::id(), 0);
     let bank = build_root_bank(root_slot, feature_set);
-    let migration = MigrationStatus::post_migration_status();
-    set_alpenglow_ticks(&bank, &migration);
+    set_alpenglow_ticks(&bank);
 
     // Step 1: parse each shred; record whether it's a chained Merkle shred.
     // FD: fd_shred_parse + fd_shred_is_chained. should_discard_shred only gates accumulation.
@@ -164,25 +165,49 @@ pub fn execute_shred_parse(ctx: &ShredParseContext) -> ShredParseEffects {
         }
     };
     let retransmit_sender = new_dummy_retransmit_sender();
-    let mut recovery = ShredRecoveryContext::new(retransmit_sender, bank.clone(), shred_version);
+    let mut recovery = ShredRecoveryContext::new(bank.clone(), shred_version);
     let mut metrics = BlockstoreInsertionMetrics::default();
-    // Blockstore stores duplicate proofs at insert time.
-    let handle_duplicate = |_| {};
-
     let mut slots: Vec<Slot> = parsed.iter().map(Shred::slot).collect();
     slots.sort_unstable();
     slots.dedup();
-
-    let shreds_iter = parsed
-        .into_iter()
-        .map(|shred| (shred, /*is_repaired:*/ false));
-    let _ = blockstore.insert_shreds_handle_duplicate(
-        shreds_iter,
-        false, // is_trusted: keep dedup + integrity checks
-        &mut recovery,
-        &handle_duplicate,
-        &mut metrics,
-    );
+    {
+        let mut pinnable_slice = blockstore.new_pinnable_slice();
+        let mut write_batch = blockstore.get_write_batch();
+        let shreds_iter = parsed.into_iter().map(|shred| {
+            (
+                shred,
+                /*is_repaired:*/ false,
+                BlockLocation::Original,
+                None,
+            )
+        });
+        if let Ok((_, tasks)) = blockstore.insert_shreds_with_recovered(
+            shreds_iter,
+            &mut [],
+            &retransmit_sender,
+            recovery.stricter_shred_validation_from(),
+            &mut pinnable_slice,
+            &mut write_batch,
+            &mut metrics,
+        ) {
+            // Complete recovery before reading blockstore below.
+            let mut recovered_batches: Vec<_> = tasks
+                .into_iter()
+                .filter_map(|task| blockstore.recover_shreds_from_task(task, &mut recovery))
+                .collect();
+            if !recovered_batches.is_empty() {
+                let _ = blockstore.insert_shreds_with_recovered(
+                    std::iter::empty(),
+                    &mut recovered_batches,
+                    &retransmit_sender,
+                    recovery.stricter_shred_validation_from(),
+                    &mut pinnable_slice,
+                    &mut write_batch,
+                    &mut metrics,
+                );
+            }
+        }
+    }
 
     // Replay only reaches a slot whose parent chain is connected to the root
     // through full slots; the other slots are held unverified.  FEC sets are
@@ -247,7 +272,6 @@ pub fn execute_shred_parse(ctx: &ShredParseContext) -> ShredParseEffects {
             &entries,
             is_full,
             &mut tick_hash_count,
-            &migration,
         )
         .is_err()
         {

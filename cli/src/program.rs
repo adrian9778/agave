@@ -612,6 +612,7 @@ impl ProgramSubCommands for App<'_, '_> {
                                 .index(1)
                                 .value_name("ACCOUNT_ADDRESS")
                                 .takes_value(true)
+                                .validator(is_valid_pubkey)
                                 .help("Address of the program or buffer account to close"),
                         )
                         .arg(
@@ -1004,7 +1005,7 @@ pub fn parse_program_subcommand(
             let account_pubkey = if matches.is_present("buffers") {
                 None
             } else {
-                pubkey_of(matches, "account")
+                pubkey_of_signer(matches, "account", wallet_manager)?
             };
 
             let recipient_pubkey = if let Some(recipient_pubkey) =
@@ -2988,6 +2989,26 @@ async fn do_process_program_upgrade(
             );
 
             (initial_message, write_messages, balance_needed)
+        } else if !program_data.is_empty() {
+            // Only the buffer's address was provided. Write whatever the buffer is missing, so that
+            // the program is never upgraded from a partially written buffer.
+            let buffer_program_data = buffer_program_data
+                .ok_or("Buffer account not created yet, must provide a key pair")?;
+            let write_messages = build_write_messages(
+                is_unbound_loader_v3_instruction_data_active(&rpc_client).await,
+                program_data,
+                &buffer_program_data,
+                buffer_pubkey,
+                &upgrade_authority.pubkey(),
+                &fee_payer_signer.pubkey(),
+                blockhash,
+                &ComputeUnitConfig {
+                    compute_unit_price,
+                    compute_unit_limit,
+                },
+            );
+
+            (None, write_messages, 0)
         } else {
             (None, vec![], 0)
         };
@@ -4581,6 +4602,18 @@ mod tests {
                 signers: vec![Box::new(read_keypair_file(&keypair_file).unwrap())],
             }
         );
+
+        // An address that does not parse is rejected. It must not turn into
+        // `account_pubkey: None`, which closes every buffer of the authority.
+        for invalid_address in ["AbCd…WxYz", "not-a-pubkey", "/nonexistent/keypair.json"] {
+            let result = test_commands.clone().get_matches_from_safe(vec![
+                "test",
+                "program",
+                "close",
+                invalid_address,
+            ]);
+            assert!(result.is_err(), "accepted {invalid_address}");
+        }
 
         // with bypass-warning
         write_keypair_file(&authority_keypair, &authority_keypair_file).unwrap();

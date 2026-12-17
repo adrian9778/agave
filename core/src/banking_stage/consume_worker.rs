@@ -201,10 +201,13 @@ pub(crate) mod external {
         },
         agave_transaction_view::resolved_transaction_view::ResolvedTransactionView,
         arrayvec::ArrayVec,
-        solana_accounts_db::account_locks::TransactionAccountLockLimits,
+        rts_alloc::MAX_ALLOC_SIZE,
         solana_cost_model::cost_model::CostModel,
         solana_runtime::bank::Bank,
-        solana_runtime_transaction::runtime_transaction::RuntimeTransaction,
+        solana_runtime_transaction::{
+            runtime_transaction::RuntimeTransaction,
+            transaction_limits::TransactionAccountLockLimits,
+        },
         std::num::NonZeroUsize,
     };
 
@@ -616,8 +619,10 @@ pub(crate) mod external {
 
         /// Returns `true` if a message is valid and can be processed.
         fn validate_message(message: &PackToExecutionWorkerMessage) -> bool {
-            message.batch.num_transactions > 0
-                && usize::from(message.batch.num_transactions) <= MAX_TRANSACTIONS_PER_MESSAGE
+            let num_transactions = usize::from(message.batch.num_transactions);
+            num_transactions > 0
+                && num_transactions <= MAX_TRANSACTIONS_PER_MESSAGE
+                && num_transactions * size_of::<ExecutionResponse>() <= MAX_ALLOC_SIZE
                 && Self::validate_message_flags(message.flags)
         }
 
@@ -782,12 +787,8 @@ pub(crate) mod external {
 
         impl ExternalTestFrame {
             fn set_active_bank(&mut self) {
-                self.shared_leader_state.store(Arc::new(LeaderState::new(
-                    Some(self.bank.clone()),
-                    self.bank.tick_height(),
-                    None,
-                    None,
-                )));
+                self.shared_leader_state
+                    .store(Arc::new(LeaderState::new(Some(self.bank.clone()), None)));
             }
 
             fn enable_execution(&mut self) {
@@ -946,7 +947,7 @@ pub(crate) mod external {
             let recorder = TransactionRecorder::new(record_sender);
             let committer = Committer::new(None, None);
             let consumer = Consumer::new(committer, recorder, None);
-            let shared_leader_state = SharedLeaderState::new(0, None, None);
+            let shared_leader_state = SharedLeaderState::new(None);
             let exit = Arc::new(AtomicBool::new(false));
 
             let worker = ExternalWorker::new(
@@ -2393,7 +2394,7 @@ mod tests {
 
         let committer = Committer::new(None, None);
         let consumer = Consumer::new(committer, recorder, None);
-        let shared_leader_state = SharedLeaderState::new(0, None, None);
+        let shared_leader_state = SharedLeaderState::new(None);
 
         let (consume_sender, consume_receiver) = bounded(1024);
         let (consumed_sender, consumed_receiver) = bounded(1024);
@@ -2534,12 +2535,7 @@ mod tests {
             consumed_receiver,
             ..
         } = &mut test_frame;
-        shared_leader_state.store(Arc::new(LeaderState::new(
-            Some(bank.clone()),
-            bank.tick_height(),
-            None,
-            None,
-        )));
+        shared_leader_state.store(Arc::new(LeaderState::new(Some(bank.clone()), None)));
         let worker_thread = std::thread::spawn(move || worker.run());
 
         let transactions = sanitize_transactions(vec![system_transaction::transfer(
@@ -2593,12 +2589,7 @@ mod tests {
             ..
         } = &mut test_frame;
         let worker_thread = std::thread::spawn(move || worker.run());
-        shared_leader_state.store(Arc::new(LeaderState::new(
-            Some(bank.clone()),
-            bank.tick_height(),
-            None,
-            None,
-        )));
+        shared_leader_state.store(Arc::new(LeaderState::new(Some(bank.clone()), None)));
         record_receiver.restart(bank.bank_id());
 
         let pubkey1 = Pubkey::new_unique();
@@ -2647,12 +2638,7 @@ mod tests {
             ..
         } = &mut test_frame;
         let worker_thread = std::thread::spawn(move || worker.run());
-        shared_leader_state.store(Arc::new(LeaderState::new(
-            Some(bank.clone()),
-            bank.tick_height(),
-            None,
-            None,
-        )));
+        shared_leader_state.store(Arc::new(LeaderState::new(Some(bank.clone()), None)));
         record_receiver.restart(bank.bank_id());
 
         let pubkey1 = Pubkey::new_unique();
@@ -2705,12 +2691,7 @@ mod tests {
             ..
         } = &mut test_frame;
         let worker_thread = std::thread::spawn(move || worker.run());
-        shared_leader_state.store(Arc::new(LeaderState::new(
-            Some(bank.clone()),
-            bank.tick_height(),
-            None,
-            None,
-        )));
+        shared_leader_state.store(Arc::new(LeaderState::new(Some(bank.clone()), None)));
         record_receiver.restart(bank.bank_id());
 
         let pubkey1 = Pubkey::new_unique();
@@ -2786,12 +2767,7 @@ mod tests {
             ..
         } = &mut test_frame;
         let worker_thread = std::thread::spawn(move || worker.run());
-        shared_leader_state.store(Arc::new(LeaderState::new(
-            Some(bank.clone()),
-            bank.tick_height(),
-            None,
-            None,
-        )));
+        shared_leader_state.store(Arc::new(LeaderState::new(Some(bank.clone()), None)));
         record_receiver.restart(bank.bank_id());
         assert!(bank.slot() > 0);
         assert!(bank.epoch() > 0);

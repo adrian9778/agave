@@ -58,7 +58,6 @@ members = [
     "rust/rand",
     "rust/realloc",
     "rust/realloc_invoke",
-    "rust/remaining_compute_units",
     "rust/ro_account_modify",
     "rust/ro_modify",
     "rust/sanity",
@@ -165,7 +164,7 @@ solana-sysvar = "=5.0.0"
 solana-sysvar-id = "=3.1.0"
 solana-test-validator = { path = "../../test-validator", version = "=5.0.0-alpha.2" }
 solana-vote = { path = "../../vote", version = "=5.0.0-alpha.2" }
-solana-vote-interface = "8.0.0"
+solana-vote-interface = "10.0.0"
 solana-vote-program = { path = "../../programs/vote", version = "=5.0.0-alpha.2" }
 test-case = "3.4.1"
 thiserror = "2.0"
